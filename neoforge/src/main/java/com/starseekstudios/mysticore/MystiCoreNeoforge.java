@@ -1,6 +1,8 @@
 package com.starseekstudios.mysticore;
 
 
+import com.starseekstudios.mysticore.command.ChestCommand;
+import com.starseekstudios.mysticore.command.ChestCommandHelper;
 import com.starseekstudios.mysticore.command.HelloCommand;
 import net.kyori.adventure.audience.Audience;
 import net.neoforged.bus.api.IEventBus;
@@ -17,6 +19,7 @@ public class MystiCoreNeoforge {
 
         NeoForge.EVENT_BUS.addListener((RegisterCommandsEvent event) -> {
             event.getDispatcher().register(HelloCommand.create(source -> (Audience) source));
+            event.getDispatcher().register(ChestCommand.create(ChestCommandHelper::isPlayer, ChestCommandHelper::openChest));
         });
     }
 }

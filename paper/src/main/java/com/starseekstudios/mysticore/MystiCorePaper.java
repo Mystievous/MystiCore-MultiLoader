@@ -1,6 +1,10 @@
 package com.starseekstudios.mysticore;
 
+import com.starseekstudios.mysticore.command.ChestCommand;
 import com.starseekstudios.mysticore.command.HelloCommand;
+import net.kyori.adventure.text.Component;
+import org.bukkit.Bukkit;
+import org.bukkit.entity.Player;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import io.papermc.paper.plugin.lifecycle.event.types.LifecycleEvents;
 import org.bukkit.plugin.java.JavaPlugin;
@@ -16,6 +20,17 @@ public class MystiCorePaper extends JavaPlugin {
             event.registrar().register(
                     HelloCommand.<CommandSourceStack>create(source -> source.getSender()).build(),
                     "Sends a Hello World message"
+            );
+            event.registrar().register(
+                    ChestCommand.<CommandSourceStack>create(
+                            source -> source.getSender() instanceof Player,
+                            source -> {
+                                if (source.getSender() instanceof Player player) {
+                                    player.openInventory(Bukkit.createInventory(null, 27, Component.text("Chest")));
+                                }
+                            }
+                    ).build(),
+                    "Opens a chest inventory"
             );
         });
     }

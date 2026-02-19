@@ -1,5 +1,7 @@
 package com.starseekstudios.mysticore;
 
+import com.starseekstudios.mysticore.command.ChestCommand;
+import com.starseekstudios.mysticore.command.ChestCommandHelper;
 import com.starseekstudios.mysticore.command.HelloCommand;
 import com.starseekstudios.mysticore.platform.FabricPlatformHelper;
 import net.fabricmc.api.ModInitializer;
@@ -16,6 +18,7 @@ public class MystiCoreFabric implements ModInitializer {
 
         CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> {
             dispatcher.register(HelloCommand.create(source -> (Audience) source));
+            dispatcher.register(ChestCommand.create(ChestCommandHelper::isPlayer, ChestCommandHelper::openChest));
         });
 
         ServerLifecycleEvents.SERVER_STARTING.register(FabricPlatformHelper::setServer);
