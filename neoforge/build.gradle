@@ -42,7 +42,12 @@ dependencies {
     // Bundle common JAR into mod
     jarJar project(':common')
     // Adventure platform (bundles adventure-api at runtime via jar-in-jar)
-    implementation "net.kyori:adventure-platform-neoforge:${adventure_platform_version}"
+    // Exclude mod-shared from transitive resolution to prevent duplicate ComponentLoggerProvider
+    // services — FML loads it from the jar-in-jar inside adventure-platform-neoforge instead
+    implementation("net.kyori:adventure-platform-neoforge:${adventure_platform_version}") {
+        exclude group: 'net.kyori', module: 'adventure-platform-mod-shared'
+    }
+    compileOnly "net.kyori:adventure-platform-mod-shared:${adventure_platform_version}"
     jarJar("net.kyori:adventure-platform-neoforge:[${adventure_platform_version},)")
 }
 
