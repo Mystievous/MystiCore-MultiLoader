@@ -3,9 +3,19 @@ plugins {
     // NO net.neoforged.moddev — pure Java library
 }
 
+repositories {
+    maven {
+        name = 'Mojang'
+        url = 'https://libraries.minecraft.net'
+        content { includeGroup 'com.mojang' }
+    }
+}
+
 dependencies {
     // SLF4J for logging (provided by all platforms at runtime)
     compileOnly 'org.slf4j:slf4j-api:2.0.16'
     // Adventure API for text components (provided by all platforms at runtime)
     compileOnly "net.kyori:adventure-api:${adventure_version}"
+    // Brigadier for command tree definitions (provided by all platforms at runtime)
+    compileOnly "com.mojang:brigadier:${brigadier_version}"
 }

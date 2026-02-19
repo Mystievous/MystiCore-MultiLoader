@@ -2,6 +2,7 @@ package com.starseekstudios.mysticore;
 
 
 import com.starseekstudios.mysticore.command.HelloCommand;
+import net.kyori.adventure.audience.Audience;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.common.NeoForge;
@@ -15,7 +16,7 @@ public class MystiCoreNeoforge {
         MinecraftCommonClass.init();
 
         NeoForge.EVENT_BUS.addListener((RegisterCommandsEvent event) -> {
-            event.getDispatcher().register(HelloCommand.register());
+            event.getDispatcher().register(HelloCommand.create(source -> (Audience) source));
         });
     }
 }
