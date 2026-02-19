@@ -10,23 +10,19 @@ dependencies {
     }
     modImplementation "net.fabricmc:fabric-loader:${fabric_loader_version}"
     modImplementation "net.fabricmc.fabric-api:fabric-api:${fabric_version}"
+
+    // Bundle common JAR into mod
+    include project(':common')
+    // Adventure platform (bundles adventure-api at runtime via jar-in-jar)
+    modImplementation include("net.kyori:adventure-platform-fabric:${adventure_platform_version}")
 }
 
 loom {
-    def aw = project(':common').file("src/main/resources/${mod_id}.accesswidener")
+    def aw = project(':minecraft-common').file("src/main/resources/${mod_id}.accesswidener")
     if (aw.exists()) {
         accessWidenerPath.set(aw)
     }
-    mixin {
-        defaultRefmapName.set("${mod_id}.refmap.json")
-    }
     runs {
-        client {
-            client()
-            setConfigName('Fabric Client')
-            ideConfigGenerated(true)
-            runDir('runs/client')
-        }
         server {
             server()
             setConfigName('Fabric Server')

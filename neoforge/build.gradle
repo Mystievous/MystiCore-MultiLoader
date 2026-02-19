@@ -6,7 +6,7 @@ plugins {
 neoForge {
     version = neoforge_version
     // Automatically enable neoforge AccessTransformers if the file exists
-    def at = project(':common').file('src/main/resources/META-INF/accesstransformer.cfg')
+    def at = project(':minecraft-common').file('src/main/resources/META-INF/accesstransformer.cfg')
     if (at.exists()) {
         accessTransformers.from(at.absolutePath)
     }
@@ -19,11 +19,8 @@ neoForge {
             systemProperty('neoforge.enabledGameTestNamespaces', mod_id)
             ideName = "NeoForge ${it.name.capitalize()} (${project.path})" // Unify the run config names with fabric
         }
-        client {
-            client()
-        }
         data {
-            clientData()
+            serverData()
 
             // DataGen can be run by - "./gradlew :neoforge:runData" in Terminal.
             // Specify the modid for data generation, where to output the resulting resource, and where to look for existing resources.
@@ -36,8 +33,17 @@ neoForge {
     mods {
         "${mod_id}" {
             sourceSet sourceSets.main
+            sourceSet project(':common').sourceSets.main
         }
     }
+}
+
+dependencies {
+    // Bundle common JAR into mod
+    jarJar project(':common')
+    // Adventure platform (bundles adventure-api at runtime via jar-in-jar)
+    implementation "net.kyori:adventure-platform-neoforge:${adventure_platform_version}"
+    jarJar("net.kyori:adventure-platform-neoforge:[${adventure_platform_version},)")
 }
 
 sourceSets.main.resources { srcDir 'src/generated/resources' }
