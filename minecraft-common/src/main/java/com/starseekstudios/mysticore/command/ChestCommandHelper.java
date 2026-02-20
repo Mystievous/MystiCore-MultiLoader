@@ -15,8 +15,4 @@ public class ChestCommandHelper {
                 Component.literal("Trash Can")
         ));
     }
-
-    public static boolean isPlayer(CommandSourceStack source) {
-        return source.isPlayer();
-    }
 }

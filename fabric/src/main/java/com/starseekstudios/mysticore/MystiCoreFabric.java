@@ -1,10 +1,6 @@
 package com.starseekstudios.mysticore;
 
-import com.starseekstudios.mysticore.command.ChestCommand;
-import com.starseekstudios.mysticore.command.ChestCommandHelper;
-import com.starseekstudios.mysticore.command.HelloCommand;
-import com.starseekstudios.mysticore.command.WandCommand;
-import com.starseekstudios.mysticore.command.WandCommandHelper;
+import com.starseekstudios.mysticore.command.*;
 import com.starseekstudios.mysticore.platform.FabricPlatformHelper;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
@@ -21,9 +17,10 @@ public class MystiCoreFabric implements ModInitializer {
         MinecraftCommonClass.init();
 
         CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> {
-            dispatcher.register(HelloCommand.create(source -> source));
-            dispatcher.register(ChestCommand.create(ChestCommandHelper::isPlayer, ChestCommandHelper::openChest));
-            dispatcher.register(WandCommand.create(ChestCommandHelper::isPlayer, WandCommandHelper::giveWand));
+            dispatcher.register(HelloCommand.create());
+            dispatcher.register(ChestCommand.create(ChestCommandHelper::openChest));
+            dispatcher.register(WandCommand.create());
+            dispatcher.register(BrushCommand.create());
         });
 
         UseItemCallback.EVENT.register((player, world, hand) -> {

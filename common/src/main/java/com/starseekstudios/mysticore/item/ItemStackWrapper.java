@@ -1,7 +1,7 @@
 package com.starseekstudios.mysticore.item;
 
 import com.starseekstudios.mysticore.platform.Services;
-import com.starseekstudios.mysticore.platform.services.IItemStackService;
+import com.starseekstudios.mysticore.platform.services.IItemStackHelper;
 import net.kyori.adventure.text.Component;
 
 import java.util.Arrays;
@@ -9,7 +9,6 @@ import java.util.List;
 
 public class ItemStackWrapper {
 
-    private static final IItemStackService SERVICE = Services.load(IItemStackService.class);
     private final Object nativeStack;
 
     private ItemStackWrapper(Object nativeStack) {
@@ -17,11 +16,11 @@ public class ItemStackWrapper {
     }
 
     public static ItemStackWrapper create(String itemId) {
-        return new ItemStackWrapper(SERVICE.create(itemId, 1));
+        return new ItemStackWrapper(Services.ITEM_STACK.create(itemId, 1));
     }
 
     public static ItemStackWrapper create(String itemId, int count) {
-        return new ItemStackWrapper(SERVICE.create(itemId, count));
+        return new ItemStackWrapper(Services.ITEM_STACK.create(itemId, count));
     }
 
     public static ItemStackWrapper of(Object nativeStack) {
@@ -30,87 +29,105 @@ public class ItemStackWrapper {
 
     // Fluent setters
 
+    public ItemStackWrapper itemName(Component name) {
+        Services.ITEM_STACK.setItemName(nativeStack, name);
+        return this;
+    }
+
     public ItemStackWrapper displayName(Component name) {
-        SERVICE.setDisplayName(nativeStack, name);
+        Services.ITEM_STACK.setDisplayName(nativeStack, name);
         return this;
     }
 
     public ItemStackWrapper lore(List<Component> lore) {
-        SERVICE.setLore(nativeStack, lore);
+        Services.ITEM_STACK.setLore(nativeStack, lore);
         return this;
     }
 
     public ItemStackWrapper lore(Component... lore) {
-        SERVICE.setLore(nativeStack, Arrays.asList(lore));
+        Services.ITEM_STACK.setLore(nativeStack, Arrays.asList(lore));
+        return this;
+    }
+
+    public ItemStackWrapper itemModel(String key) {
+        Services.ITEM_STACK.setItemModel(nativeStack, key);
         return this;
     }
 
     public ItemStackWrapper count(int count) {
-        SERVICE.setCount(nativeStack, count);
+        Services.ITEM_STACK.setCount(nativeStack, count);
         return this;
     }
 
     public ItemStackWrapper withBoolean(String key, boolean value) {
-        SERVICE.setBooleanTag(nativeStack, key, value);
+        Services.ITEM_STACK.setBooleanTag(nativeStack, key, value);
         return this;
     }
 
     public ItemStackWrapper withString(String key, String value) {
-        SERVICE.setStringTag(nativeStack, key, value);
+        Services.ITEM_STACK.setStringTag(nativeStack, key, value);
         return this;
     }
 
     public ItemStackWrapper withInt(String key, int value) {
-        SERVICE.setIntTag(nativeStack, key, value);
+        Services.ITEM_STACK.setIntTag(nativeStack, key, value);
         return this;
     }
 
     public ItemStackWrapper glowing(boolean glowing) {
-        SERVICE.setGlowing(nativeStack, glowing);
+        Services.ITEM_STACK.setGlowing(nativeStack, glowing);
         return this;
     }
 
     public ItemStackWrapper hideTooltip(boolean hide) {
-        SERVICE.setHideTooltip(nativeStack, hide);
+        Services.ITEM_STACK.setHideTooltip(nativeStack, hide);
         return this;
     }
 
     // Getters
 
+    public Component itemName() {
+        return Services.ITEM_STACK.itemName(nativeStack);
+    }
+
     public Component displayName() {
-        return SERVICE.displayName(nativeStack);
+        return Services.ITEM_STACK.displayName(nativeStack);
     }
 
     public List<Component> lore() {
-        return SERVICE.lore(nativeStack);
+        return Services.ITEM_STACK.lore(nativeStack);
+    }
+
+    public String itemModel() {
+        return Services.ITEM_STACK.itemModel(nativeStack);
     }
 
     public int count() {
-        return SERVICE.count(nativeStack);
+        return Services.ITEM_STACK.count(nativeStack);
     }
 
     public boolean getBoolean(String key) {
-        return SERVICE.getBooleanTag(nativeStack, key);
+        return Services.ITEM_STACK.getBooleanTag(nativeStack, key);
     }
 
     public String getString(String key) {
-        return SERVICE.getStringTag(nativeStack, key);
+        return Services.ITEM_STACK.getStringTag(nativeStack, key);
     }
 
     public int getInt(String key) {
-        return SERVICE.getIntTag(nativeStack, key);
+        return Services.ITEM_STACK.getIntTag(nativeStack, key);
     }
 
     public boolean hasTag(String key) {
-        return SERVICE.hasTag(nativeStack, key);
+        return Services.ITEM_STACK.hasTag(nativeStack, key);
     }
 
     public boolean isType(String itemId) {
-        return SERVICE.isType(nativeStack, itemId);
+        return Services.ITEM_STACK.isType(nativeStack, itemId);
     }
 
     public String itemType() {
-        return SERVICE.itemType(nativeStack);
+        return Services.ITEM_STACK.itemType(nativeStack);
     }
 
     @SuppressWarnings("unchecked")

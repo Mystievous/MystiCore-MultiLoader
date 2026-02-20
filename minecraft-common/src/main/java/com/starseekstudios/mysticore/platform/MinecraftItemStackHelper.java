@@ -1,15 +1,11 @@
 package com.starseekstudios.mysticore.platform;
 
-import com.google.gson.JsonElement;
-import com.google.gson.JsonParser;
-import com.mojang.serialization.JsonOps;
-import com.starseekstudios.mysticore.platform.services.IItemStackService;
+import com.starseekstudios.mysticore.platform.services.IItemStackHelper;
 import it.unimi.dsi.fastutil.objects.ReferenceSortedSets;
-import net.kyori.adventure.text.serializer.gson.GsonComponentSerializer;
+import net.kyori.adventure.text.Component;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.chat.ComponentSerialization;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -20,22 +16,10 @@ import net.minecraft.world.item.component.TooltipDisplay;
 import java.util.ArrayList;
 import java.util.List;
 
-public class MinecraftItemStackService implements IItemStackService {
+import static com.starseekstudios.mysticore.text.Serialize.toAdventure;
+import static com.starseekstudios.mysticore.text.Serialize.toMC;
 
-    public static net.minecraft.network.chat.Component toMC(net.kyori.adventure.text.Component component) {
-        String json = GsonComponentSerializer.gson().serialize(component);
-        JsonElement jsonElement = JsonParser.parseString(json);
-        return ComponentSerialization.CODEC.decode(JsonOps.INSTANCE, jsonElement)
-                .getOrThrow()
-                .getFirst();
-    }
-
-    private static net.kyori.adventure.text.Component toAdventure(net.minecraft.network.chat.Component component) {
-        JsonElement jsonElement = ComponentSerialization.CODEC.encodeStart(JsonOps.INSTANCE, component)
-                .getOrThrow();
-        return GsonComponentSerializer.gson().deserialize(jsonElement.toString());
-    }
-
+public class MinecraftItemStackHelper implements IItemStackHelper {
     private static CompoundTag getCustomTag(ItemStack stack) {
         CustomData customData = stack.get(DataComponents.CUSTOM_DATA);
         return customData != null ? customData.copyTag() : new CompoundTag();
@@ -51,6 +35,22 @@ public class MinecraftItemStackService implements IItemStackService {
     public Object create(String itemId, int count) {
         var item = BuiltInRegistries.ITEM.getOptional(Identifier.parse(itemId)).orElse(Items.AIR);
         return new ItemStack(item, count);
+    }
+
+    @Override
+    public Component itemName(Object stack) {
+        ItemStack itemStack = (ItemStack) stack;
+        var component = itemStack.get(DataComponents.ITEM_NAME);
+        if (component == null) {
+            return net.kyori.adventure.text.Component.empty();
+        }
+        return toAdventure(component);
+    }
+
+    @Override
+    public void setItemName(Object stack, Component name) {
+        ItemStack itemStack = (ItemStack) stack;
+        itemStack.set(DataComponents.ITEM_NAME, toMC(name));
     }
 
     @Override
@@ -87,6 +87,22 @@ public class MinecraftItemStackService implements IItemStackService {
             mcLines.add(toMC(line));
         }
         itemStack.set(DataComponents.LORE, new ItemLore(mcLines));
+    }
+
+    @Override
+    public String itemModel(Object stack) {
+        ItemStack itemStack = (ItemStack) stack;
+        var component = itemStack.get(DataComponents.ITEM_MODEL);
+        if (component == null) {
+            return null;
+        }
+        return component.toString();
+    }
+
+    @Override
+    public void setItemModel(Object stack, String key) {
+        ItemStack itemStack = (ItemStack) stack;
+        itemStack.set(DataComponents.ITEM_MODEL, Identifier.parse(key));
     }
 
     @Override

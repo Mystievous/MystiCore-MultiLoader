@@ -11,13 +11,6 @@ import org.bukkit.inventory.ItemStack;
 
 public class WandListener implements Listener {
 
-    public static ItemStack createWandItem() {
-        return ItemStackWrapper.create("minecraft:stick")
-                .displayName(Component.text("Magic Wand"))
-                .withBoolean(Constants.WAND_TAG_KEY, true)
-                .getNative();
-    }
-
     public static boolean isWand(ItemStack stack) {
         if (stack == null) return false;
         ItemStackWrapper wrapper = ItemStackWrapper.of(stack);
@@ -29,7 +22,6 @@ public class WandListener implements Listener {
         if (event.getAction() != Action.RIGHT_CLICK_AIR && event.getAction() != Action.RIGHT_CLICK_BLOCK) return;
         if (!isWand(event.getItem())) return;
         event.setCancelled(true);
-        event.getPlayer().sendMessage(Component.text("You are now wand!"));
-//        event.getPlayer().openInventory(Bukkit.createInventory(null, 27, Component.text("Wand Menu")));
+        event.getPlayer().openInventory(Bukkit.createInventory(null, 27, Component.text("Wand Menu")));
     }
 }

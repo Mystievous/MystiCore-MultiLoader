@@ -1,18 +1,18 @@
 package com.starseekstudios.mysticore.platform;
 
 import com.starseekstudios.mysticore.Constants;
-import com.starseekstudios.mysticore.platform.services.IItemStackService;
+import com.starseekstudios.mysticore.platform.services.IItemStackHelper;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
-import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.persistence.PersistentDataType;
 
 import java.util.List;
+import java.util.Objects;
 
-public class PaperItemStackService implements IItemStackService {
+public class PaperItemStackHelper implements IItemStackHelper {
 
     private NamespacedKey key(String name) {
         return new NamespacedKey(Constants.MOD_ID, name);
@@ -23,6 +23,18 @@ public class PaperItemStackService implements IItemStackService {
         Material material = Material.matchMaterial(itemId);
         if (material == null) material = Material.AIR;
         return new ItemStack(material, count);
+    }
+
+    @Override
+    public Component itemName(Object stack) {
+        ItemStack itemStack = (ItemStack) stack;
+        return itemStack.getItemMeta().itemName();
+    }
+
+    @Override
+    public void setItemName(Object stack, Component name) {
+        ItemStack itemStack = (ItemStack) stack;
+        itemStack.editMeta(meta -> meta.itemName(name));
     }
 
     @Override
@@ -59,6 +71,18 @@ public class PaperItemStackService implements IItemStackService {
         if (meta == null) return;
         meta.lore(lore);
         itemStack.setItemMeta(meta);
+    }
+
+    @Override
+    public String itemModel(Object stack) {
+        ItemStack itemStack = (ItemStack) stack;
+        return Objects.requireNonNull(itemStack.getItemMeta().getItemModel()).toString();
+    }
+
+    @Override
+    public void setItemModel(Object stack, String key) {
+        ItemStack itemStack = (ItemStack) stack;
+        itemStack.editMeta(meta -> meta.setItemModel(NamespacedKey.fromString(key)));
     }
 
     @Override
