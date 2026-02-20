@@ -22,6 +22,7 @@ dependencies {
     annotationProcessor group: 'io.github.llamalad7', name: 'mixinextras-common', version: '0.3.5'
     // Adventure API (compileOnly doesn't propagate from :common)
     compileOnly "net.kyori:adventure-api:${adventure_version}"
+    compileOnly "net.kyori:adventure-text-serializer-gson:${adventure_version}"
 }
 
 // Export source directories for loader modules (source-level inclusion)

@@ -2,6 +2,7 @@ package com.starseekstudios.mysticore.command;
 
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+import net.kyori.adventure.text.Component;
 
 import java.util.function.Consumer;
 import java.util.function.Predicate;
