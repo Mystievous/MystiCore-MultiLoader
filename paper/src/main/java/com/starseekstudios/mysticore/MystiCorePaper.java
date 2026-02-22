@@ -1,9 +1,7 @@
 package com.starseekstudios.mysticore;
 
-import com.starseekstudios.mysticore.command.BrushCommand;
-import com.starseekstudios.mysticore.command.ChestCommand;
-import com.starseekstudios.mysticore.command.HelloCommand;
-import com.starseekstudios.mysticore.command.WandCommand;
+import com.starseekstudios.mysticore.command.SimpleCommand;
+import com.starseekstudios.mysticore.command.impl.ChestCommand;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
@@ -22,14 +20,17 @@ public class MystiCorePaper extends JavaPlugin {
         getServer().getPluginManager().registerEvents(wandListener, this);
 
         getLifecycleManager().registerEventHandler(LifecycleEvents.COMMANDS, event -> {
-            event.registrar().register(HelloCommand.<CommandSourceStack>create().build(), "Sends a Hello World message");
-            event.registrar().register(ChestCommand.<CommandSourceStack>create(source -> {
+
+            for (var command : SimpleCommand.all()) {
+                event.registrar().register(command.<CommandSourceStack>create().build(), command.description());
+            }
+
+            ChestCommand chestCommand = new ChestCommand();
+            event.registrar().register(chestCommand.<CommandSourceStack>create(source -> {
                 if (source.getSender() instanceof Player player) {
                     player.openInventory(Bukkit.createInventory(null, 27, Component.text("Trash Can")));
                 }
             }).build(), "Opens a chest inventory");
-            event.registrar().register(WandCommand.<CommandSourceStack>create().build(), "Gives a magic wand");
-            event.registrar().register(BrushCommand.<CommandSourceStack>create().build(), "Gives you a rainbow brush.");
         });
     }
 }

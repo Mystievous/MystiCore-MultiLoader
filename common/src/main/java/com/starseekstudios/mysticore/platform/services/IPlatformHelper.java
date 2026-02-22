@@ -2,6 +2,8 @@ package com.starseekstudios.mysticore.platform.services;
 
 import net.kyori.adventure.audience.Audience;
 
+import java.nio.file.Path;
+
 public interface IPlatformHelper {
 
     /**
@@ -42,4 +44,6 @@ public interface IPlatformHelper {
 
         return isDevelopmentEnvironment() ? "development" : "production";
     }
+
+    Path getConfigPath();
 }

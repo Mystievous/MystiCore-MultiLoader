@@ -1,6 +1,7 @@
 package com.starseekstudios.mysticore.platform;
 
 import com.starseekstudios.mysticore.Constants;
+import com.starseekstudios.mysticore.platform.services.IAudienceHelper;
 import com.starseekstudios.mysticore.platform.services.IItemStackHelper;
 import com.starseekstudios.mysticore.platform.services.IPlatformHelper;
 import com.starseekstudios.mysticore.platform.services.IPlayerHelper;
@@ -19,6 +20,7 @@ public class Services {
 
     public static final IPlayerHelper PLAYER = load(IPlayerHelper.class);
     public static final IItemStackHelper ITEM_STACK = load(IItemStackHelper.class);
+    public static final IAudienceHelper AUDIENCE = load(IAudienceHelper.class);
 
     // This code is used to load a service for the current environment. Your implementation of the service must be defined
     // manually by including a text file in META-INF/services named with the fully qualified class name of the service.

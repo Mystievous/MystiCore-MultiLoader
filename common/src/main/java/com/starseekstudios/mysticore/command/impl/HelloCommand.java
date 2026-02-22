@@ -1,23 +1,29 @@
-package com.starseekstudios.mysticore.command;
+package com.starseekstudios.mysticore.command.impl;
 
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+import com.starseekstudios.mysticore.command.SimpleCommand;
 import com.starseekstudios.mysticore.item.PlayerWrapper;
 import com.starseekstudios.mysticore.platform.Services;
+import com.starseekstudios.mysticore.text.TextUtil;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.title.Title;
 
-public class HelloCommand {
-    public static <S> LiteralArgumentBuilder<S> create() {
+public class HelloCommand implements SimpleCommand {
+    public <S> LiteralArgumentBuilder<S> create() {
         return LiteralArgumentBuilder.<S>literal("hello")
                 .requires(Services.PLAYER::isCommandFromPlayer)
                 .executes(ctx -> {
                     var player = PlayerWrapper.fromCommandSource(ctx.getSource());
                     player.toAudience().sendMessage(
-                            Component.text("Hello World!")
+                            TextUtil.formatText("Hello World!")
                     );
-                    player.toAudience().showTitle(Title.title(Component.text("Hello!"), Component.text("This is something I'm saying...")));
                     return Command.SINGLE_SUCCESS;
                 });
+    }
+
+    @Override
+    public String description() {
+        return "Says hello world to the user.";
     }
 }

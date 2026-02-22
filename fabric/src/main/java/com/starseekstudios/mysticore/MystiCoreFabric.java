@@ -1,15 +1,28 @@
 package com.starseekstudios.mysticore;
 
 import com.starseekstudios.mysticore.command.*;
-import com.starseekstudios.mysticore.platform.FabricPlatformHelper;
+import com.starseekstudios.mysticore.command.impl.BrushCommand;
+import com.starseekstudios.mysticore.command.impl.ChestCommand;
+import com.starseekstudios.mysticore.command.impl.HelloCommand;
+import com.starseekstudios.mysticore.command.impl.WandCommand;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.player.UseItemCallback;
+import net.kyori.adventure.platform.modcommon.MinecraftServerAudiences;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
 
 public class MystiCoreFabric implements ModInitializer {
+
+    private static volatile MinecraftServerAudiences adventure;
+
+    public static MinecraftServerAudiences adventure() {
+        if (adventure == null) {
+            throw new IllegalStateException("Tried to access Adventure without a running server!");
+        }
+        return adventure;
+    }
 
     @Override
     public void onInitialize() {
@@ -17,10 +30,12 @@ public class MystiCoreFabric implements ModInitializer {
         MinecraftCommonClass.init();
 
         CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> {
-            dispatcher.register(HelloCommand.create());
-            dispatcher.register(ChestCommand.create(ChestCommandHelper::openChest));
-            dispatcher.register(WandCommand.create());
-            dispatcher.register(BrushCommand.create());
+
+            for (var command : SimpleCommand.all()) {
+                dispatcher.register(command.create());
+            }
+
+            dispatcher.register(new ChestCommand().create(ChestCommandHelper::openChest));
         });
 
         UseItemCallback.EVENT.register((player, world, hand) -> {
@@ -32,7 +47,7 @@ public class MystiCoreFabric implements ModInitializer {
             return InteractionResult.PASS;
         });
 
-        ServerLifecycleEvents.SERVER_STARTING.register(FabricPlatformHelper::setServer);
-        ServerLifecycleEvents.SERVER_STOPPED.register(server -> FabricPlatformHelper.setServer(null));
+        ServerLifecycleEvents.SERVER_STARTING.register(server -> adventure = MinecraftServerAudiences.of(server));
+        ServerLifecycleEvents.SERVER_STOPPED.register(server -> adventure = null);
     }
 }
