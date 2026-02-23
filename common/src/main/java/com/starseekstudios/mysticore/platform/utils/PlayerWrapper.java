@@ -1,4 +1,4 @@
-package com.starseekstudios.mysticore.item;
+package com.starseekstudios.mysticore.platform.utils;
 
 import com.starseekstudios.mysticore.platform.Services;
 import net.kyori.adventure.audience.Audience;

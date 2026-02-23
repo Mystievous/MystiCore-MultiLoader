@@ -2,6 +2,7 @@ package com.starseekstudios.mysticore;
 
 import com.starseekstudios.mysticore.command.SimpleCommand;
 import com.starseekstudios.mysticore.command.impl.ChestCommand;
+import com.starseekstudios.mysticore.item.UsableItemListener;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
@@ -16,11 +17,10 @@ public class MystiCorePaper extends JavaPlugin {
         Constants.LOG.info("Hello Paper world!");
         CommonClass.init();
 
-        WandListener wandListener = new WandListener();
-        getServer().getPluginManager().registerEvents(wandListener, this);
+        UsableItemListener usableItemListener = new UsableItemListener();
+        getServer().getPluginManager().registerEvents(usableItemListener, this);
 
         getLifecycleManager().registerEventHandler(LifecycleEvents.COMMANDS, event -> {
-
             for (var command : SimpleCommand.all()) {
                 event.registrar().register(command.<CommandSourceStack>create().build(), command.description());
             }

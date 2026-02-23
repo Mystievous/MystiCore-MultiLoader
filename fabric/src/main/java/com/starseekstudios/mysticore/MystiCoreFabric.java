@@ -5,6 +5,11 @@ import com.starseekstudios.mysticore.command.impl.BrushCommand;
 import com.starseekstudios.mysticore.command.impl.ChestCommand;
 import com.starseekstudios.mysticore.command.impl.HelloCommand;
 import com.starseekstudios.mysticore.command.impl.WandCommand;
+import com.starseekstudios.mysticore.item.UsableItemManager;
+import com.starseekstudios.mysticore.platform.Services;
+import com.starseekstudios.mysticore.platform.utils.ItemStackWrapper;
+import com.starseekstudios.mysticore.platform.utils.PlayerWrapper;
+import com.starseekstudios.mysticore.text.TextUtil;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
@@ -40,11 +45,25 @@ public class MystiCoreFabric implements ModInitializer {
 
         UseItemCallback.EVENT.register((player, world, hand) -> {
             if (world.isClientSide()) return InteractionResult.PASS;
-            if (WandCommandHelper.isWand(player.getItemInHand(hand)) && player instanceof ServerPlayer serverPlayer) {
-                WandCommandHelper.openWandGui(serverPlayer);
-                return InteractionResult.SUCCESS;
+            if (!(player instanceof ServerPlayer)) return InteractionResult.PASS;
+
+            PlayerWrapper playerWrapper = PlayerWrapper.of(player);
+            ItemStackWrapper itemWrapper = ItemStackWrapper.of(player.getItemInHand(hand));
+
+            var action = UsableItemManager.getAction(itemWrapper);
+            if (action.isEmpty()) {
+                return InteractionResult.PASS;
             }
-            return InteractionResult.PASS;
+
+            var permission = UsableItemManager.getPermission(itemWrapper);
+            if (permission.isPresent() && !Services.PERMISSION.hasPermission(playerWrapper, permission.get())) {
+                playerWrapper.toAudience().sendMessage(TextUtil.errorMessage("You do not have permission to use this item!"));
+                return InteractionResult.CONSUME;
+            }
+
+            action.get().accept(playerWrapper);
+
+            return InteractionResult.SUCCESS;
         });
 
         ServerLifecycleEvents.SERVER_STARTING.register(server -> adventure = MinecraftServerAudiences.of(server));

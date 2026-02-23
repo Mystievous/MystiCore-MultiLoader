@@ -1,7 +1,7 @@
 package com.starseekstudios.mysticore.platform;
 
-import com.starseekstudios.mysticore.Constants;
 import com.starseekstudios.mysticore.platform.services.IItemStackHelper;
+import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
@@ -14,14 +14,16 @@ import java.util.Objects;
 
 public class PaperItemStackHelper implements IItemStackHelper {
 
-    private NamespacedKey key(String name) {
-        return new NamespacedKey(Constants.MOD_ID, name);
+    private static NamespacedKey keyToNamespacedKey(Key key) {
+        return new NamespacedKey(key.namespace(), key.value());
     }
 
     @Override
-    public Object create(String itemId, int count) {
-        Material material = Material.matchMaterial(itemId);
-        if (material == null) material = Material.AIR;
+    public Object create(Key itemId, int count) {
+        Material material = Material.matchMaterial(itemId.asString());
+        if (material == null || !material.isItem()) {
+            throw new IllegalArgumentException(itemId + " is not a valid item type.");
+        }
         return new ItemStack(material, count);
     }
 
@@ -80,9 +82,9 @@ public class PaperItemStackHelper implements IItemStackHelper {
     }
 
     @Override
-    public void setItemModel(Object stack, String key) {
+    public void setItemModel(Object stack, Key key) {
         ItemStack itemStack = (ItemStack) stack;
-        itemStack.editMeta(meta -> meta.setItemModel(NamespacedKey.fromString(key)));
+        itemStack.editMeta(meta -> meta.setItemModel(keyToNamespacedKey(key)));
     }
 
     @Override
@@ -96,83 +98,60 @@ public class PaperItemStackHelper implements IItemStackHelper {
     }
 
     @Override
-    public void setBooleanTag(Object stack, String key, boolean value) {
+    public void setBooleanTag(Object stack, Key key, boolean value) {
         ItemStack itemStack = (ItemStack) stack;
-        ItemMeta meta = itemStack.getItemMeta();
-        if (meta == null) return;
-        meta.getPersistentDataContainer().set(key(key), PersistentDataType.BOOLEAN, value);
-        itemStack.setItemMeta(meta);
+        itemStack.editMeta(meta -> meta.getPersistentDataContainer().set(keyToNamespacedKey(key), PersistentDataType.BOOLEAN, value));
     }
 
     @Override
-    public boolean getBooleanTag(Object stack, String key) {
+    public boolean getBooleanTag(Object stack, Key key) {
         ItemStack itemStack = (ItemStack) stack;
-        ItemMeta meta = itemStack.getItemMeta();
-        if (meta == null) return false;
-        Boolean value = meta.getPersistentDataContainer().get(key(key), PersistentDataType.BOOLEAN);
+        Boolean value = itemStack.getItemMeta().getPersistentDataContainer().get(keyToNamespacedKey(key), PersistentDataType.BOOLEAN);
         return value != null && value;
     }
 
     @Override
-    public boolean hasTag(Object stack, String key) {
+    public boolean hasTag(Object stack, Key key) {
         ItemStack itemStack = (ItemStack) stack;
-        ItemMeta meta = itemStack.getItemMeta();
-        if (meta == null) return false;
-        return meta.getPersistentDataContainer().has(key(key));
+        return itemStack.getItemMeta().getPersistentDataContainer().has(keyToNamespacedKey(key));
     }
 
     @Override
-    public void setStringTag(Object stack, String key, String value) {
+    public void setStringTag(Object stack, Key key, String value) {
         ItemStack itemStack = (ItemStack) stack;
-        ItemMeta meta = itemStack.getItemMeta();
-        if (meta == null) return;
-        meta.getPersistentDataContainer().set(key(key), PersistentDataType.STRING, value);
-        itemStack.setItemMeta(meta);
+        itemStack.editMeta(meta -> meta.getPersistentDataContainer().set(keyToNamespacedKey(key), PersistentDataType.STRING, value));
     }
 
     @Override
-    public String getStringTag(Object stack, String key) {
+    public String getStringTag(Object stack, Key key) {
         ItemStack itemStack = (ItemStack) stack;
-        ItemMeta meta = itemStack.getItemMeta();
-        if (meta == null) return "";
-        String value = meta.getPersistentDataContainer().get(key(key), PersistentDataType.STRING);
+        String value = itemStack.getItemMeta().getPersistentDataContainer().get(keyToNamespacedKey(key), PersistentDataType.STRING);
         return value != null ? value : "";
     }
 
     @Override
-    public void setIntTag(Object stack, String key, int value) {
+    public void setIntTag(Object stack, Key key, int value) {
         ItemStack itemStack = (ItemStack) stack;
-        ItemMeta meta = itemStack.getItemMeta();
-        if (meta == null) return;
-        meta.getPersistentDataContainer().set(key(key), PersistentDataType.INTEGER, value);
-        itemStack.setItemMeta(meta);
+        itemStack.editMeta(meta -> meta.getPersistentDataContainer().set(keyToNamespacedKey(key), PersistentDataType.INTEGER, value));
     }
 
     @Override
-    public int getIntTag(Object stack, String key) {
+    public int getIntTag(Object stack, Key key) {
         ItemStack itemStack = (ItemStack) stack;
-        ItemMeta meta = itemStack.getItemMeta();
-        if (meta == null) return 0;
-        Integer value = meta.getPersistentDataContainer().get(key(key), PersistentDataType.INTEGER);
+        Integer value = itemStack.getItemMeta().getPersistentDataContainer().get(keyToNamespacedKey(key), PersistentDataType.INTEGER);
         return value != null ? value : 0;
     }
 
     @Override
     public void setGlowing(Object stack, boolean glowing) {
         ItemStack itemStack = (ItemStack) stack;
-        ItemMeta meta = itemStack.getItemMeta();
-        if (meta == null) return;
-        meta.setEnchantmentGlintOverride(glowing);
-        itemStack.setItemMeta(meta);
+        itemStack.editMeta(meta -> meta.setEnchantmentGlintOverride(glowing));
     }
 
     @Override
     public void setHideTooltip(Object stack, boolean hide) {
         ItemStack itemStack = (ItemStack) stack;
-        ItemMeta meta = itemStack.getItemMeta();
-        if (meta == null) return;
-        meta.setHideTooltip(hide);
-        itemStack.setItemMeta(meta);
+        itemStack.editMeta(meta -> meta.setHideTooltip(hide));
     }
 
     @Override
@@ -184,5 +163,11 @@ public class PaperItemStackHelper implements IItemStackHelper {
     public String itemType(Object stack) {
         ItemStack itemStack = (ItemStack) stack;
         return itemStack.getType().getKey().toString();
+    }
+
+    @Override
+    public Object copy(Object stack) {
+        ItemStack itemStack = (ItemStack) stack;
+        return itemStack.clone();
     }
 }

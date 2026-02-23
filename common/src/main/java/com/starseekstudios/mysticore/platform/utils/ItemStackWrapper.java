@@ -1,7 +1,7 @@
-package com.starseekstudios.mysticore.item;
+package com.starseekstudios.mysticore.platform.utils;
 
 import com.starseekstudios.mysticore.platform.Services;
-import com.starseekstudios.mysticore.platform.services.IItemStackHelper;
+import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
 
 import java.util.Arrays;
@@ -15,12 +15,12 @@ public class ItemStackWrapper {
         this.nativeStack = nativeStack;
     }
 
-    public static ItemStackWrapper create(String itemId) {
-        return new ItemStackWrapper(Services.ITEM_STACK.create(itemId, 1));
+    public static ItemStackWrapper create(Key itemId, int count) throws IllegalArgumentException {
+        return new ItemStackWrapper(Services.ITEM_STACK.create(itemId, count));
     }
 
-    public static ItemStackWrapper create(String itemId, int count) {
-        return new ItemStackWrapper(Services.ITEM_STACK.create(itemId, count));
+    public static ItemStackWrapper create(Key itemId) throws IllegalArgumentException {
+        return new ItemStackWrapper(Services.ITEM_STACK.create(itemId, 1));
     }
 
     public static ItemStackWrapper of(Object nativeStack) {
@@ -49,7 +49,7 @@ public class ItemStackWrapper {
         return this;
     }
 
-    public ItemStackWrapper itemModel(String key) {
+    public ItemStackWrapper itemModel(Key key) {
         Services.ITEM_STACK.setItemModel(nativeStack, key);
         return this;
     }
@@ -59,17 +59,17 @@ public class ItemStackWrapper {
         return this;
     }
 
-    public ItemStackWrapper withBoolean(String key, boolean value) {
+    public ItemStackWrapper withBoolean(Key key, boolean value) {
         Services.ITEM_STACK.setBooleanTag(nativeStack, key, value);
         return this;
     }
 
-    public ItemStackWrapper withString(String key, String value) {
+    public ItemStackWrapper withString(Key key, String value) {
         Services.ITEM_STACK.setStringTag(nativeStack, key, value);
         return this;
     }
 
-    public ItemStackWrapper withInt(String key, int value) {
+    public ItemStackWrapper withInt(Key key, int value) {
         Services.ITEM_STACK.setIntTag(nativeStack, key, value);
         return this;
     }
@@ -106,19 +106,19 @@ public class ItemStackWrapper {
         return Services.ITEM_STACK.count(nativeStack);
     }
 
-    public boolean getBoolean(String key) {
+    public boolean getBoolean(Key key) {
         return Services.ITEM_STACK.getBooleanTag(nativeStack, key);
     }
 
-    public String getString(String key) {
+    public String getString(Key key) {
         return Services.ITEM_STACK.getStringTag(nativeStack, key);
     }
 
-    public int getInt(String key) {
+    public int getInt(Key key) {
         return Services.ITEM_STACK.getIntTag(nativeStack, key);
     }
 
-    public boolean hasTag(String key) {
+    public boolean hasTag(Key key) {
         return Services.ITEM_STACK.hasTag(nativeStack, key);
     }
 
@@ -128,6 +128,10 @@ public class ItemStackWrapper {
 
     public String itemType() {
         return Services.ITEM_STACK.itemType(nativeStack);
+    }
+
+    public ItemStackWrapper copy() {
+        return new ItemStackWrapper(Services.ITEM_STACK.copy(nativeStack));
     }
 
     @SuppressWarnings("unchecked")

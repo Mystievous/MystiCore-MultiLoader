@@ -15,6 +15,9 @@ dependencies {
     include project(':common')
     // Adventure platform (bundles adventure-api at runtime via jar-in-jar)
     modImplementation include("net.kyori:adventure-platform-fabric:${adventure_platform_version}")
+
+    // Player permissions support like bukkit
+    modImplementation include("me.lucko:fabric-permissions-api:${fabric_permissions_api_version}")
 }
 
 loom {
@@ -42,7 +45,7 @@ def loaderAttribute = Attribute.of('io.github.mcgradleconventions.loader', Strin
     }
 }
 sourceSets.configureEach {
-    [it.compileClasspathConfigurationName, it.runtimeClasspathConfigurationName].each { variant->
+    [it.compileClasspathConfigurationName, it.runtimeClasspathConfigurationName].each { variant ->
         configurations.named("$variant") {
             attributes {
                 attribute(loaderAttribute, 'fabric')

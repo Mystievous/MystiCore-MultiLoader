@@ -1,11 +1,11 @@
 package com.starseekstudios.mysticore.platform;
 
-import com.starseekstudios.mysticore.item.ItemStackWrapper;
+import com.starseekstudios.mysticore.platform.utils.ItemStackWrapper;
 import com.starseekstudios.mysticore.platform.services.IPlayerHelper;
 import net.kyori.adventure.audience.Audience;
 import net.kyori.adventure.text.Component;
 import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.world.entity.player.Player;
+import net.minecraft.server.level.ServerPlayer;
 
 import static com.starseekstudios.mysticore.text.Serialize.toAdventure;
 
@@ -25,13 +25,13 @@ public class MinecraftPlayerHelper implements IPlayerHelper {
 
     @Override
     public void giveItemStack(Object nativePlayer, ItemStackWrapper stack) {
-        Player player = (Player) nativePlayer;
+        ServerPlayer player = (ServerPlayer) nativePlayer;
         player.addItem(stack.getNative());
     }
 
     @Override
     public Component getName(Object nativePlayer) {
-        Player player = (Player) nativePlayer;
+        ServerPlayer player = (ServerPlayer) nativePlayer;
         return toAdventure(player.getDisplayName());
     }
 

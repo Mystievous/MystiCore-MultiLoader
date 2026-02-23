@@ -2,39 +2,47 @@ package com.starseekstudios.mysticore.platform;
 
 import com.starseekstudios.mysticore.platform.services.IItemStackHelper;
 import it.unimi.dsi.fastutil.objects.ReferenceSortedSets;
+import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.component.ItemLore;
 import net.minecraft.world.item.component.TooltipDisplay;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Consumer;
 
 import static com.starseekstudios.mysticore.text.Serialize.toAdventure;
 import static com.starseekstudios.mysticore.text.Serialize.toMC;
 
 public class MinecraftItemStackHelper implements IItemStackHelper {
+    private static Identifier keyToIdentifier(Key key) {
+        return Identifier.fromNamespaceAndPath(key.namespace(), key.value());
+    }
+
     private static CompoundTag getCustomTag(ItemStack stack) {
         CustomData customData = stack.get(DataComponents.CUSTOM_DATA);
         return customData != null ? customData.copyTag() : new CompoundTag();
     }
 
-    private static void updateCustomTag(ItemStack stack, java.util.function.Consumer<CompoundTag> modifier) {
+    private static void updateCustomTag(ItemStack stack, Consumer<CompoundTag> modifier) {
         CompoundTag tag = getCustomTag(stack);
         modifier.accept(tag);
         stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
     }
 
     @Override
-    public Object create(String itemId, int count) {
-        var item = BuiltInRegistries.ITEM.getOptional(Identifier.parse(itemId)).orElse(Items.AIR);
-        return new ItemStack(item, count);
+    public Object create(Key itemId, int count) {
+        var item = BuiltInRegistries.ITEM.getOptional(keyToIdentifier(itemId));
+        if (item.isEmpty()) {
+            throw new IllegalArgumentException(itemId + " is not a valid item type.");
+        }
+        return new ItemStack(item.get(), count);
     }
 
     @Override
@@ -42,7 +50,7 @@ public class MinecraftItemStackHelper implements IItemStackHelper {
         ItemStack itemStack = (ItemStack) stack;
         var component = itemStack.get(DataComponents.ITEM_NAME);
         if (component == null) {
-            return net.kyori.adventure.text.Component.empty();
+            return Component.empty();
         }
         return toAdventure(component);
     }
@@ -54,25 +62,25 @@ public class MinecraftItemStackHelper implements IItemStackHelper {
     }
 
     @Override
-    public net.kyori.adventure.text.Component displayName(Object stack) {
+    public Component displayName(Object stack) {
         ItemStack itemStack = (ItemStack) stack;
         net.minecraft.network.chat.Component name = itemStack.get(DataComponents.CUSTOM_NAME);
-        if (name == null) return net.kyori.adventure.text.Component.empty();
+        if (name == null) return Component.empty();
         return toAdventure(name);
     }
 
     @Override
-    public void setDisplayName(Object stack, net.kyori.adventure.text.Component name) {
+    public void setDisplayName(Object stack, Component name) {
         ItemStack itemStack = (ItemStack) stack;
         itemStack.set(DataComponents.CUSTOM_NAME, toMC(name));
     }
 
     @Override
-    public List<net.kyori.adventure.text.Component> lore(Object stack) {
+    public List<Component> lore(Object stack) {
         ItemStack itemStack = (ItemStack) stack;
         ItemLore lore = itemStack.get(DataComponents.LORE);
         if (lore == null) return List.of();
-        List<net.kyori.adventure.text.Component> result = new ArrayList<>();
+        List<Component> result = new ArrayList<>();
         for (net.minecraft.network.chat.Component line : lore.lines()) {
             result.add(toAdventure(line));
         }
@@ -80,10 +88,10 @@ public class MinecraftItemStackHelper implements IItemStackHelper {
     }
 
     @Override
-    public void setLore(Object stack, List<net.kyori.adventure.text.Component> lore) {
+    public void setLore(Object stack, List<Component> lore) {
         ItemStack itemStack = (ItemStack) stack;
         List<net.minecraft.network.chat.Component> mcLines = new ArrayList<>();
-        for (net.kyori.adventure.text.Component line : lore) {
+        for (Component line : lore) {
             mcLines.add(toMC(line));
         }
         itemStack.set(DataComponents.LORE, new ItemLore(mcLines));
@@ -100,9 +108,9 @@ public class MinecraftItemStackHelper implements IItemStackHelper {
     }
 
     @Override
-    public void setItemModel(Object stack, String key) {
+    public void setItemModel(Object stack, Key key) {
         ItemStack itemStack = (ItemStack) stack;
-        itemStack.set(DataComponents.ITEM_MODEL, Identifier.parse(key));
+        itemStack.set(DataComponents.ITEM_MODEL, keyToIdentifier(key));
     }
 
     @Override
@@ -116,38 +124,38 @@ public class MinecraftItemStackHelper implements IItemStackHelper {
     }
 
     @Override
-    public void setBooleanTag(Object stack, String key, boolean value) {
-        updateCustomTag((ItemStack) stack, tag -> tag.putBoolean(key, value));
+    public void setBooleanTag(Object stack, Key key, boolean value) {
+        updateCustomTag((ItemStack) stack, tag -> tag.putBoolean(key.asString(), value));
     }
 
     @Override
-    public boolean getBooleanTag(Object stack, String key) {
-        return getCustomTag((ItemStack) stack).getBoolean(key).orElse(false);
+    public boolean getBooleanTag(Object stack, Key key) {
+        return getCustomTag((ItemStack) stack).getBoolean(key.asString()).orElse(false);
     }
 
     @Override
-    public boolean hasTag(Object stack, String key) {
-        return getCustomTag((ItemStack) stack).contains(key);
+    public boolean hasTag(Object stack, Key key) {
+        return getCustomTag((ItemStack) stack).contains(key.asString());
     }
 
     @Override
-    public void setStringTag(Object stack, String key, String value) {
-        updateCustomTag((ItemStack) stack, tag -> tag.putString(key, value));
+    public void setStringTag(Object stack, Key key, String value) {
+        updateCustomTag((ItemStack) stack, tag -> tag.putString(key.asString(), value));
     }
 
     @Override
-    public String getStringTag(Object stack, String key) {
-        return getCustomTag((ItemStack) stack).getString(key).orElse("");
+    public String getStringTag(Object stack, Key key) {
+        return getCustomTag((ItemStack) stack).getString(key.asString()).orElse("");
     }
 
     @Override
-    public void setIntTag(Object stack, String key, int value) {
-        updateCustomTag((ItemStack) stack, tag -> tag.putInt(key, value));
+    public void setIntTag(Object stack, Key key, int value) {
+        updateCustomTag((ItemStack) stack, tag -> tag.putInt(key.asString(), value));
     }
 
     @Override
-    public int getIntTag(Object stack, String key) {
-        return getCustomTag((ItemStack) stack).getInt(key).orElse(0);
+    public int getIntTag(Object stack, Key key) {
+        return getCustomTag((ItemStack) stack).getInt(key.asString()).orElse(0);
     }
 
     @Override
@@ -179,6 +187,12 @@ public class MinecraftItemStackHelper implements IItemStackHelper {
     public String itemType(Object stack) {
         ItemStack itemStack = (ItemStack) stack;
         Identifier id = BuiltInRegistries.ITEM.getKey(itemStack.getItem());
-        return id != null ? id.toString() : "minecraft:air";
+        return id.toString();
+    }
+
+    @Override
+    public Object copy(Object stack) {
+        ItemStack itemStack = (ItemStack) stack;
+        return itemStack.copy();
     }
 }
