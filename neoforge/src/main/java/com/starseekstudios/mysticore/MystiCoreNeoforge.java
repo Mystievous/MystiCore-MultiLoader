@@ -2,10 +2,7 @@ package com.starseekstudios.mysticore;
 
 
 import com.starseekstudios.mysticore.command.*;
-import com.starseekstudios.mysticore.command.impl.BrushCommand;
 import com.starseekstudios.mysticore.command.impl.ChestCommand;
-import com.starseekstudios.mysticore.command.impl.HelloCommand;
-import com.starseekstudios.mysticore.command.impl.WandCommand;
 import com.starseekstudios.mysticore.item.UsableItemManager;
 import com.starseekstudios.mysticore.platform.NeoForgePermissionHelper;
 import com.starseekstudios.mysticore.platform.Services;
@@ -21,7 +18,6 @@ import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.server.ServerStartingEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
-import net.neoforged.neoforge.server.permission.events.PermissionGatherEvent;
 
 @Mod(Constants.MOD_ID)
 public class MystiCoreNeoforge {
@@ -41,10 +37,9 @@ public class MystiCoreNeoforge {
 
         NeoForgePermissionHelper neoForgePermissionHelper = (NeoForgePermissionHelper) Services.PERMISSION;
 
-        NeoForge.EVENT_BUS.addListener((PermissionGatherEvent.Nodes event) -> {
-            UsableItemManager.permissions.values().forEach(neoForgePermissionHelper::registerPermission);
-            neoForgePermissionHelper.getPermissions().forEach(event::addNodes);
-        });
+        if (Services.PLATFORM.isModLoaded("luckperms")) {
+            neoForgePermissionHelper.setLuckPermsLoaded();
+        }
 
         NeoForge.EVENT_BUS.addListener((RegisterCommandsEvent event) -> {
             for (var command : SimpleCommand.all()) {

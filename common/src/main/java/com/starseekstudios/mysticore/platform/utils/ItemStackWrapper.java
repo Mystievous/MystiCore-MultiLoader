@@ -6,12 +6,14 @@ import net.kyori.adventure.text.Component;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
 
 public class ItemStackWrapper {
 
     private final Object nativeStack;
 
-    private ItemStackWrapper(Object nativeStack) {
+    protected ItemStackWrapper(Object nativeStack) {
         this.nativeStack = nativeStack;
     }
 
@@ -27,21 +29,33 @@ public class ItemStackWrapper {
         return new ItemStackWrapper(nativeStack);
     }
 
-    // Fluent setters
+    // Getters + Setters
 
     public ItemStackWrapper itemName(Component name) {
         Services.ITEM_STACK.setItemName(nativeStack, name);
         return this;
     }
 
+    public Component itemName() {
+        return Services.ITEM_STACK.getItemName(nativeStack);
+    }
+
     public ItemStackWrapper displayName(Component name) {
-        Services.ITEM_STACK.setDisplayName(nativeStack, name);
+        Services.ITEM_STACK.setCustomName(nativeStack, name);
         return this;
+    }
+
+    public Component displayName() {
+        return Services.ITEM_STACK.getCustomName(nativeStack);
     }
 
     public ItemStackWrapper lore(List<Component> lore) {
         Services.ITEM_STACK.setLore(nativeStack, lore);
         return this;
+    }
+
+    public List<Component> lore() {
+        return Services.ITEM_STACK.getLore(nativeStack);
     }
 
     public ItemStackWrapper lore(Component... lore) {
@@ -54,9 +68,17 @@ public class ItemStackWrapper {
         return this;
     }
 
+    public String itemModel() {
+        return Services.ITEM_STACK.getItemModel(nativeStack);
+    }
+
     public ItemStackWrapper count(int count) {
         Services.ITEM_STACK.setCount(nativeStack, count);
         return this;
+    }
+
+    public int count() {
+        return Services.ITEM_STACK.getCount(nativeStack);
     }
 
     public ItemStackWrapper withBoolean(Key key, boolean value) {
@@ -64,9 +86,17 @@ public class ItemStackWrapper {
         return this;
     }
 
+    public boolean getBoolean(Key key) {
+        return Services.ITEM_STACK.getBooleanTag(nativeStack, key);
+    }
+
     public ItemStackWrapper withString(Key key, String value) {
         Services.ITEM_STACK.setStringTag(nativeStack, key, value);
         return this;
+    }
+
+    public String getString(Key key) {
+        return Services.ITEM_STACK.getStringTag(nativeStack, key);
     }
 
     public ItemStackWrapper withInt(Key key, int value) {
@@ -74,9 +104,17 @@ public class ItemStackWrapper {
         return this;
     }
 
+    public int getInt(Key key) {
+        return Services.ITEM_STACK.getIntTag(nativeStack, key);
+    }
+
     public ItemStackWrapper glowing(boolean glowing) {
         Services.ITEM_STACK.setGlowing(nativeStack, glowing);
         return this;
+    }
+
+    public boolean hasTag(Key key) {
+        return Services.ITEM_STACK.hasTag(nativeStack, key);
     }
 
     public ItemStackWrapper hideTooltip(boolean hide) {
@@ -84,43 +122,28 @@ public class ItemStackWrapper {
         return this;
     }
 
-    // Getters
-
-    public Component itemName() {
-        return Services.ITEM_STACK.itemName(nativeStack);
+    public boolean hideTooltip() {
+        return Services.ITEM_STACK.getHideTooltip(nativeStack);
     }
 
-    public Component displayName() {
-        return Services.ITEM_STACK.displayName(nativeStack);
+    public ItemStackWrapper hideExtraTooltips() {
+
     }
 
-    public List<Component> lore() {
-        return Services.ITEM_STACK.lore(nativeStack);
+    public ItemStackWrapper maxStackSize(int stackSize) {
+        Services.ITEM_STACK.setMaxStackSize(nativeStack, stackSize);
+        return this;
     }
 
-    public String itemModel() {
-        return Services.ITEM_STACK.itemModel(nativeStack);
+    public void setPlayerProfile(PlayerWrapper playerWrapper) {
+        Services.ITEM_STACK.setPlayerProfile(nativeStack, playerWrapper);
     }
 
-    public int count() {
-        return Services.ITEM_STACK.count(nativeStack);
+    Optional<UUID> getPlayerID() {
+        return Services.ITEM_STACK.getPlayerID(nativeStack);
     }
 
-    public boolean getBoolean(Key key) {
-        return Services.ITEM_STACK.getBooleanTag(nativeStack, key);
-    }
-
-    public String getString(Key key) {
-        return Services.ITEM_STACK.getStringTag(nativeStack, key);
-    }
-
-    public int getInt(Key key) {
-        return Services.ITEM_STACK.getIntTag(nativeStack, key);
-    }
-
-    public boolean hasTag(Key key) {
-        return Services.ITEM_STACK.hasTag(nativeStack, key);
-    }
+    // Native
 
     public boolean isType(String itemId) {
         return Services.ITEM_STACK.isType(nativeStack, itemId);

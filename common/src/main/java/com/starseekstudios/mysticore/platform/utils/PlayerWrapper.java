@@ -4,6 +4,8 @@ import com.starseekstudios.mysticore.platform.Services;
 import net.kyori.adventure.audience.Audience;
 import net.kyori.adventure.text.Component;
 
+import java.util.UUID;
+
 public class PlayerWrapper {
 
     // Setup
@@ -30,6 +32,10 @@ public class PlayerWrapper {
 
     public Component getName() {
         return Services.PLAYER.getName(nativePlayer);
+    }
+
+    public UUID getUUID() {
+        return Services.PLAYER.getUUID(nativePlayer);
     }
 
     public Audience toAudience() {

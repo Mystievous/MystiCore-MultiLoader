@@ -1,9 +1,12 @@
 package com.starseekstudios.mysticore.platform.services;
 
+import com.starseekstudios.mysticore.platform.utils.PlayerWrapper;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
 
 import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
 
 public interface IItemStackHelper {
 
@@ -11,26 +14,30 @@ public interface IItemStackHelper {
     Object create(Key itemId, int count) throws IllegalArgumentException;
 
     // Display
-    Component itemName(Object stack);
+    Component getItemName(Object stack);
 
     void setItemName(Object stack, Component name);
 
-    Component displayName(Object stack);
+    Optional<Component> getCustomName(Object stack);
 
-    void setDisplayName(Object stack, Component name);
+    void setCustomName(Object stack, Component name);
 
-    List<Component> lore(Object stack);
+    List<Component> getLore(Object stack);
 
     void setLore(Object stack, List<Component> lore);
 
-    String itemModel(Object stack);
+    Optional<Key> getItemModel(Object stack);
 
     void setItemModel(Object stack, Key key);
 
     // Count
-    int count(Object stack);
+    int getCount(Object stack);
 
     void setCount(Object stack, int count);
+
+    int getMaxStackSize(Object stack);
+
+    void setMaxStackSize(Object stack, int stackSize);
 
     // Custom data
     void setBooleanTag(Object stack, Key key, boolean value);
@@ -41,7 +48,7 @@ public interface IItemStackHelper {
 
     void setStringTag(Object stack, Key key, String value);
 
-    String getStringTag(Object stack, Key key);
+    Optional<String> getStringTag(Object stack, Key key);
 
     void setIntTag(Object stack, Key key, int value);
 
@@ -50,7 +57,19 @@ public interface IItemStackHelper {
     // Visual
     void setGlowing(Object stack, boolean glowing);
 
+    boolean getGlowing(Object stack);
+
     void setHideTooltip(Object stack, boolean hide);
+
+    boolean getHideTooltip(Object stack);
+
+    void hideExtraTooltip(Object stack);
+
+    // Skull
+
+    void setPlayerProfile(Object stack, PlayerWrapper playerWrapper);
+
+    Optional<UUID> getPlayerID(Object stack);
 
     // Type
     boolean isType(Object stack, String itemId);

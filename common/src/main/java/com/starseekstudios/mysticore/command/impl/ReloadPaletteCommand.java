@@ -12,28 +12,33 @@ import net.kyori.adventure.text.Component;
 
 public class ReloadPaletteCommand implements SimpleCommand {
     public <S> LiteralArgumentBuilder<S> create() {
-        return LiteralArgumentBuilder.<S>literal("palette").then(LiteralArgumentBuilder.<S>literal("reload").executes(ctx -> {
-            Audience sender = Services.AUDIENCE.fromCommandSource(ctx.getSource());
-            try {
-                Palette.reloadColors();
-                sender.sendMessage(TextUtil.formatText("Reloaded plugin colors."));
-                sender.sendMessage(Component.text("- Primary", Palette.PRIMARY.toAdventureColor()));
-                sender.sendMessage(Component.text("- Secondary", Palette.SECONDARY.toAdventureColor()));
-                sender.sendMessage(Component.text("- Negative", Palette.NEGATIVE.toAdventureColor()));
-                sender.sendMessage(Component.text("- Disabled", Palette.DISABLED.toAdventureColor()));
-                return Command.SINGLE_SUCCESS;
-            } catch (Exception e) {
-                Constants.LOG.error("Error while trying to reload palette!", e);
-                sender.sendMessage(TextUtil.errorMessage("Could not reload palette! " + e.getMessage()));
-                return 0;
-            }
-        })).executes(ctx -> {
-            Audience sender = Services.AUDIENCE.fromCommandSource(ctx.getSource());
-            sender.sendMessage(TextUtil.formatText("--- Palette Help ---"));
-            sender.sendMessage(TextUtil.formatText("/palette -- Show the help menu."));
-            sender.sendMessage(TextUtil.formatText("/palette reload -- Reload palette from the config file."));
-            return Command.SINGLE_SUCCESS;
-        });
+        return LiteralArgumentBuilder.<S>literal("palette")
+                .executes(ctx -> {
+                    Audience sender = Services.AUDIENCE.fromCommandSource(ctx.getSource());
+                    sender.sendMessage(TextUtil.formatText("--- Palette Help ---"));
+                    sender.sendMessage(TextUtil.formatText("/palette -- Show the help menu."));
+                    sender.sendMessage(TextUtil.formatText("/palette reload -- Reload palette from the config file."));
+                    return Command.SINGLE_SUCCESS;
+                })
+                .then(LiteralArgumentBuilder.<S>literal("reload")
+                        .requires(Services.PERMISSION.commandPredicate("mysticore.palette.reload"))
+                        .executes(ctx -> {
+                            Audience sender = Services.AUDIENCE.fromCommandSource(ctx.getSource());
+                            try {
+                                Palette.reloadColors();
+                                sender.sendMessage(TextUtil.formatText("Reloaded plugin colors."));
+                                sender.sendMessage(Component.text("- Primary", Palette.PRIMARY.toAdventureColor()));
+                                sender.sendMessage(Component.text("- Secondary", Palette.SECONDARY.toAdventureColor()));
+                                sender.sendMessage(Component.text("- Negative", Palette.NEGATIVE.toAdventureColor()));
+                                sender.sendMessage(Component.text("- Disabled", Palette.DISABLED.toAdventureColor()));
+                                return Command.SINGLE_SUCCESS;
+                            } catch (Exception e) {
+                                Constants.LOG.error("Error while trying to reload palette!", e);
+                                sender.sendMessage(TextUtil.errorMessage("Could not reload palette! " + e.getMessage()));
+                                return 0;
+                            }
+                        })
+                );
     }
 
     @Override

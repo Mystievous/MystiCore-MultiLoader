@@ -8,6 +8,8 @@ import net.kyori.adventure.text.Component;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
+import java.util.UUID;
+
 public class PaperPlayerHelper implements IPlayerHelper {
     @Override
     public Object playerFromCommandSource(Object commandSourceStack) {
@@ -31,6 +33,12 @@ public class PaperPlayerHelper implements IPlayerHelper {
     public Component getName(Object nativePlayer) {
         Player player = (Player) nativePlayer;
         return player.displayName();
+    }
+
+    @Override
+    public UUID getUUID(Object nativePlayer) {
+        Player player = (Player) nativePlayer;
+        return player.getUniqueId();
     }
 
     @Override

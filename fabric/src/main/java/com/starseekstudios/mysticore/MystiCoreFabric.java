@@ -1,10 +1,7 @@
 package com.starseekstudios.mysticore;
 
 import com.starseekstudios.mysticore.command.*;
-import com.starseekstudios.mysticore.command.impl.BrushCommand;
 import com.starseekstudios.mysticore.command.impl.ChestCommand;
-import com.starseekstudios.mysticore.command.impl.HelloCommand;
-import com.starseekstudios.mysticore.command.impl.WandCommand;
 import com.starseekstudios.mysticore.item.UsableItemManager;
 import com.starseekstudios.mysticore.platform.Services;
 import com.starseekstudios.mysticore.platform.utils.ItemStackWrapper;

@@ -7,6 +7,8 @@ import net.kyori.adventure.text.Component;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.server.level.ServerPlayer;
 
+import java.util.UUID;
+
 import static com.starseekstudios.mysticore.text.Serialize.toAdventure;
 
 public class MinecraftPlayerHelper implements IPlayerHelper {
@@ -33,6 +35,12 @@ public class MinecraftPlayerHelper implements IPlayerHelper {
     public Component getName(Object nativePlayer) {
         ServerPlayer player = (ServerPlayer) nativePlayer;
         return toAdventure(player.getDisplayName());
+    }
+
+    @Override
+    public UUID getUUID(Object nativePlayer) {
+        ServerPlayer player = (ServerPlayer) nativePlayer;
+        return player.getUUID();
     }
 
     @Override
