@@ -17,7 +17,7 @@ public class Icons {
 
     public static ItemStackWrapper blankSlot() {
         ItemStackWrapper item = makeIcon(null, config.blankSlot);
-        item.hideTooltip(true);
+        item.hideTooltip();
         item.maxStackSize(1);
         return makeIcon(item);
     }
@@ -50,23 +50,22 @@ public class Icons {
 
     private static ItemStackWrapper makeIcon(Component name, IconEntry entry) {
         ItemStackWrapper icon = ItemStackWrapper.create(entry.itemType())
-                .displayName(name)
-                .itemModel(entry.itemModel());
-        item.editMeta(ItemUtil::hideExtraTooltip);
+                .displayName(name);
+        if (entry.itemModel() != null) {
+            icon.itemModel(entry.itemModel());
+        }
+        icon.hideExtraTooltips();
+        return icon;
+    }
+
+    private static ItemStackWrapper makeIcon(ItemStackWrapper item) {
+        item.hideExtraTooltips();
         return item;
     }
 
-    private static ItemStackWrapper makeIcon(ItemStack itemStack) {
-        ItemStack item = itemStack.clone();
-        item.editMeta(ItemUtil::hideExtraTooltip);
-        return item;
-    }
-
-    private static ItemStack colorIcon(ItemStack item, Color color) {
-        item.editMeta(LeatherArmorMeta.class, leatherArmorMeta -> {
-            leatherArmorMeta.setColor(color.toBukkitColor());
-            ItemUtil.hideExtraTooltip(leatherArmorMeta);
-        });
+    private static ItemStackWrapper colorIcon(ItemStackWrapper item, Color color) {
+        // TODO: Leather dyeing needs platform-specific implementation
+        item.hideExtraTooltips();
         return item;
     }
 

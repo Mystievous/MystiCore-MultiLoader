@@ -26,15 +26,13 @@ public class UsableItemManager {
     }
 
     public static Optional<String> getPermission(ItemStackWrapper item) {
-        String usableType = item.getString(USABLE_ITEM_TYPE_KEY);
-        if (usableType == null) return Optional.empty();
-        return Optional.ofNullable(permissions.get(Key.key(usableType)));
+        return item.getString(USABLE_ITEM_TYPE_KEY)
+                .map(type -> permissions.get(Key.key(type)));
     }
 
     public static Optional<Consumer<PlayerWrapper>> getAction(ItemStackWrapper item) {
-        String usableType = item.getString(USABLE_ITEM_TYPE_KEY);
-        if (usableType == null) return Optional.empty();
-        return Optional.ofNullable(actions.get(Key.key(usableType)));
+        return item.getString(USABLE_ITEM_TYPE_KEY)
+                .map(type -> actions.get(Key.key(type)));
     }
 
 

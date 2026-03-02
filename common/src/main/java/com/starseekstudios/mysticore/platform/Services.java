@@ -2,6 +2,7 @@ package com.starseekstudios.mysticore.platform;
 
 import com.starseekstudios.mysticore.Constants;
 import com.starseekstudios.mysticore.platform.services.*;
+import com.starseekstudios.mysticore.platform.services.item.IItemStackHelper;
 
 import java.util.ServiceLoader;
 

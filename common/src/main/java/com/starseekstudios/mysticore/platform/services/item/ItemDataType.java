@@ -1,0 +1,40 @@
+package com.starseekstudios.mysticore.platform.services.item;
+
+import com.starseekstudios.mysticore.platform.services.item.data.PotionData;
+import net.kyori.adventure.key.Key;
+import net.kyori.adventure.text.Component;
+
+import java.util.List;
+
+public final class ItemDataType<T> {
+
+    // Full get/set support
+    public static final ItemDataType<Component> ITEM_NAME = new ItemDataType<>("item_name");
+    public static final ItemDataType<Component> CUSTOM_NAME = new ItemDataType<>("custom_name");
+    public static final ItemDataType<List<Component>> LORE = new ItemDataType<>("lore");
+    public static final ItemDataType<Key> ITEM_MODEL = new ItemDataType<>("item_model");
+    public static final ItemDataType<Integer> MAX_STACK_SIZE = new ItemDataType<>("max_stack_size");
+    public static final ItemDataType<Boolean> ENCHANTMENT_GLINT_OVERRIDE = new ItemDataType<>("enchantment_glint_override");
+    public static final ItemDataType<PotionData> POTION_CONTENTS = new ItemDataType<>("potion_contents");
+
+    // Hide-only (tooltip display)
+    public static final ItemDataType<Void> ATTRIBUTE_MODIFIERS = new ItemDataType<>("attribute_modifiers");
+    public static final ItemDataType<Void> DYED_COLOR = new ItemDataType<>("dyed_color");
+    public static final ItemDataType<Void> ENCHANTMENTS = new ItemDataType<>("enchantments");
+    public static final ItemDataType<Void> TRIM = new ItemDataType<>("trim");
+    public static final ItemDataType<Void> CAN_BREAK = new ItemDataType<>("can_break");
+    public static final ItemDataType<Void> CAN_PLACE_ON = new ItemDataType<>("can_place_on");
+    public static final ItemDataType<Void> STORED_ENCHANTMENTS = new ItemDataType<>("stored_enchantments");
+    public static final ItemDataType<Void> UNBREAKABLE = new ItemDataType<>("unbreakable");
+
+    private final String name;
+
+    private ItemDataType(String name) {
+        this.name = name;
+    }
+
+    @Override
+    public String toString() {
+        return name;
+    }
+}

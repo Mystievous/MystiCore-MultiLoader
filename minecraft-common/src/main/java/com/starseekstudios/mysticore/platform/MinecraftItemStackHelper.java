@@ -1,15 +1,17 @@
 package com.starseekstudios.mysticore.platform;
 
-import com.starseekstudios.mysticore.platform.services.IItemStackHelper;
+import com.starseekstudios.mysticore.platform.data.PotionDataConverter;
+import com.starseekstudios.mysticore.platform.services.item.IItemStackHelper;
+import com.starseekstudios.mysticore.platform.services.item.ItemDataType;
+import com.starseekstudios.mysticore.platform.services.item.data.DataConverter;
 import com.starseekstudios.mysticore.platform.utils.PlayerWrapper;
-import it.unimi.dsi.fastutil.objects.ReferenceSortedSets;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
+import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.Identifier;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.component.ItemLore;
@@ -18,13 +20,21 @@ import net.minecraft.world.item.component.TooltipDisplay;
 
 import java.util.*;
 import java.util.function.Consumer;
+import java.util.function.Function;
+
+import com.starseekstudios.mysticore.text.Serialize;
 
 import static com.starseekstudios.mysticore.text.Serialize.toAdventure;
 import static com.starseekstudios.mysticore.text.Serialize.toMC;
 
 public class MinecraftItemStackHelper implements IItemStackHelper {
+
     private static Identifier keyToIdentifier(Key key) {
         return Identifier.fromNamespaceAndPath(key.namespace(), key.value());
+    }
+
+    private static Key identifierToKey(Identifier id) {
+        return Key.key(id.getNamespace(), id.getPath());
     }
 
     private static CompoundTag getCustomTag(ItemStack stack) {
@@ -38,6 +48,69 @@ public class MinecraftItemStackHelper implements IItemStackHelper {
         stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
     }
 
+    // -- Binding registry --
+
+    private record Binding<T, N>(
+            DataComponentType<N> nativeType,
+            Function<T, N> toNative,
+            Function<N, T> fromNative
+    ) {
+        Optional<T> get(ItemStack stack) {
+            N val = stack.get(nativeType);
+            return val == null ? Optional.empty() : Optional.of(fromNative.apply(val));
+        }
+
+        void set(ItemStack stack, T value) {
+            stack.set(nativeType, toNative.apply(value));
+        }
+
+        void remove(ItemStack stack) {
+            stack.remove(nativeType);
+        }
+    }
+
+    private static final Map<ItemDataType<?>, Binding<?, ?>> BINDINGS = new HashMap<>();
+
+    private static final Map<ItemDataType<?>, DataComponentType<?>> HIDE_ONLY_TYPES = Map.of(
+            ItemDataType.ATTRIBUTE_MODIFIERS, DataComponents.ATTRIBUTE_MODIFIERS,
+            ItemDataType.DYED_COLOR, DataComponents.DYED_COLOR,
+            ItemDataType.ENCHANTMENTS, DataComponents.ENCHANTMENTS,
+            ItemDataType.TRIM, DataComponents.TRIM,
+            ItemDataType.CAN_BREAK, DataComponents.CAN_BREAK,
+            ItemDataType.CAN_PLACE_ON, DataComponents.CAN_PLACE_ON,
+            ItemDataType.STORED_ENCHANTMENTS, DataComponents.STORED_ENCHANTMENTS,
+            ItemDataType.UNBREAKABLE, DataComponents.UNBREAKABLE
+    );
+
+    private static <T, N> void bind(ItemDataType<T> type, DataComponentType<N> nativeType,
+                                    Function<T, N> toNative, Function<N, T> fromNative) {
+        BINDINGS.put(type, new Binding<>(nativeType, toNative, fromNative));
+    }
+
+    private static <T, N> void bind(ItemDataType<T> type, DataComponentType<N> nativeType,
+                                    DataConverter<T, N> converter) {
+        BINDINGS.put(type, new Binding<>(nativeType, converter::encode, converter::decode));
+    }
+
+    private static <T> void direct(ItemDataType<T> type, DataComponentType<T> nativeType) {
+        BINDINGS.put(type, new Binding<>(nativeType, Function.identity(), Function.identity()));
+    }
+
+    static {
+        bind(ItemDataType.ITEM_NAME, DataComponents.ITEM_NAME, Serialize::toMC, Serialize::toAdventure);
+        bind(ItemDataType.CUSTOM_NAME, DataComponents.CUSTOM_NAME, Serialize::toMC, Serialize::toAdventure);
+        bind(ItemDataType.ITEM_MODEL, DataComponents.ITEM_MODEL,
+                MinecraftItemStackHelper::keyToIdentifier, MinecraftItemStackHelper::identifierToKey);
+        bind(ItemDataType.LORE, DataComponents.LORE,
+                lore -> new ItemLore(lore.stream().map(Serialize::toMC).toList()),
+                itemLore -> itemLore.lines().stream().map(Serialize::toAdventure).toList());
+        bind(ItemDataType.POTION_CONTENTS, DataComponents.POTION_CONTENTS, new PotionDataConverter());
+        direct(ItemDataType.MAX_STACK_SIZE, DataComponents.MAX_STACK_SIZE);
+        direct(ItemDataType.ENCHANTMENT_GLINT_OVERRIDE, DataComponents.ENCHANTMENT_GLINT_OVERRIDE);
+    }
+
+    // -- Creation --
+
     @Override
     public Object create(Key itemId, int count) {
         var item = BuiltInRegistries.ITEM.getOptional(keyToIdentifier(itemId));
@@ -47,73 +120,61 @@ public class MinecraftItemStackHelper implements IItemStackHelper {
         return new ItemStack(item.get(), count);
     }
 
+    // -- Generic data component API --
+
+    @SuppressWarnings("unchecked")
     @Override
-    public Component getItemName(Object stack) {
+    public <T> Optional<T> getData(Object stack, ItemDataType<T> type) {
         ItemStack itemStack = (ItemStack) stack;
-        var component = itemStack.get(DataComponents.ITEM_NAME);
-        if (component == null) {
-            return Component.empty();
-        }
-        return toAdventure(component);
+
+        var binding = (Binding<T, ?>) BINDINGS.get(type);
+        if (binding != null) return binding.get(itemStack);
+
+        return Optional.empty();
     }
 
     @Override
-    public void setItemName(Object stack, Component name) {
+    public <T> void setData(Object stack, ItemDataType<T> type, T value) {
         ItemStack itemStack = (ItemStack) stack;
-        itemStack.set(DataComponents.ITEM_NAME, toMC(name));
+
+        var binding = (Binding<T, ?>) BINDINGS.get(type);
+        if (binding != null) binding.set(itemStack, value);
     }
 
     @Override
-    public Optional<Component> getCustomName(Object stack) {
+    public void removeData(Object stack, ItemDataType<?> type) {
         ItemStack itemStack = (ItemStack) stack;
-        net.minecraft.network.chat.Component name = itemStack.get(DataComponents.CUSTOM_NAME);
-        if (name == null) return Component.empty();
-        return toAdventure(name);
+
+        var binding = BINDINGS.get(type);
+        if (binding != null) binding.remove(itemStack);
     }
 
     @Override
-    public void setCustomName(Object stack, Component name) {
+    public void hideData(Object stack, ItemDataType<?> type) {
         ItemStack itemStack = (ItemStack) stack;
-        itemStack.set(DataComponents.CUSTOM_NAME, toMC(name));
+        DataComponentType<?> mcType = resolveNativeType(type);
+        if (mcType == null) return;
+        var tooltip = itemStack.getOrDefault(DataComponents.TOOLTIP_DISPLAY, new TooltipDisplay(false, new LinkedHashSet<>()));
+        itemStack.set(DataComponents.TOOLTIP_DISPLAY, tooltip.withHidden(mcType, true));
     }
 
     @Override
-    public List<Component> getLore(Object stack) {
+    public void hideTooltip(Object stack) {
         ItemStack itemStack = (ItemStack) stack;
-        ItemLore lore = itemStack.get(DataComponents.LORE);
-        if (lore == null) return List.of();
-        List<Component> result = new ArrayList<>();
-        for (net.minecraft.network.chat.Component line : lore.lines()) {
-            result.add(toAdventure(line));
-        }
-        return result;
+        var existing = itemStack.get(DataComponents.TOOLTIP_DISPLAY);
+        var hiddenSet = existing != null
+                ? new LinkedHashSet<>(existing.hiddenComponents())
+                : new LinkedHashSet<DataComponentType<?>>();
+        itemStack.set(DataComponents.TOOLTIP_DISPLAY, new TooltipDisplay(true, hiddenSet));
     }
 
-    @Override
-    public void setLore(Object stack, List<Component> lore) {
-        ItemStack itemStack = (ItemStack) stack;
-        List<net.minecraft.network.chat.Component> mcLines = new ArrayList<>();
-        for (Component line : lore) {
-            mcLines.add(toMC(line));
-        }
-        itemStack.set(DataComponents.LORE, new ItemLore(mcLines));
+    private DataComponentType<?> resolveNativeType(ItemDataType<?> type) {
+        var binding = BINDINGS.get(type);
+        if (binding != null) return binding.nativeType();
+        return HIDE_ONLY_TYPES.get(type);
     }
 
-    @Override
-    public Optional<Key> getItemModel(Object stack) {
-        ItemStack itemStack = (ItemStack) stack;
-        var component = itemStack.get(DataComponents.ITEM_MODEL);
-        if (component == null) {
-            return null;
-        }
-        return component.toString();
-    }
-
-    @Override
-    public void setItemModel(Object stack, Key key) {
-        ItemStack itemStack = (ItemStack) stack;
-        itemStack.set(DataComponents.ITEM_MODEL, keyToIdentifier(key));
-    }
+    // -- Count --
 
     @Override
     public int getCount(Object stack) {
@@ -125,17 +186,7 @@ public class MinecraftItemStackHelper implements IItemStackHelper {
         ((ItemStack) stack).setCount(count);
     }
 
-    @Override
-    public int getMaxStackSize(Object stack) {
-        ItemStack itemStack = (ItemStack) stack;
-        return itemStack.getMaxStackSize();
-    }
-
-    @Override
-    public void setMaxStackSize(Object stack, int stackSize) {
-        ItemStack itemStack = (ItemStack) stack;
-        itemStack.set(DataComponents.MAX_STACK_SIZE, stackSize);
-    }
+    // -- Custom data tags --
 
     @Override
     public void setBooleanTag(Object stack, Key key, boolean value) {
@@ -143,8 +194,8 @@ public class MinecraftItemStackHelper implements IItemStackHelper {
     }
 
     @Override
-    public boolean getBooleanTag(Object stack, Key key) {
-        return getCustomTag((ItemStack) stack).getBoolean(key.asString()).orElse(false);
+    public Optional<Boolean> getBooleanTag(Object stack, Key key) {
+        return getCustomTag((ItemStack) stack).getBoolean(key.asString());
     }
 
     @Override
@@ -159,7 +210,7 @@ public class MinecraftItemStackHelper implements IItemStackHelper {
 
     @Override
     public Optional<String> getStringTag(Object stack, Key key) {
-        return getCustomTag((ItemStack) stack).getString(key.asString()).orElse("");
+        return getCustomTag((ItemStack) stack).getString(key.asString());
     }
 
     @Override
@@ -168,71 +219,16 @@ public class MinecraftItemStackHelper implements IItemStackHelper {
     }
 
     @Override
-    public int getIntTag(Object stack, Key key) {
-        return getCustomTag((ItemStack) stack).getInt(key.asString()).orElse(0);
+    public Optional<Integer> getIntTag(Object stack, Key key) {
+        return getCustomTag((ItemStack) stack).getInt(key.asString());
     }
 
-    @Override
-    public boolean getGlowing(Object stack) {
-        ItemStack itemStack = (ItemStack) stack;
-        return Boolean.TRUE.equals(itemStack.get(DataComponents.ENCHANTMENT_GLINT_OVERRIDE));
-    }
-
-    @Override
-    public void setGlowing(Object stack, boolean glowing) {
-        ItemStack itemStack = (ItemStack) stack;
-        if (glowing) {
-            itemStack.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true);
-        } else {
-            itemStack.remove(DataComponents.ENCHANTMENT_GLINT_OVERRIDE);
-        }
-    }
-
-    @Override
-    public boolean getHideTooltip(Object stack) {
-        ItemStack itemStack = (ItemStack) stack;
-        var tooltipDisplay = itemStack.get(DataComponents.TOOLTIP_DISPLAY);
-        if (tooltipDisplay == null) {
-            return false;
-        }
-        return tooltipDisplay.hideTooltip();
-    }
-
-    @Override
-    public void setHideTooltip(Object stack, boolean hide) {
-        ItemStack itemStack = (ItemStack) stack;
-        if (hide) {
-            itemStack.set(DataComponents.TOOLTIP_DISPLAY, new TooltipDisplay(true, ReferenceSortedSets.emptySet()));
-        } else {
-            itemStack.remove(DataComponents.TOOLTIP_DISPLAY);
-        }
-    }
-
-    @Override
-    public void hideExtraTooltip(Object stack) {
-        ItemStack itemStack = (ItemStack) stack;
-        itemStack.set(
-                DataComponents.TOOLTIP_DISPLAY,
-                new TooltipDisplay(
-                        false,
-                        new LinkedHashSet<>(List.of(
-                                DataComponents.ATTRIBUTE_MODIFIERS,
-                                DataComponents.DYED_COLOR,
-                                DataComponents.ENCHANTMENTS,
-                                DataComponents.TRIM,
-                                DataComponents.CAN_BREAK,
-                                DataComponents.CAN_PLACE_ON,
-                                DataComponents.STORED_ENCHANTMENTS,
-                                DataComponents.UNBREAKABLE
-                        ))
-                )
-        );
-    }
+    // -- Skull --
 
     @Override
     public void setPlayerProfile(Object stack, PlayerWrapper playerWrapper) {
         ItemStack itemStack = (ItemStack) stack;
-        Player player = playerWrapper.getNative();
+        net.minecraft.world.entity.player.Player player = playerWrapper.getNative();
         itemStack.set(DataComponents.PROFILE, ResolvableProfile.createResolved(player.getGameProfile()));
     }
 
@@ -245,6 +241,8 @@ public class MinecraftItemStackHelper implements IItemStackHelper {
         }
         return Optional.of(profile.partialProfile().id());
     }
+
+    // -- Type --
 
     @Override
     public boolean isType(Object stack, String itemId) {

@@ -11,8 +11,12 @@ public interface IPermissionHelper {
 
     default <T> Predicate<T> commandPredicate(String permission) {
         return (T commandSourceStack) -> {
-            PlayerWrapper player = PlayerWrapper.fromCommandSource(commandSourceStack);
-            return Services.PERMISSION.hasPermission(player, permission);
+            try {
+                PlayerWrapper player = PlayerWrapper.fromCommandSource(commandSourceStack);
+                return Services.PERMISSION.hasPermission(player, permission);
+            } catch (ClassCastException | IllegalArgumentException | NullPointerException e) {
+                return false;
+            }
         };
     }
 
