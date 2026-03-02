@@ -4,7 +4,7 @@ import com.mojang.brigadier.Command;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.starseekstudios.mysticore.command.SimpleCommand;
 import com.starseekstudios.mysticore.item.CustomItems;
-import com.starseekstudios.mysticore.platform.utils.PlayerWrapper;
+import com.starseekstudios.mysticore.platform.util.PlayerWrapper;
 import com.starseekstudios.mysticore.platform.Services;
 
 public class WandCommand implements SimpleCommand {

@@ -1,4 +1,4 @@
-package com.starseekstudios.mysticore.platform.utils;
+package com.starseekstudios.mysticore.platform.util;
 
 import com.starseekstudios.mysticore.platform.Services;
 import com.starseekstudios.mysticore.platform.services.item.ItemDataType;
@@ -123,18 +123,6 @@ public class ItemStackWrapper {
         return this;
     }
 
-    public ItemStackWrapper hideExtraTooltips() {
-        hide(ItemDataType.ATTRIBUTE_MODIFIERS);
-        hide(ItemDataType.DYED_COLOR);
-        hide(ItemDataType.ENCHANTMENTS);
-        hide(ItemDataType.TRIM);
-        hide(ItemDataType.CAN_BREAK);
-        hide(ItemDataType.CAN_PLACE_ON);
-        hide(ItemDataType.STORED_ENCHANTMENTS);
-        hide(ItemDataType.UNBREAKABLE);
-        return this;
-    }
-
     // -- Custom data tags --
 
     public ItemStackWrapper withBoolean(Key key, boolean value) {
@@ -170,8 +158,9 @@ public class ItemStackWrapper {
 
     // -- Skull --
 
-    public void setPlayerProfile(PlayerWrapper playerWrapper) {
+    public ItemStackWrapper playerProfile(PlayerWrapper playerWrapper) {
         Services.ITEM_STACK.setPlayerProfile(nativeStack, playerWrapper);
+        return this;
     }
 
     Optional<UUID> getPlayerID() {

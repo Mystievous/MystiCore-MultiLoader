@@ -1,11 +1,14 @@
 package com.starseekstudios.mysticore.gui;
 
 import com.starseekstudios.mysticore.platform.Services;
-import com.starseekstudios.mysticore.platform.utils.ItemStackWrapper;
-import com.starseekstudios.mysticore.platform.utils.PlayerWrapper;
+import com.starseekstudios.mysticore.platform.services.item.ItemDataType;
+import com.starseekstudios.mysticore.platform.util.ItemStackWrapper;
+import com.starseekstudios.mysticore.platform.util.PlayerWrapper;
 import com.starseekstudios.mysticore.text.Color;
+import com.starseekstudios.mysticore.util.serializer.KeySerializer;
 import de.exlll.configlib.Comment;
 import de.exlll.configlib.Configuration;
+import de.exlll.configlib.YamlConfigurationProperties;
 import de.exlll.configlib.YamlConfigurations;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
@@ -16,10 +19,9 @@ import java.nio.file.Path;
 public class Icons {
 
     public static ItemStackWrapper blankSlot() {
-        ItemStackWrapper item = makeIcon(null, config.blankSlot);
-        item.hideTooltip();
-        item.maxStackSize(1);
-        return makeIcon(item);
+        return makeIcon(null, config.blankSlot)
+                .hide(ItemDataType.ATTRIBUTE_MODIFIERS)
+                .maxStackSize(1);
     }
 
     public static ItemStackWrapper exitButton(Component name) {
@@ -35,9 +37,8 @@ public class Icons {
     }
 
     public static ItemStackWrapper playerHead(PlayerWrapper player) {
-        ItemStackWrapper skull = makeIcon(null, config.playerHead);
-        skull.setPlayerProfile(player);
-        return skull;
+        return makeIcon(null, config.playerHead)
+                .playerProfile(player);
     }
 
     public static ItemStackWrapper leftArrow(Component name, Color color) {
@@ -50,30 +51,30 @@ public class Icons {
 
     private static ItemStackWrapper makeIcon(Component name, IconEntry entry) {
         ItemStackWrapper icon = ItemStackWrapper.create(entry.itemType())
-                .displayName(name);
+                .itemName(name)
+                .hide(ItemDataType.ATTRIBUTE_MODIFIERS);
         if (entry.itemModel() != null) {
             icon.itemModel(entry.itemModel());
         }
-        icon.hideExtraTooltips();
         return icon;
     }
 
-    private static ItemStackWrapper makeIcon(ItemStackWrapper item) {
-        item.hideExtraTooltips();
-        return item;
-    }
-
     private static ItemStackWrapper colorIcon(ItemStackWrapper item, Color color) {
-        // TODO: Leather dyeing needs platform-specific implementation
-        item.hideExtraTooltips();
-        return item;
+        return item
+                .set(ItemDataType.DYED_COLOR, color)
+                .hide(ItemDataType.DYED_COLOR);
     }
 
     private static final Path CONFIG_PATH = Services.PLATFORM.getConfigPath().resolve("icons.yml");
+
+    private static final YamlConfigurationProperties properties = YamlConfigurationProperties.newBuilder()
+            .addSerializer(Key.class, new KeySerializer())
+            .build();
+
     private static IconConfig config;
 
     public static void reloadConfig() {
-        config = YamlConfigurations.update(CONFIG_PATH, IconConfig.class);
+        config = YamlConfigurations.update(CONFIG_PATH, IconConfig.class, properties);
     }
 
     public record IconEntry(Key itemType, @Nullable Key itemModel) {
@@ -90,7 +91,6 @@ public class Icons {
         @Comment("Player Head `material` is discarded as it will always be `PLAYER_HEAD`")
         IconEntry playerHead = new IconEntry(Key.key("player_head"), null);
 
-        @Comment("Arrows will only have color if they are a type of leather armor.")
         IconEntry leftArrow = new IconEntry(Key.key("redstone_block"), null);
         IconEntry rightArrow = new IconEntry(Key.key("emerald_block"), null);
 

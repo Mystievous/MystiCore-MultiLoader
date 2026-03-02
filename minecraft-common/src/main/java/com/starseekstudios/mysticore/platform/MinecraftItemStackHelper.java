@@ -4,28 +4,23 @@ import com.starseekstudios.mysticore.platform.data.PotionDataConverter;
 import com.starseekstudios.mysticore.platform.services.item.IItemStackHelper;
 import com.starseekstudios.mysticore.platform.services.item.ItemDataType;
 import com.starseekstudios.mysticore.platform.services.item.data.DataConverter;
-import com.starseekstudios.mysticore.platform.utils.PlayerWrapper;
+import com.starseekstudios.mysticore.platform.util.PlayerWrapper;
+import com.starseekstudios.mysticore.text.Color;
+import com.starseekstudios.mysticore.util.MinecraftColorUtil;
 import net.kyori.adventure.key.Key;
-import net.kyori.adventure.text.Component;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.component.CustomData;
-import net.minecraft.world.item.component.ItemLore;
-import net.minecraft.world.item.component.ResolvableProfile;
-import net.minecraft.world.item.component.TooltipDisplay;
+import net.minecraft.world.item.component.*;
 
 import java.util.*;
 import java.util.function.Consumer;
 import java.util.function.Function;
 
 import com.starseekstudios.mysticore.text.Serialize;
-
-import static com.starseekstudios.mysticore.text.Serialize.toAdventure;
-import static com.starseekstudios.mysticore.text.Serialize.toMC;
 
 public class MinecraftItemStackHelper implements IItemStackHelper {
 
@@ -73,13 +68,13 @@ public class MinecraftItemStackHelper implements IItemStackHelper {
 
     private static final Map<ItemDataType<?>, DataComponentType<?>> HIDE_ONLY_TYPES = Map.of(
             ItemDataType.ATTRIBUTE_MODIFIERS, DataComponents.ATTRIBUTE_MODIFIERS,
-            ItemDataType.DYED_COLOR, DataComponents.DYED_COLOR,
             ItemDataType.ENCHANTMENTS, DataComponents.ENCHANTMENTS,
             ItemDataType.TRIM, DataComponents.TRIM,
             ItemDataType.CAN_BREAK, DataComponents.CAN_BREAK,
             ItemDataType.CAN_PLACE_ON, DataComponents.CAN_PLACE_ON,
             ItemDataType.STORED_ENCHANTMENTS, DataComponents.STORED_ENCHANTMENTS,
-            ItemDataType.UNBREAKABLE, DataComponents.UNBREAKABLE
+            ItemDataType.UNBREAKABLE, DataComponents.UNBREAKABLE,
+            ItemDataType.EQUIPPABLE, DataComponents.EQUIPPABLE
     );
 
     private static <T, N> void bind(ItemDataType<T> type, DataComponentType<N> nativeType,
@@ -104,9 +99,11 @@ public class MinecraftItemStackHelper implements IItemStackHelper {
         bind(ItemDataType.LORE, DataComponents.LORE,
                 lore -> new ItemLore(lore.stream().map(Serialize::toMC).toList()),
                 itemLore -> itemLore.lines().stream().map(Serialize::toAdventure).toList());
+        bind(ItemDataType.DYED_COLOR, DataComponents.DYED_COLOR, MinecraftColorUtil::toDyedItemColor, MinecraftColorUtil::fromDyedItemColor);
         bind(ItemDataType.POTION_CONTENTS, DataComponents.POTION_CONTENTS, new PotionDataConverter());
         direct(ItemDataType.MAX_STACK_SIZE, DataComponents.MAX_STACK_SIZE);
         direct(ItemDataType.ENCHANTMENT_GLINT_OVERRIDE, DataComponents.ENCHANTMENT_GLINT_OVERRIDE);
+        ;
     }
 
     // -- Creation --

@@ -1,6 +1,6 @@
 package com.starseekstudios.mysticore.platform.services;
 
-import com.starseekstudios.mysticore.platform.utils.ItemStackWrapper;
+import com.starseekstudios.mysticore.platform.util.ItemStackWrapper;
 import net.kyori.adventure.audience.Audience;
 import net.kyori.adventure.text.Component;
 

@@ -1,8 +1,8 @@
 package com.starseekstudios.mysticore.item;
 
 import com.starseekstudios.mysticore.Constants;
-import com.starseekstudios.mysticore.platform.utils.ItemStackWrapper;
-import com.starseekstudios.mysticore.platform.utils.PlayerWrapper;
+import com.starseekstudios.mysticore.platform.util.ItemStackWrapper;
+import com.starseekstudios.mysticore.platform.util.PlayerWrapper;
 import net.kyori.adventure.key.Key;
 
 import java.util.HashMap;

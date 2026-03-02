@@ -4,7 +4,8 @@ import com.starseekstudios.mysticore.platform.data.PotionDataConverter;
 import com.starseekstudios.mysticore.platform.services.item.IItemStackHelper;
 import com.starseekstudios.mysticore.platform.services.item.ItemDataType;
 import com.starseekstudios.mysticore.platform.services.item.data.DataConverter;
-import com.starseekstudios.mysticore.platform.utils.PlayerWrapper;
+import com.starseekstudios.mysticore.platform.util.PlayerWrapper;
+import com.starseekstudios.mysticore.util.PaperColorUtil;
 import io.papermc.paper.datacomponent.DataComponentType;
 import io.papermc.paper.datacomponent.DataComponentTypes;
 import io.papermc.paper.datacomponent.item.ItemLore;
@@ -20,6 +21,7 @@ import org.bukkit.persistence.PersistentDataType;
 import java.util.*;
 import java.util.function.Function;
 
+@SuppressWarnings("UnstableApiUsage")
 public class PaperItemStackHelper implements IItemStackHelper {
 
     private static NamespacedKey keyToNamespacedKey(Key key) {
@@ -37,30 +39,36 @@ public class PaperItemStackHelper implements IItemStackHelper {
             N val = stack.getData(nativeType);
             return val == null ? Optional.empty() : Optional.of(fromNative.apply(val));
         }
-        void set(ItemStack stack, T value) { stack.setData(nativeType, toNative.apply(value)); }
-        void remove(ItemStack stack) { stack.unsetData(nativeType); }
+
+        void set(ItemStack stack, T value) {
+            stack.setData(nativeType, toNative.apply(value));
+        }
+
+        void remove(ItemStack stack) {
+            stack.unsetData(nativeType);
+        }
     }
 
     private static final Map<ItemDataType<?>, Binding<?, ?>> BINDINGS = new HashMap<>();
 
     private static final Map<ItemDataType<?>, DataComponentType> HIDE_ONLY_TYPES = Map.of(
             ItemDataType.ATTRIBUTE_MODIFIERS, DataComponentTypes.ATTRIBUTE_MODIFIERS,
-            ItemDataType.DYED_COLOR, DataComponentTypes.DYED_COLOR,
             ItemDataType.ENCHANTMENTS, DataComponentTypes.ENCHANTMENTS,
             ItemDataType.TRIM, DataComponentTypes.TRIM,
             ItemDataType.CAN_BREAK, DataComponentTypes.CAN_BREAK,
             ItemDataType.CAN_PLACE_ON, DataComponentTypes.CAN_PLACE_ON,
             ItemDataType.STORED_ENCHANTMENTS, DataComponentTypes.STORED_ENCHANTMENTS,
-            ItemDataType.UNBREAKABLE, DataComponentTypes.UNBREAKABLE
+            ItemDataType.UNBREAKABLE, DataComponentTypes.UNBREAKABLE,
+            ItemDataType.EQUIPPABLE, DataComponentTypes.EQUIPPABLE
     );
 
     private static <T, N> void bind(ItemDataType<T> type, DataComponentType.Valued<N> nativeType,
-                                     Function<T, N> toNative, Function<N, T> fromNative) {
+                                    Function<T, N> toNative, Function<N, T> fromNative) {
         BINDINGS.put(type, new Binding<>(nativeType, toNative, fromNative));
     }
 
     private static <T, N> void bind(ItemDataType<T> type, DataComponentType.Valued<N> nativeType,
-                                     DataConverter<T, N> converter) {
+                                    DataConverter<T, N> converter) {
         BINDINGS.put(type, new Binding<>(nativeType, converter::encode, converter::decode));
     }
 
@@ -72,10 +80,12 @@ public class PaperItemStackHelper implements IItemStackHelper {
         direct(ItemDataType.ITEM_NAME, DataComponentTypes.ITEM_NAME);
         direct(ItemDataType.CUSTOM_NAME, DataComponentTypes.CUSTOM_NAME);
         direct(ItemDataType.ITEM_MODEL, DataComponentTypes.ITEM_MODEL);
-        bind(ItemDataType.LORE, DataComponentTypes.LORE, ItemLore::lore, ItemLore::lines);
-        bind(ItemDataType.POTION_CONTENTS, DataComponentTypes.POTION_CONTENTS, new PotionDataConverter());
         direct(ItemDataType.MAX_STACK_SIZE, DataComponentTypes.MAX_STACK_SIZE);
         direct(ItemDataType.ENCHANTMENT_GLINT_OVERRIDE, DataComponentTypes.ENCHANTMENT_GLINT_OVERRIDE);
+
+        bind(ItemDataType.LORE, DataComponentTypes.LORE, ItemLore::lore, ItemLore::lines);
+        bind(ItemDataType.POTION_CONTENTS, DataComponentTypes.POTION_CONTENTS, new PotionDataConverter());
+        bind(ItemDataType.DYED_COLOR, DataComponentTypes.DYED_COLOR, PaperColorUtil::toDyedItemColor, PaperColorUtil::fromDyedItemColor);
     }
 
     // -- Creation --
@@ -145,7 +155,6 @@ public class PaperItemStackHelper implements IItemStackHelper {
         itemStack.setData(DataComponentTypes.TOOLTIP_DISPLAY, tooltipBuilder);
     }
 
-    @SuppressWarnings("rawtypes")
     private DataComponentType resolveNativeType(ItemDataType<?> type) {
         var binding = BINDINGS.get(type);
         if (binding != null) return binding.nativeType();
