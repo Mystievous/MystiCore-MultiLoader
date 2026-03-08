@@ -1,5 +1,8 @@
 package com.starseekstudios.mysticore.platform;
 
+import com.starseekstudios.mysticore.platform.data.AttributeModifierConverter;
+import com.starseekstudios.mysticore.platform.data.EnchantmentConverter;
+import com.starseekstudios.mysticore.platform.data.EquippableConverter;
 import com.starseekstudios.mysticore.platform.data.PotionDataConverter;
 import com.starseekstudios.mysticore.platform.services.item.IItemStackHelper;
 import com.starseekstudios.mysticore.platform.services.item.ItemDataType;
@@ -51,17 +54,6 @@ public class PaperItemStackHelper implements IItemStackHelper {
 
     private static final Map<ItemDataType<?>, Binding<?, ?>> BINDINGS = new HashMap<>();
 
-    private static final Map<ItemDataType<?>, DataComponentType> HIDE_ONLY_TYPES = Map.of(
-            ItemDataType.ATTRIBUTE_MODIFIERS, DataComponentTypes.ATTRIBUTE_MODIFIERS,
-            ItemDataType.ENCHANTMENTS, DataComponentTypes.ENCHANTMENTS,
-            ItemDataType.TRIM, DataComponentTypes.TRIM,
-            ItemDataType.CAN_BREAK, DataComponentTypes.CAN_BREAK,
-            ItemDataType.CAN_PLACE_ON, DataComponentTypes.CAN_PLACE_ON,
-            ItemDataType.STORED_ENCHANTMENTS, DataComponentTypes.STORED_ENCHANTMENTS,
-            ItemDataType.UNBREAKABLE, DataComponentTypes.UNBREAKABLE,
-            ItemDataType.EQUIPPABLE, DataComponentTypes.EQUIPPABLE
-    );
-
     private static <T, N> void bind(ItemDataType<T> type, DataComponentType.Valued<N> nativeType,
                                     Function<T, N> toNative, Function<N, T> fromNative) {
         BINDINGS.put(type, new Binding<>(nativeType, toNative, fromNative));
@@ -86,7 +78,19 @@ public class PaperItemStackHelper implements IItemStackHelper {
         bind(ItemDataType.LORE, DataComponentTypes.LORE, ItemLore::lore, ItemLore::lines);
         bind(ItemDataType.POTION_CONTENTS, DataComponentTypes.POTION_CONTENTS, new PotionDataConverter());
         bind(ItemDataType.DYED_COLOR, DataComponentTypes.DYED_COLOR, PaperColorUtil::toDyedItemColor, PaperColorUtil::fromDyedItemColor);
+
+        bind(ItemDataType.ATTRIBUTE_MODIFIERS, DataComponentTypes.ATTRIBUTE_MODIFIERS, new AttributeModifierConverter());
+        var enchantmentConverter = new EnchantmentConverter();
+        bind(ItemDataType.ENCHANTMENTS, DataComponentTypes.ENCHANTMENTS, enchantmentConverter);
+        bind(ItemDataType.STORED_ENCHANTMENTS, DataComponentTypes.STORED_ENCHANTMENTS, enchantmentConverter);
+        bind(ItemDataType.EQUIPPABLE, DataComponentTypes.EQUIPPABLE, new EquippableConverter());
     }
+
+    private static final Map<ItemDataType<?>, DataComponentType> HIDE_ONLY_TYPES = Map.of(
+            ItemDataType.TRIM, DataComponentTypes.TRIM,
+            ItemDataType.CAN_BREAK, DataComponentTypes.CAN_BREAK,
+            ItemDataType.CAN_PLACE_ON, DataComponentTypes.CAN_PLACE_ON
+    );
 
     // -- Creation --
 
@@ -106,6 +110,10 @@ public class PaperItemStackHelper implements IItemStackHelper {
     public <T> Optional<T> getData(Object stack, ItemDataType<T> type) {
         ItemStack itemStack = (ItemStack) stack;
 
+        if (type == ItemDataType.UNBREAKABLE) {
+            return (Optional<T>) Optional.of(itemStack.hasData(DataComponentTypes.UNBREAKABLE));
+        }
+
         var binding = (Binding<T, ?>) BINDINGS.get(type);
         if (binding != null) return binding.get(itemStack);
 
@@ -116,6 +124,15 @@ public class PaperItemStackHelper implements IItemStackHelper {
     public <T> void setData(Object stack, ItemDataType<T> type, T value) {
         ItemStack itemStack = (ItemStack) stack;
 
+        if (type == ItemDataType.UNBREAKABLE) {
+            if (Boolean.TRUE.equals(value)) {
+                itemStack.setData(DataComponentTypes.UNBREAKABLE);
+            } else {
+                itemStack.unsetData(DataComponentTypes.UNBREAKABLE);
+            }
+            return;
+        }
+
         var binding = (Binding<T, ?>) BINDINGS.get(type);
         if (binding != null) binding.set(itemStack, value);
     }
@@ -123,6 +140,11 @@ public class PaperItemStackHelper implements IItemStackHelper {
     @Override
     public void removeData(Object stack, ItemDataType<?> type) {
         ItemStack itemStack = (ItemStack) stack;
+
+        if (type == ItemDataType.UNBREAKABLE) {
+            itemStack.unsetData(DataComponentTypes.UNBREAKABLE);
+            return;
+        }
 
         var binding = BINDINGS.get(type);
         if (binding != null) binding.remove(itemStack);
@@ -156,6 +178,7 @@ public class PaperItemStackHelper implements IItemStackHelper {
     }
 
     private DataComponentType resolveNativeType(ItemDataType<?> type) {
+        if (type == ItemDataType.UNBREAKABLE) return DataComponentTypes.UNBREAKABLE;
         var binding = BINDINGS.get(type);
         if (binding != null) return binding.nativeType();
         return HIDE_ONLY_TYPES.get(type);

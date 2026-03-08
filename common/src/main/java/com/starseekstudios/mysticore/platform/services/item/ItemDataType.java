@@ -1,11 +1,14 @@
 package com.starseekstudios.mysticore.platform.services.item;
 
+import com.starseekstudios.mysticore.platform.services.item.data.AttributeModifierData;
+import com.starseekstudios.mysticore.platform.services.item.data.EquippableData;
 import com.starseekstudios.mysticore.platform.services.item.data.PotionData;
 import com.starseekstudios.mysticore.text.Color;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
 
 import java.util.List;
+import java.util.Map;
 
 public final class ItemDataType<T> {
 
@@ -18,16 +21,16 @@ public final class ItemDataType<T> {
     public static final ItemDataType<List<Component>> LORE = new ItemDataType<>("lore");
     public static final ItemDataType<PotionData> POTION_CONTENTS = new ItemDataType<>("potion_contents");
     public static final ItemDataType<Color> DYED_COLOR = new ItemDataType<>("dyed_color");
+    public static final ItemDataType<List<AttributeModifierData>> ATTRIBUTE_MODIFIERS = new ItemDataType<>("attribute_modifiers");
+    public static final ItemDataType<Map<Key, Integer>> ENCHANTMENTS = new ItemDataType<>("enchantments");
+    public static final ItemDataType<Map<Key, Integer>> STORED_ENCHANTMENTS = new ItemDataType<>("stored_enchantments");
+    public static final ItemDataType<Boolean> UNBREAKABLE = new ItemDataType<>("unbreakable");
+    public static final ItemDataType<EquippableData> EQUIPPABLE = new ItemDataType<>("equippable");
 
     // Hide-only (tooltip display)
-    public static final ItemDataType<Void> ATTRIBUTE_MODIFIERS = new ItemDataType<>("attribute_modifiers");
-    public static final ItemDataType<Void> EQUIPPABLE = new ItemDataType<>("equippable");
-    public static final ItemDataType<Void> ENCHANTMENTS = new ItemDataType<>("enchantments");
     public static final ItemDataType<Void> TRIM = new ItemDataType<>("trim");
     public static final ItemDataType<Void> CAN_BREAK = new ItemDataType<>("can_break");
     public static final ItemDataType<Void> CAN_PLACE_ON = new ItemDataType<>("can_place_on");
-    public static final ItemDataType<Void> STORED_ENCHANTMENTS = new ItemDataType<>("stored_enchantments");
-    public static final ItemDataType<Void> UNBREAKABLE = new ItemDataType<>("unbreakable");
 
     private final String name;
 

@@ -63,7 +63,13 @@ public class MystiCoreFabric implements ModInitializer {
             return InteractionResult.SUCCESS;
         });
 
-        ServerLifecycleEvents.SERVER_STARTING.register(server -> adventure = MinecraftServerAudiences.of(server));
-        ServerLifecycleEvents.SERVER_STOPPED.register(server -> adventure = null);
+        ServerLifecycleEvents.SERVER_STARTING.register(server -> {
+            adventure = MinecraftServerAudiences.of(server);
+            com.starseekstudios.mysticore.platform.MinecraftItemStackHelper.setServer(server);
+        });
+        ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
+            adventure = null;
+            com.starseekstudios.mysticore.platform.MinecraftItemStackHelper.setServer(null);
+        });
     }
 }

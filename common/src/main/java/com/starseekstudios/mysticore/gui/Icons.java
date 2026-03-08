@@ -83,16 +83,16 @@ public class Icons {
     @Configuration
     private static class IconConfig {
 
-        IconEntry blankSlot = new IconEntry(Key.key("white_stained_glass_pane"), null);
-        IconEntry exitButton = new IconEntry(Key.key("redstone_block"), null);
+        IconEntry blankSlot = new IconEntry(Key.key("white_stained_glass_pane"), Key.key("mysticore", "gui/empty_slot"));
+        IconEntry exitButton = new IconEntry(Key.key("redstone_block"), Key.key("mysticore", "gui/x"));
         IconEntry confirmPart = new IconEntry(Key.key("green_stained_glass_pane"), null);
         IconEntry denyPart = new IconEntry(Key.key("red_stained_glass_pane"), null);
 
         @Comment("Player Head `material` is discarded as it will always be `PLAYER_HEAD`")
-        IconEntry playerHead = new IconEntry(Key.key("player_head"), null);
+        IconEntry playerHead = new IconEntry(Key.key("player_head"), Key.key("mysticore", "gui/player_head"));
 
-        IconEntry leftArrow = new IconEntry(Key.key("redstone_block"), null);
-        IconEntry rightArrow = new IconEntry(Key.key("emerald_block"), null);
+        IconEntry leftArrow = new IconEntry(Key.key("redstone_block"), Key.key("mysticore", "gui/left_arrow"));
+        IconEntry rightArrow = new IconEntry(Key.key("emerald_block"), Key.key("mysticore", "gui/right_arrow"));
 
     }
 

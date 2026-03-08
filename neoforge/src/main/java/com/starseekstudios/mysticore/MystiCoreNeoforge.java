@@ -72,7 +72,13 @@ public class MystiCoreNeoforge {
             action.get().accept(playerWrapper);
         });
 
-        NeoForge.EVENT_BUS.addListener((ServerStartingEvent e) -> adventure = MinecraftServerAudiences.of(e.getServer()));
-        NeoForge.EVENT_BUS.addListener((ServerStoppedEvent e) -> adventure = null);
+        NeoForge.EVENT_BUS.addListener((ServerStartingEvent e) -> {
+            adventure = MinecraftServerAudiences.of(e.getServer());
+            com.starseekstudios.mysticore.platform.MinecraftItemStackHelper.setServer(e.getServer());
+        });
+        NeoForge.EVENT_BUS.addListener((ServerStoppedEvent e) -> {
+            adventure = null;
+            com.starseekstudios.mysticore.platform.MinecraftItemStackHelper.setServer(null);
+        });
     }
 }

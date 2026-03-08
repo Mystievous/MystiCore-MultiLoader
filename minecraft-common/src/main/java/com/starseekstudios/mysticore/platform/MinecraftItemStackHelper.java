@@ -1,5 +1,8 @@
 package com.starseekstudios.mysticore.platform;
 
+import com.starseekstudios.mysticore.platform.data.AttributeModifierConverter;
+import com.starseekstudios.mysticore.platform.data.EnchantmentConverter;
+import com.starseekstudios.mysticore.platform.data.EquippableConverter;
 import com.starseekstudios.mysticore.platform.data.PotionDataConverter;
 import com.starseekstudios.mysticore.platform.services.item.IItemStackHelper;
 import com.starseekstudios.mysticore.platform.services.item.ItemDataType;
@@ -8,11 +11,14 @@ import com.starseekstudios.mysticore.platform.util.PlayerWrapper;
 import com.starseekstudios.mysticore.text.Color;
 import com.starseekstudios.mysticore.util.MinecraftColorUtil;
 import net.kyori.adventure.key.Key;
+import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.Identifier;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.util.Unit;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.*;
 
@@ -23,6 +29,18 @@ import java.util.function.Function;
 import com.starseekstudios.mysticore.text.Serialize;
 
 public class MinecraftItemStackHelper implements IItemStackHelper {
+
+    private static volatile RegistryAccess registryAccess;
+
+    public static void setServer(MinecraftServer server) {
+        registryAccess = server != null ? server.registryAccess() : null;
+    }
+
+    private static RegistryAccess getRegistryAccess() {
+        RegistryAccess ra = registryAccess;
+        if (ra == null) throw new IllegalStateException("Server not available yet");
+        return ra;
+    }
 
     private static Identifier keyToIdentifier(Key key) {
         return Identifier.fromNamespaceAndPath(key.namespace(), key.value());
@@ -66,17 +84,6 @@ public class MinecraftItemStackHelper implements IItemStackHelper {
 
     private static final Map<ItemDataType<?>, Binding<?, ?>> BINDINGS = new HashMap<>();
 
-    private static final Map<ItemDataType<?>, DataComponentType<?>> HIDE_ONLY_TYPES = Map.of(
-            ItemDataType.ATTRIBUTE_MODIFIERS, DataComponents.ATTRIBUTE_MODIFIERS,
-            ItemDataType.ENCHANTMENTS, DataComponents.ENCHANTMENTS,
-            ItemDataType.TRIM, DataComponents.TRIM,
-            ItemDataType.CAN_BREAK, DataComponents.CAN_BREAK,
-            ItemDataType.CAN_PLACE_ON, DataComponents.CAN_PLACE_ON,
-            ItemDataType.STORED_ENCHANTMENTS, DataComponents.STORED_ENCHANTMENTS,
-            ItemDataType.UNBREAKABLE, DataComponents.UNBREAKABLE,
-            ItemDataType.EQUIPPABLE, DataComponents.EQUIPPABLE
-    );
-
     private static <T, N> void bind(ItemDataType<T> type, DataComponentType<N> nativeType,
                                     Function<T, N> toNative, Function<N, T> fromNative) {
         BINDINGS.put(type, new Binding<>(nativeType, toNative, fromNative));
@@ -96,15 +103,30 @@ public class MinecraftItemStackHelper implements IItemStackHelper {
         bind(ItemDataType.CUSTOM_NAME, DataComponents.CUSTOM_NAME, Serialize::toMC, Serialize::toAdventure);
         bind(ItemDataType.ITEM_MODEL, DataComponents.ITEM_MODEL,
                 MinecraftItemStackHelper::keyToIdentifier, MinecraftItemStackHelper::identifierToKey);
+        direct(ItemDataType.MAX_STACK_SIZE, DataComponents.MAX_STACK_SIZE);
+        direct(ItemDataType.ENCHANTMENT_GLINT_OVERRIDE, DataComponents.ENCHANTMENT_GLINT_OVERRIDE);
+
         bind(ItemDataType.LORE, DataComponents.LORE,
                 lore -> new ItemLore(lore.stream().map(Serialize::toMC).toList()),
                 itemLore -> itemLore.lines().stream().map(Serialize::toAdventure).toList());
-        bind(ItemDataType.DYED_COLOR, DataComponents.DYED_COLOR, MinecraftColorUtil::toDyedItemColor, MinecraftColorUtil::fromDyedItemColor);
         bind(ItemDataType.POTION_CONTENTS, DataComponents.POTION_CONTENTS, new PotionDataConverter());
-        direct(ItemDataType.MAX_STACK_SIZE, DataComponents.MAX_STACK_SIZE);
-        direct(ItemDataType.ENCHANTMENT_GLINT_OVERRIDE, DataComponents.ENCHANTMENT_GLINT_OVERRIDE);
-        ;
+        bind(ItemDataType.DYED_COLOR, DataComponents.DYED_COLOR, MinecraftColorUtil::toDyedItemColor, MinecraftColorUtil::fromDyedItemColor);
+
+        bind(ItemDataType.ATTRIBUTE_MODIFIERS, DataComponents.ATTRIBUTE_MODIFIERS, new AttributeModifierConverter());
+        bind(ItemDataType.UNBREAKABLE, DataComponents.UNBREAKABLE,
+                b -> Unit.INSTANCE, u -> true);
+
+        var enchantmentConverter = new EnchantmentConverter(MinecraftItemStackHelper::getRegistryAccess);
+        bind(ItemDataType.ENCHANTMENTS, DataComponents.ENCHANTMENTS, enchantmentConverter);
+        bind(ItemDataType.STORED_ENCHANTMENTS, DataComponents.STORED_ENCHANTMENTS, enchantmentConverter);
+        bind(ItemDataType.EQUIPPABLE, DataComponents.EQUIPPABLE, new EquippableConverter());
     }
+
+    private static final Map<ItemDataType<?>, DataComponentType<?>> HIDE_ONLY_TYPES = Map.of(
+            ItemDataType.TRIM, DataComponents.TRIM,
+            ItemDataType.CAN_BREAK, DataComponents.CAN_BREAK,
+            ItemDataType.CAN_PLACE_ON, DataComponents.CAN_PLACE_ON
+    );
 
     // -- Creation --
 
@@ -124,15 +146,29 @@ public class MinecraftItemStackHelper implements IItemStackHelper {
     public <T> Optional<T> getData(Object stack, ItemDataType<T> type) {
         ItemStack itemStack = (ItemStack) stack;
 
+        if (type == ItemDataType.UNBREAKABLE) {
+            return (Optional<T>) Optional.of(itemStack.has(DataComponents.UNBREAKABLE));
+        }
+
         var binding = (Binding<T, ?>) BINDINGS.get(type);
         if (binding != null) return binding.get(itemStack);
 
         return Optional.empty();
     }
 
+    @SuppressWarnings("unchecked")
     @Override
     public <T> void setData(Object stack, ItemDataType<T> type, T value) {
         ItemStack itemStack = (ItemStack) stack;
+
+        if (type == ItemDataType.UNBREAKABLE) {
+            if (Boolean.TRUE.equals(value)) {
+                itemStack.set(DataComponents.UNBREAKABLE, Unit.INSTANCE);
+            } else {
+                itemStack.remove(DataComponents.UNBREAKABLE);
+            }
+            return;
+        }
 
         var binding = (Binding<T, ?>) BINDINGS.get(type);
         if (binding != null) binding.set(itemStack, value);
