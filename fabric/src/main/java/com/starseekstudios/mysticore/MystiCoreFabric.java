@@ -1,7 +1,6 @@
 package com.starseekstudios.mysticore;
 
 import com.starseekstudios.mysticore.command.*;
-import com.starseekstudios.mysticore.command.impl.ChestCommand;
 import com.starseekstudios.mysticore.item.UsableItemManager;
 import com.starseekstudios.mysticore.platform.Services;
 import com.starseekstudios.mysticore.platform.util.ItemStackWrapper;
@@ -36,8 +35,6 @@ public class MystiCoreFabric implements ModInitializer {
             for (var command : SimpleCommand.all()) {
                 dispatcher.register(command.create());
             }
-
-            dispatcher.register(new ChestCommand().create(ChestCommandHelper::openChest));
         });
 
         UseItemCallback.EVENT.register((player, world, hand) -> {
@@ -66,10 +63,12 @@ public class MystiCoreFabric implements ModInitializer {
         ServerLifecycleEvents.SERVER_STARTING.register(server -> {
             adventure = MinecraftServerAudiences.of(server);
             com.starseekstudios.mysticore.platform.MinecraftItemStackHelper.setServer(server);
+            com.starseekstudios.mysticore.platform.MinecraftInventoryHelper.setServer(server);
         });
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
             adventure = null;
             com.starseekstudios.mysticore.platform.MinecraftItemStackHelper.setServer(null);
+            com.starseekstudios.mysticore.platform.MinecraftInventoryHelper.setServer(null);
         });
     }
 }

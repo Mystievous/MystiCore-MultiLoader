@@ -2,7 +2,6 @@ package com.starseekstudios.mysticore;
 
 
 import com.starseekstudios.mysticore.command.*;
-import com.starseekstudios.mysticore.command.impl.ChestCommand;
 import com.starseekstudios.mysticore.item.UsableItemManager;
 import com.starseekstudios.mysticore.platform.NeoForgePermissionHelper;
 import com.starseekstudios.mysticore.platform.Services;
@@ -45,8 +44,6 @@ public class MystiCoreNeoforge {
             for (var command : SimpleCommand.all()) {
                 event.getDispatcher().register(command.create());
             }
-
-            event.getDispatcher().register(new ChestCommand().create(ChestCommandHelper::openChest));
         });
 
         NeoForge.EVENT_BUS.addListener((PlayerInteractEvent.RightClickItem event) -> {
@@ -75,10 +72,12 @@ public class MystiCoreNeoforge {
         NeoForge.EVENT_BUS.addListener((ServerStartingEvent e) -> {
             adventure = MinecraftServerAudiences.of(e.getServer());
             com.starseekstudios.mysticore.platform.MinecraftItemStackHelper.setServer(e.getServer());
+            com.starseekstudios.mysticore.platform.MinecraftInventoryHelper.setServer(e.getServer());
         });
         NeoForge.EVENT_BUS.addListener((ServerStoppedEvent e) -> {
             adventure = null;
             com.starseekstudios.mysticore.platform.MinecraftItemStackHelper.setServer(null);
+            com.starseekstudios.mysticore.platform.MinecraftInventoryHelper.setServer(null);
         });
     }
 }

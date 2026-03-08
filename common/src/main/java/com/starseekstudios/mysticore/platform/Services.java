@@ -2,6 +2,7 @@ package com.starseekstudios.mysticore.platform;
 
 import com.starseekstudios.mysticore.Constants;
 import com.starseekstudios.mysticore.platform.services.*;
+import com.starseekstudios.mysticore.platform.services.inventory.IInventoryHelper;
 import com.starseekstudios.mysticore.platform.services.item.IItemStackHelper;
 
 import java.util.ServiceLoader;
@@ -21,6 +22,7 @@ public class Services {
     public static final IAudienceHelper AUDIENCE = load(IAudienceHelper.class);
 
     public static final IPermissionHelper PERMISSION = load(IPermissionHelper.class);
+    public static final IInventoryHelper INVENTORY = load(IInventoryHelper.class);
 
     // This code is used to load a service for the current environment. Your implementation of the service must be defined
     // manually by including a text file in META-INF/services named with the fully qualified class name of the service.
