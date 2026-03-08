@@ -17,7 +17,10 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.Plugin;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.UUID;
 
 public class PaperInventoryHelper implements IInventoryHelper {
 
@@ -32,6 +35,7 @@ public class PaperInventoryHelper implements IInventoryHelper {
 
     private static class GuiHolder implements InventoryHolder {
         private final InventoryHandler handler;
+        private final Map<UUID, ItemStack[]> cancelledClickSnapshots = new HashMap<>();
         private Inventory inventory;
 
         GuiHolder(InventoryHandler handler) {
@@ -71,6 +75,19 @@ public class PaperInventoryHelper implements IInventoryHelper {
 
             guiHolder.getHandler().onClick(context);
             event.setCancelled(context.isCancelled());
+
+            if (context.isCancelled()) {
+                Inventory inv = event.getInventory();
+                int size = inv.getSize();
+                ItemStack[] snapshot = new ItemStack[size];
+                for (int i = 0; i < size; i++) {
+                    ItemStack item = inv.getItem(i);
+                    snapshot[i] = item != null ? item.clone() : null;
+                }
+                guiHolder.cancelledClickSnapshots.put(player.getUniqueId(), snapshot);
+            } else {
+                guiHolder.cancelledClickSnapshots.remove(player.getUniqueId());
+            }
         }
 
         @EventHandler
@@ -78,7 +95,37 @@ public class PaperInventoryHelper implements IInventoryHelper {
             if (!(event.getInventory().getHolder() instanceof GuiHolder guiHolder)) return;
             if (!(event.getPlayer() instanceof Player player)) return;
 
+            ItemStack[] snapshot = guiHolder.cancelledClickSnapshots.remove(player.getUniqueId());
+
             guiHolder.getHandler().onClose(PlayerWrapper.of(player));
+
+            if (snapshot != null) {
+                Inventory guiInv = event.getInventory();
+                UUID playerId = player.getUniqueId();
+                Bukkit.getScheduler().runTaskLater(plugin, () -> {
+                    Player onlinePlayer = Bukkit.getPlayer(playerId);
+                    if (onlinePlayer == null) return;
+
+                    for (int i = 0; i < snapshot.length; i++) {
+                        ItemStack expected = snapshot[i];
+                        if (expected == null || expected.getType().isAir()) continue;
+
+                        ItemStack actual = guiInv.getItem(i);
+                        int stolenCount;
+                        if (actual != null && expected.isSimilar(actual)) {
+                            stolenCount = expected.getAmount() - actual.getAmount();
+                        } else {
+                            stolenCount = expected.getAmount();
+                        }
+
+                        if (stolenCount > 0) {
+                            ItemStack toRemove = expected.clone();
+                            toRemove.setAmount(stolenCount);
+                            onlinePlayer.getInventory().removeItem(toRemove);
+                        }
+                    }
+                }, 1L);
+            }
         }
 
         private ClickType convertClickType(org.bukkit.event.inventory.ClickType bukkitType) {
