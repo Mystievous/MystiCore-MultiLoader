@@ -1,5 +1,6 @@
 package com.starseekstudios.mysticore.platform.services.item;
 
+import com.starseekstudios.mysticore.platform.services.item.data.ArmorTrimData;
 import com.starseekstudios.mysticore.platform.services.item.data.AttributeModifierData;
 import com.starseekstudios.mysticore.platform.services.item.data.EquippableData;
 import com.starseekstudios.mysticore.platform.services.item.data.PotionData;
@@ -26,11 +27,7 @@ public final class ItemDataType<T> {
     public static final ItemDataType<Map<Key, Integer>> STORED_ENCHANTMENTS = new ItemDataType<>("stored_enchantments");
     public static final ItemDataType<Boolean> UNBREAKABLE = new ItemDataType<>("unbreakable");
     public static final ItemDataType<EquippableData> EQUIPPABLE = new ItemDataType<>("equippable");
-
-    // Hide-only (tooltip display)
-    public static final ItemDataType<Void> TRIM = new ItemDataType<>("trim");
-    public static final ItemDataType<Void> CAN_BREAK = new ItemDataType<>("can_break");
-    public static final ItemDataType<Void> CAN_PLACE_ON = new ItemDataType<>("can_place_on");
+    public static final ItemDataType<ArmorTrimData> TRIM = new ItemDataType<>("trim");
 
     private final String name;
 

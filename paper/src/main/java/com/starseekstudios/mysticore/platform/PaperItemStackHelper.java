@@ -1,5 +1,6 @@
 package com.starseekstudios.mysticore.platform;
 
+import com.starseekstudios.mysticore.platform.data.ArmorTrimConverter;
 import com.starseekstudios.mysticore.platform.data.AttributeModifierConverter;
 import com.starseekstudios.mysticore.platform.data.EnchantmentConverter;
 import com.starseekstudios.mysticore.platform.data.EquippableConverter;
@@ -84,13 +85,8 @@ public class PaperItemStackHelper implements IItemStackHelper {
         bind(ItemDataType.ENCHANTMENTS, DataComponentTypes.ENCHANTMENTS, enchantmentConverter);
         bind(ItemDataType.STORED_ENCHANTMENTS, DataComponentTypes.STORED_ENCHANTMENTS, enchantmentConverter);
         bind(ItemDataType.EQUIPPABLE, DataComponentTypes.EQUIPPABLE, new EquippableConverter());
+        bind(ItemDataType.TRIM, DataComponentTypes.TRIM, new ArmorTrimConverter());
     }
-
-    private static final Map<ItemDataType<?>, DataComponentType> HIDE_ONLY_TYPES = Map.of(
-            ItemDataType.TRIM, DataComponentTypes.TRIM,
-            ItemDataType.CAN_BREAK, DataComponentTypes.CAN_BREAK,
-            ItemDataType.CAN_PLACE_ON, DataComponentTypes.CAN_PLACE_ON
-    );
 
     // -- Creation --
 
@@ -180,8 +176,7 @@ public class PaperItemStackHelper implements IItemStackHelper {
     private DataComponentType resolveNativeType(ItemDataType<?> type) {
         if (type == ItemDataType.UNBREAKABLE) return DataComponentTypes.UNBREAKABLE;
         var binding = BINDINGS.get(type);
-        if (binding != null) return binding.nativeType();
-        return HIDE_ONLY_TYPES.get(type);
+        return binding != null ? binding.nativeType() : null;
     }
 
     // -- Count --

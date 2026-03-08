@@ -1,5 +1,6 @@
 package com.starseekstudios.mysticore.platform;
 
+import com.starseekstudios.mysticore.platform.data.ArmorTrimConverter;
 import com.starseekstudios.mysticore.platform.data.AttributeModifierConverter;
 import com.starseekstudios.mysticore.platform.data.EnchantmentConverter;
 import com.starseekstudios.mysticore.platform.data.EquippableConverter;
@@ -120,13 +121,8 @@ public class MinecraftItemStackHelper implements IItemStackHelper {
         bind(ItemDataType.ENCHANTMENTS, DataComponents.ENCHANTMENTS, enchantmentConverter);
         bind(ItemDataType.STORED_ENCHANTMENTS, DataComponents.STORED_ENCHANTMENTS, enchantmentConverter);
         bind(ItemDataType.EQUIPPABLE, DataComponents.EQUIPPABLE, new EquippableConverter());
+        bind(ItemDataType.TRIM, DataComponents.TRIM, new ArmorTrimConverter(MinecraftItemStackHelper::getRegistryAccess));
     }
-
-    private static final Map<ItemDataType<?>, DataComponentType<?>> HIDE_ONLY_TYPES = Map.of(
-            ItemDataType.TRIM, DataComponents.TRIM,
-            ItemDataType.CAN_BREAK, DataComponents.CAN_BREAK,
-            ItemDataType.CAN_PLACE_ON, DataComponents.CAN_PLACE_ON
-    );
 
     // -- Creation --
 
@@ -203,8 +199,7 @@ public class MinecraftItemStackHelper implements IItemStackHelper {
 
     private DataComponentType<?> resolveNativeType(ItemDataType<?> type) {
         var binding = BINDINGS.get(type);
-        if (binding != null) return binding.nativeType();
-        return HIDE_ONLY_TYPES.get(type);
+        return binding != null ? binding.nativeType() : null;
     }
 
     // -- Count --
