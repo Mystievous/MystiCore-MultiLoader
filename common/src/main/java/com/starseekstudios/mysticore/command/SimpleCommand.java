@@ -15,7 +15,7 @@ public interface SimpleCommand {
                 new BrushCommand(),
                 new ChestCommand(),
                 new HelloCommand(),
-                new ReloadPaletteCommand(),
+                new MysticoreCommand(),
                 new WandCommand()
         );
     }

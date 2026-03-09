@@ -4,29 +4,31 @@ import com.mojang.brigadier.Command;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.starseekstudios.mysticore.Constants;
 import com.starseekstudios.mysticore.command.SimpleCommand;
+import com.starseekstudios.mysticore.gui.Icons;
 import com.starseekstudios.mysticore.platform.Services;
 import com.starseekstudios.mysticore.text.Palette;
 import com.starseekstudios.mysticore.text.TextUtil;
 import net.kyori.adventure.audience.Audience;
 import net.kyori.adventure.text.Component;
 
-public class ReloadPaletteCommand implements SimpleCommand {
+public class MysticoreCommand implements SimpleCommand {
     public <S> LiteralArgumentBuilder<S> create() {
-        return LiteralArgumentBuilder.<S>literal("palette")
+        return LiteralArgumentBuilder.<S>literal("mysticore")
                 .executes(ctx -> {
                     Audience sender = Services.AUDIENCE.fromCommandSource(ctx.getSource());
-                    sender.sendMessage(TextUtil.formatText("--- Palette Help ---"));
-                    sender.sendMessage(TextUtil.formatText("/palette -- Show the help menu."));
-                    sender.sendMessage(TextUtil.formatText("/palette reload -- Reload palette from the config file."));
+                    sender.sendMessage(TextUtil.formatText("--- Mysticore Help ---"));
+                    sender.sendMessage(TextUtil.formatText("/mysticore -- Show the help menu."));
+                    sender.sendMessage(TextUtil.formatText("/mysticore reload -- Reload the mod's config files."));
                     return Command.SINGLE_SUCCESS;
                 })
                 .then(LiteralArgumentBuilder.<S>literal("reload")
-                        .requires(Services.PERMISSION.commandPredicate("mysticore.palette.reload"))
+                        .requires(Services.PERMISSION.commandPredicate("mysticore.reload"))
                         .executes(ctx -> {
                             Audience sender = Services.AUDIENCE.fromCommandSource(ctx.getSource());
                             try {
                                 Palette.reloadColors();
-                                sender.sendMessage(TextUtil.formatText("Reloaded plugin colors."));
+                                Icons.reloadConfig();
+                                sender.sendMessage(TextUtil.formatText("Reloaded colors and icons."));
                                 sender.sendMessage(Component.text("- Primary", Palette.PRIMARY.toAdventureColor()));
                                 sender.sendMessage(Component.text("- Secondary", Palette.SECONDARY.toAdventureColor()));
                                 sender.sendMessage(Component.text("- Negative", Palette.NEGATIVE.toAdventureColor()));
