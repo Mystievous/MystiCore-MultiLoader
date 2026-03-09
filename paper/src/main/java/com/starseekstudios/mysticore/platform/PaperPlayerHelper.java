@@ -1,6 +1,7 @@
 package com.starseekstudios.mysticore.platform;
 
 import com.starseekstudios.mysticore.platform.util.ItemStackWrapper;
+import com.starseekstudios.mysticore.platform.util.StockMenu;
 import com.starseekstudios.mysticore.platform.services.IPlayerHelper;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import net.kyori.adventure.audience.Audience;
@@ -44,5 +45,21 @@ public class PaperPlayerHelper implements IPlayerHelper {
     @Override
     public Audience toAudience(Object nativePlayer) {
         return (Player) nativePlayer;
+    }
+
+    @Override
+    public void openMenu(Object nativePlayer, StockMenu menu) {
+        Player player = (Player) nativePlayer;
+        switch (menu) {
+            case CRAFTING -> player.openWorkbench(null, true);
+            case ANVIL -> player.openAnvil(null, true);
+            case ENCHANTING -> player.openEnchanting(null, true);
+            case GRINDSTONE -> player.openGrindstone(null, true);
+            case LOOM -> player.openLoom(null, true);
+            case SMITHING -> player.openSmithingTable(null, true);
+            case STONECUTTER -> player.openStonecutter(null, true);
+            case CARTOGRAPHY -> player.openCartographyTable(null, true);
+            case ENDER_CHEST -> player.openInventory(player.getEnderChest());
+        }
     }
 }

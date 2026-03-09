@@ -1,6 +1,7 @@
 package com.starseekstudios.mysticore.platform.services;
 
 import com.starseekstudios.mysticore.platform.util.ItemStackWrapper;
+import com.starseekstudios.mysticore.platform.util.StockMenu;
 import net.kyori.adventure.audience.Audience;
 import net.kyori.adventure.text.Component;
 
@@ -19,5 +20,7 @@ public interface IPlayerHelper {
     UUID getUUID(Object nativePlayer);
 
     Audience toAudience(Object nativePlayer);
+
+    void openMenu(Object nativePlayer, StockMenu menu);
 
 }

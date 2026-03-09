@@ -42,6 +42,14 @@ public class PlayerWrapper {
         return Services.PLAYER.toAudience(nativePlayer);
     }
 
+    public void open(StockMenu menu) {
+        Services.PLAYER.openMenu(nativePlayer, menu);
+    }
+
+    public void open(InventoryWrapper gui) {
+        gui.open(this);
+    }
+
     @SuppressWarnings("unchecked")
     public <T> T getNative() {
         return (T) nativePlayer;
