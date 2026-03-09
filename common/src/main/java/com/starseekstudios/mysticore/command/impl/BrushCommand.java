@@ -16,9 +16,9 @@ public class BrushCommand implements SimpleCommand {
                 .requires(Services.PLAYER::isCommandFromPlayer)
                 .executes(ctx -> {
                     ItemStackWrapper brush = ItemStackWrapper.create(Key.key("brush"))
-                            .itemModel(Key.key("mctc", "jun2023/rainbow_brush"))
-                            .itemName(Component.text("Rainbow Brush"))
-                            .lore(
+                            .setItemModel(Key.key("mctc", "jun2023/rainbow_brush"))
+                            .setItemName(Component.text("Rainbow Brush"))
+                            .setLore(
                                     Component.text("This is an eviiilll brush >:D", Palette.SECONDARY.toAdventureColor()),
                                     Component.text("It is going to kill everyone.", Palette.SECONDARY.toAdventureColor())
                             );

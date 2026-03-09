@@ -21,7 +21,7 @@ public class Icons {
     public static ItemStackWrapper blankSlot() {
         return makeIcon(null, config.blankSlot)
                 .hide(ItemDataType.ATTRIBUTE_MODIFIERS)
-                .maxStackSize(1);
+                .setMaxStackSize(1);
     }
 
     public static ItemStackWrapper exitButton(Component name) {
@@ -38,7 +38,7 @@ public class Icons {
 
     public static ItemStackWrapper playerHead(PlayerWrapper player) {
         return makeIcon(null, config.playerHead)
-                .playerProfile(player);
+                .setPlayerProfile(player);
     }
 
     public static ItemStackWrapper leftArrow(Component name, Color color) {
@@ -51,10 +51,10 @@ public class Icons {
 
     private static ItemStackWrapper makeIcon(Component name, IconEntry entry) {
         ItemStackWrapper icon = ItemStackWrapper.create(entry.itemType())
-                .itemName(name)
+                .setItemName(name)
                 .hide(ItemDataType.ATTRIBUTE_MODIFIERS);
         if (entry.itemModel() != null) {
-            icon.itemModel(entry.itemModel());
+            icon.setItemModel(entry.itemModel());
         }
         return icon;
     }

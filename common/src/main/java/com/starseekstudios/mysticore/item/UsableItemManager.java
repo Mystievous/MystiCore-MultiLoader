@@ -26,13 +26,11 @@ public class UsableItemManager {
     }
 
     public static Optional<String> getPermission(ItemStackWrapper item) {
-        return item.getString(USABLE_ITEM_TYPE_KEY)
-                .map(type -> permissions.get(Key.key(type)));
+        return item.getKey(USABLE_ITEM_TYPE_KEY).map(permissions::get);
     }
 
     public static Optional<Consumer<PlayerWrapper>> getAction(ItemStackWrapper item) {
-        return item.getString(USABLE_ITEM_TYPE_KEY)
-                .map(type -> actions.get(Key.key(type)));
+        return item.getKey(USABLE_ITEM_TYPE_KEY).map(actions::get);
     }
 
 
@@ -44,7 +42,7 @@ public class UsableItemManager {
 
         private UsableItem(Key usableType, ItemStackWrapper template) {
             this.usableType = usableType;
-            this.template = template.withString(USABLE_ITEM_TYPE_KEY, usableType.asString());
+            this.template = template.setKey(USABLE_ITEM_TYPE_KEY, usableType);
         }
 
         private UsableItem(Key usableType, ItemStackWrapper template, Consumer<PlayerWrapper> action) {

@@ -45,6 +45,6 @@ public class MysticoreCommand implements SimpleCommand {
 
     @Override
     public String description() {
-        return "Manage palette colors for MystiCore dependent plugins.";
+        return "Manage configs for MystiCore.";
     }
 }

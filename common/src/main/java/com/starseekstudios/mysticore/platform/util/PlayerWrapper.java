@@ -50,6 +50,10 @@ public class PlayerWrapper {
         gui.open(this);
     }
 
+    public void closeGui() {
+        Services.INVENTORY.closeInventory(this);
+    }
+
     @SuppressWarnings("unchecked")
     public <T> T getNative() {
         return (T) nativePlayer;

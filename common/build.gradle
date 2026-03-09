@@ -9,6 +9,9 @@ repositories {
         url = 'https://libraries.minecraft.net'
         content { includeGroup 'com.mojang' }
     }
+    maven {
+        url "https://oss.sonatype.org/content/repositories/snapshots/"
+    }
 }
 
 dependencies {
@@ -21,4 +24,6 @@ dependencies {
 
     // ConfigLib for yaml config files
     implementation("de.exlll:configlib-yaml:4.8.1")
+    // joml for Vector2i
+    implementation "org.joml:joml:${joml_version}"
 }

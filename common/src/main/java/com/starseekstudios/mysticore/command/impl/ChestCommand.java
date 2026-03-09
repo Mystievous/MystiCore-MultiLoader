@@ -14,7 +14,6 @@ import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
 
 import java.util.UUID;
-import java.util.function.Consumer;
 
 public class ChestCommand implements SimpleCommand {
 
@@ -32,7 +31,7 @@ public class ChestCommand implements SimpleCommand {
                             if (item == null) {
                                 return;
                             }
-                            context.player().toAudience().sendMessage(item.displayName().orElse(item.itemName()).appendSpace().append(Component.text(item.getString(uuidKey).orElse("No UUID."))));
+                            context.player().toAudience().sendMessage(item.getDisplayName().orElse(item.getItemName()).appendSpace().append(Component.text(item.getString(uuidKey).orElse("No UUID."))));
                         }
 
                         @Override
@@ -40,11 +39,11 @@ public class ChestCommand implements SimpleCommand {
                             player.toAudience().sendMessage(Component.text("You closed the inventory!"));
                         }
                     }).setContents(new ItemStackWrapper[]{
-                            ItemStackWrapper.create(Key.key("stick")).withString(uuidKey, UUID.randomUUID().toString()),
-                            ItemStackWrapper.create(Key.key("diamond")).withString(uuidKey, UUID.randomUUID().toString()),
-                            ItemStackWrapper.create(Key.key("glass")).withString(uuidKey, UUID.randomUUID().toString()),
+                            ItemStackWrapper.create(Key.key("stick")).setString(uuidKey, UUID.randomUUID().toString()),
+                            ItemStackWrapper.create(Key.key("diamond")).setString(uuidKey, UUID.randomUUID().toString()),
+                            ItemStackWrapper.create(Key.key("glass")).setString(uuidKey, UUID.randomUUID().toString()),
                             null,
-                            ItemStackWrapper.create(Key.key("pumpkin")).withString(uuidKey, UUID.randomUUID().toString()),
+                            ItemStackWrapper.create(Key.key("pumpkin")).setString(uuidKey, UUID.randomUUID().toString()),
                     });
                     inventory.open(playerWrapper);
                     return Command.SINGLE_SUCCESS;

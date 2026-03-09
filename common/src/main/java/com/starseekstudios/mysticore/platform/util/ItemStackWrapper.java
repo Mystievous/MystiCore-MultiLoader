@@ -57,60 +57,60 @@ public class ItemStackWrapper {
 
     // -- Convenience methods --
 
-    public ItemStackWrapper itemName(Component name) {
+    public ItemStackWrapper setItemName(Component name) {
         return set(ItemDataType.ITEM_NAME, name);
     }
 
-    public Component itemName() {
+    public Component getItemName() {
         return get(ItemDataType.ITEM_NAME).orElse(Component.empty());
     }
 
-    public ItemStackWrapper displayName(Component name) {
+    public ItemStackWrapper setDisplayName(Component name) {
         return set(ItemDataType.CUSTOM_NAME, name);
     }
 
-    public Optional<Component> displayName() {
+    public Optional<Component> getDisplayName() {
         return get(ItemDataType.CUSTOM_NAME);
     }
 
-    public ItemStackWrapper lore(List<Component> lore) {
+    public ItemStackWrapper setLore(List<Component> lore) {
         return set(ItemDataType.LORE, lore);
     }
 
-    public List<Component> lore() {
-        return get(ItemDataType.LORE).orElse(List.of());
-    }
-
-    public ItemStackWrapper lore(Component... lore) {
+    public ItemStackWrapper setLore(Component... lore) {
         return set(ItemDataType.LORE, Arrays.asList(lore));
     }
 
-    public ItemStackWrapper itemModel(Key key) {
+    public List<Component> getLore() {
+        return get(ItemDataType.LORE).orElse(List.of());
+    }
+
+    public ItemStackWrapper setItemModel(Key key) {
         return set(ItemDataType.ITEM_MODEL, key);
     }
 
-    public Optional<Key> itemModel() {
+    public Optional<Key> getItemModel() {
         return get(ItemDataType.ITEM_MODEL);
     }
 
-    public ItemStackWrapper count(int count) {
+    public ItemStackWrapper setCount(int count) {
         Services.ITEM_STACK.setCount(nativeStack, count);
         return this;
     }
 
-    public int count() {
+    public int getCount() {
         return Services.ITEM_STACK.getCount(nativeStack);
     }
 
-    public ItemStackWrapper maxStackSize(int stackSize) {
+    public ItemStackWrapper setMaxStackSize(int stackSize) {
         return set(ItemDataType.MAX_STACK_SIZE, stackSize);
     }
 
-    public int maxStackSize() {
+    public int getMaxStackSize() {
         return get(ItemDataType.MAX_STACK_SIZE, 64);
     }
 
-    public ItemStackWrapper glowing(boolean glowing) {
+    public ItemStackWrapper setGlowing(boolean glowing) {
         if (glowing) {
             return set(ItemDataType.ENCHANTMENT_GLINT_OVERRIDE, true);
         } else {
@@ -125,7 +125,7 @@ public class ItemStackWrapper {
 
     // -- Custom data tags --
 
-    public ItemStackWrapper withBoolean(Key key, boolean value) {
+    public ItemStackWrapper setBoolean(Key key, boolean value) {
         Services.ITEM_STACK.setBooleanTag(nativeStack, key, value);
         return this;
     }
@@ -134,7 +134,7 @@ public class ItemStackWrapper {
         return Services.ITEM_STACK.getBooleanTag(nativeStack, key);
     }
 
-    public ItemStackWrapper withString(Key key, String value) {
+    public ItemStackWrapper setString(Key key, String value) {
         Services.ITEM_STACK.setStringTag(nativeStack, key, value);
         return this;
     }
@@ -143,7 +143,7 @@ public class ItemStackWrapper {
         return Services.ITEM_STACK.getStringTag(nativeStack, key);
     }
 
-    public ItemStackWrapper withInt(Key key, int value) {
+    public ItemStackWrapper setInt(Key key, int value) {
         Services.ITEM_STACK.setIntTag(nativeStack, key, value);
         return this;
     }
@@ -152,13 +152,31 @@ public class ItemStackWrapper {
         return Services.ITEM_STACK.getIntTag(nativeStack, key);
     }
 
+    public ItemStackWrapper setUUID(Key key, UUID value) {
+        Services.ITEM_STACK.setStringTag(nativeStack, key, value.toString());
+        return this;
+    }
+
+    public Optional<UUID> getUUID(Key key) {
+        return Services.ITEM_STACK.getStringTag(nativeStack, key).map(UUID::fromString);
+    }
+
+    public ItemStackWrapper setKey(Key key, Key value) {
+        Services.ITEM_STACK.setStringTag(nativeStack, key, value.toString());
+        return this;
+    }
+
+    public Optional<Key> getKey(Key key) {
+        return Services.ITEM_STACK.getStringTag(nativeStack, key).map(Key::key);
+    }
+
     public boolean hasTag(Key key) {
         return Services.ITEM_STACK.hasTag(nativeStack, key);
     }
 
     // -- Skull --
 
-    public ItemStackWrapper playerProfile(PlayerWrapper playerWrapper) {
+    public ItemStackWrapper setPlayerProfile(PlayerWrapper playerWrapper) {
         Services.ITEM_STACK.setPlayerProfile(nativeStack, playerWrapper);
         return this;
     }
@@ -169,12 +187,12 @@ public class ItemStackWrapper {
 
     // -- Native --
 
-    public boolean isType(String itemId) {
-        return Services.ITEM_STACK.isType(nativeStack, itemId);
+    public boolean isType(Key itemId) {
+        return Services.ITEM_STACK.isType(nativeStack, itemId.toString());
     }
 
-    public String itemType() {
-        return Services.ITEM_STACK.itemType(nativeStack);
+    public Key itemType() {
+        return Key.key(Services.ITEM_STACK.itemType(nativeStack));
     }
 
     public ItemStackWrapper copy() {

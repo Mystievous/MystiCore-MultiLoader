@@ -12,7 +12,7 @@ public class CustomItems {
     public static void register() {
         wand = UsableItemManager.createItem(
                         Key.key(Constants.MOD_ID, "mysticore_wand"),
-                        ItemStackWrapper.create(Key.key("stick")).itemName(TextUtil.formatText("Magic Wand"))
+                        ItemStackWrapper.create(Key.key("stick")).setItemName(TextUtil.formatText("Magic Wand"))
                 )
                 .withPermission("mysticore.wand")
                 .withAction(
