@@ -60,7 +60,8 @@ public class MinecraftInventoryHelper implements IInventoryHelper {
                     slotId,
                     PlayerWrapper.of(player),
                     itemWrapper,
-                    clickType
+                    clickType,
+                    handler
             );
 
             handler.onClick(context);

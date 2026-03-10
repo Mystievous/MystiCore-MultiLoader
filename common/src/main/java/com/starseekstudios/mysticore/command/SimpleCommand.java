@@ -16,7 +16,8 @@ public interface SimpleCommand {
                 new ChestCommand(),
                 new HelloCommand(),
                 new MysticoreCommand(),
-                new WandCommand()
+                new WandCommand(),
+                new GuiCommand()
         );
     }
 

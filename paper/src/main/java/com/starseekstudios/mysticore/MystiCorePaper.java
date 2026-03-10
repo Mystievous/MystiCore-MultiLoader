@@ -12,7 +12,7 @@ public class MystiCorePaper extends JavaPlugin {
     @Override
     public void onEnable() {
         Constants.LOG.info("Hello Paper world!");
-        CommonClass.init();
+        MysticoreCommon.init();
         PaperInventoryHelper.init(this);
 
         UsableItemListener usableItemListener = new UsableItemListener();

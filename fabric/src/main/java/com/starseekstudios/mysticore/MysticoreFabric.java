@@ -10,25 +10,15 @@ import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.player.UseItemCallback;
-import net.kyori.adventure.platform.modcommon.MinecraftServerAudiences;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
 
-public class MystiCoreFabric implements ModInitializer {
-
-    private static volatile MinecraftServerAudiences adventure;
-
-    public static MinecraftServerAudiences adventure() {
-        if (adventure == null) {
-            throw new IllegalStateException("Tried to access Adventure without a running server!");
-        }
-        return adventure;
-    }
+public class MysticoreFabric implements ModInitializer {
 
     @Override
     public void onInitialize() {
         Constants.LOG.info("Hello Fabric world!");
-        MinecraftCommonClass.init();
+        MysticoreMinecraft.init();
 
         CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> {
 
@@ -61,12 +51,12 @@ public class MystiCoreFabric implements ModInitializer {
         });
 
         ServerLifecycleEvents.SERVER_STARTING.register(server -> {
-            adventure = MinecraftServerAudiences.of(server);
+            MysticoreMinecraft.server = server;
             com.starseekstudios.mysticore.platform.MinecraftItemStackHelper.setServer(server);
             com.starseekstudios.mysticore.platform.MinecraftInventoryHelper.setServer(server);
         });
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
-            adventure = null;
+            MysticoreMinecraft.server = null;
             com.starseekstudios.mysticore.platform.MinecraftItemStackHelper.setServer(null);
             com.starseekstudios.mysticore.platform.MinecraftInventoryHelper.setServer(null);
         });

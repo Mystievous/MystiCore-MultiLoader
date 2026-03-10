@@ -19,8 +19,8 @@ import java.nio.file.Path;
 public class Icons {
 
     public static ItemStackWrapper blankSlot() {
-        return makeIcon(null, config.blankSlot)
-                .hide(ItemDataType.ATTRIBUTE_MODIFIERS)
+        return makeIcon(Component.text("Blank Slot"), config.blankSlot)
+                .hideTooltip()
                 .setMaxStackSize(1);
     }
 
@@ -51,8 +51,10 @@ public class Icons {
 
     private static ItemStackWrapper makeIcon(Component name, IconEntry entry) {
         ItemStackWrapper icon = ItemStackWrapper.create(entry.itemType())
-                .setItemName(name)
                 .hide(ItemDataType.ATTRIBUTE_MODIFIERS);
+        if (name != null) {
+            icon.setItemName(name);
+        }
         if (entry.itemModel() != null) {
             icon.setItemModel(entry.itemModel());
         }

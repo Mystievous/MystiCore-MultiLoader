@@ -8,7 +8,6 @@ import com.starseekstudios.mysticore.platform.Services;
 import com.starseekstudios.mysticore.platform.util.ItemStackWrapper;
 import com.starseekstudios.mysticore.platform.util.PlayerWrapper;
 import com.starseekstudios.mysticore.text.TextUtil;
-import net.kyori.adventure.platform.modcommon.MinecraftServerAudiences;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
@@ -21,18 +20,9 @@ import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 @Mod(Constants.MOD_ID)
 public class MystiCoreNeoforge {
 
-    private static volatile MinecraftServerAudiences adventure;
-
-    public static MinecraftServerAudiences adventure() {
-        if (adventure == null) {
-            throw new IllegalStateException("Tried to access Adventure without a running server!");
-        }
-        return adventure;
-    }
-
     public MystiCoreNeoforge(IEventBus eventBus) {
         Constants.LOG.info("Hello NeoForge world!");
-        MinecraftCommonClass.init();
+        MysticoreMinecraft.init();
 
         NeoForgePermissionHelper neoForgePermissionHelper = (NeoForgePermissionHelper) Services.PERMISSION;
 
@@ -70,12 +60,12 @@ public class MystiCoreNeoforge {
         });
 
         NeoForge.EVENT_BUS.addListener((ServerStartingEvent e) -> {
-            adventure = MinecraftServerAudiences.of(e.getServer());
+            MysticoreMinecraft.server = e.getServer();
             com.starseekstudios.mysticore.platform.MinecraftItemStackHelper.setServer(e.getServer());
             com.starseekstudios.mysticore.platform.MinecraftInventoryHelper.setServer(e.getServer());
         });
         NeoForge.EVENT_BUS.addListener((ServerStoppedEvent e) -> {
-            adventure = null;
+            MysticoreMinecraft.server = null;
             com.starseekstudios.mysticore.platform.MinecraftItemStackHelper.setServer(null);
             com.starseekstudios.mysticore.platform.MinecraftInventoryHelper.setServer(null);
         });

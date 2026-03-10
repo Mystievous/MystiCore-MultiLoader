@@ -16,7 +16,7 @@
     "environment": "*",
     "entrypoints": {
         "main": [
-            "com.starseekstudios.mysticore.MystiCoreFabric"
+          "com.starseekstudios.mysticore.MysticoreFabric"
         ]
     },
     "mixins": [

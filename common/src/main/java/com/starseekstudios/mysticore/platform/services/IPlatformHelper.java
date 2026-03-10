@@ -1,8 +1,9 @@
 package com.starseekstudios.mysticore.platform.services;
 
-import net.kyori.adventure.audience.Audience;
+import com.starseekstudios.mysticore.platform.util.PlayerWrapper;
 
 import java.nio.file.Path;
+import java.util.Collection;
 
 public interface IPlatformHelper {
 
@@ -26,7 +27,9 @@ public interface IPlatformHelper {
      *
      * @return The audience
      */
-    Audience getAllPlayers();
+    Collection<PlayerWrapper> getOnlinePlayers();
+
+    Collection<PlayerWrapper> getAllPlayers();
 
     /**
      * Check if the game is currently in a development environment.

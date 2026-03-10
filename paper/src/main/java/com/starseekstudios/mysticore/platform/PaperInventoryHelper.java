@@ -70,7 +70,8 @@ public class PaperInventoryHelper implements IInventoryHelper {
                     event.getRawSlot(),
                     PlayerWrapper.of(player),
                     itemWrapper,
-                    convertClickType(event.getClick())
+                    convertClickType(event.getClick()),
+                    guiHolder.getHandler()
             );
 
             guiHolder.getHandler().onClick(context);

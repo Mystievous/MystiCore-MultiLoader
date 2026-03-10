@@ -10,13 +10,15 @@ public class ClickContext {
     private final PlayerWrapper player;
     private final @Nullable ItemStackWrapper currentItem;
     private final ClickType clickType;
+    private final InventoryHandler inventoryHandler;
     private boolean cancelled = true;
 
-    public ClickContext(int slot, PlayerWrapper player, @Nullable ItemStackWrapper currentItem, ClickType clickType) {
+    public ClickContext(int slot, PlayerWrapper player, @Nullable ItemStackWrapper currentItem, ClickType clickType, InventoryHandler inventoryHandler) {
         this.slot = slot;
         this.player = player;
         this.currentItem = currentItem;
         this.clickType = clickType;
+        this.inventoryHandler = inventoryHandler;
     }
 
     public int slot() {
@@ -33,6 +35,10 @@ public class ClickContext {
 
     public ClickType clickType() {
         return clickType;
+    }
+
+    public InventoryHandler getInventoryHandler() {
+        return inventoryHandler;
     }
 
     public boolean isCancelled() {
