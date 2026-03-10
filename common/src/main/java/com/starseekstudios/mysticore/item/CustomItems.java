@@ -19,6 +19,7 @@ public class CustomItems {
                         playerWrapper -> {
                             playerWrapper.toAudience().sendMessage(TextUtil.formatText("Woosh magic spell, have some apples!"));
                             playerWrapper.giveItemStack(ItemStackWrapper.create(Key.key("apple"), (int) Math.floor(Math.random() * 20)));
+                            playerWrapper.teleport(playerWrapper.getLocation().add(0, 1, 0));
                         }
                 );
     }

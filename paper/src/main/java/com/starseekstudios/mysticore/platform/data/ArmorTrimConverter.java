@@ -3,26 +3,24 @@ package com.starseekstudios.mysticore.platform.data;
 import com.starseekstudios.mysticore.platform.services.item.data.ArmorTrimData;
 import com.starseekstudios.mysticore.platform.services.item.data.DataConverter;
 import io.papermc.paper.datacomponent.item.ItemArmorTrim;
+import io.papermc.paper.registry.RegistryAccess;
+import io.papermc.paper.registry.RegistryKey;
 import net.kyori.adventure.key.Key;
-import org.bukkit.NamespacedKey;
-import org.bukkit.Registry;
 import org.bukkit.inventory.meta.trim.ArmorTrim;
 import org.bukkit.inventory.meta.trim.TrimMaterial;
 import org.bukkit.inventory.meta.trim.TrimPattern;
 
+@SuppressWarnings("UnstableApiUsage")
 public class ArmorTrimConverter implements DataConverter<ArmorTrimData, ItemArmorTrim> {
-
-    private static NamespacedKey keyToNamespacedKey(Key key) {
-        return new NamespacedKey(key.namespace(), key.value());
-    }
 
     @Override
     public ItemArmorTrim encode(ArmorTrimData data) {
-        TrimMaterial material = Registry.TRIM_MATERIAL.get(keyToNamespacedKey(data.material()));
+        var registryAccess = RegistryAccess.registryAccess();
+        TrimMaterial material = registryAccess.getRegistry(RegistryKey.TRIM_MATERIAL).get(data.material());
         if (material == null) {
             throw new IllegalArgumentException("Unknown trim material: " + data.material());
         }
-        TrimPattern pattern = Registry.TRIM_PATTERN.get(keyToNamespacedKey(data.pattern()));
+        TrimPattern pattern = registryAccess.getRegistry(RegistryKey.TRIM_PATTERN).get(data.pattern());
         if (pattern == null) {
             throw new IllegalArgumentException("Unknown trim pattern: " + data.pattern());
         }
@@ -32,8 +30,9 @@ public class ArmorTrimConverter implements DataConverter<ArmorTrimData, ItemArmo
     @Override
     public ArmorTrimData decode(ItemArmorTrim nativeValue) {
         ArmorTrim trim = nativeValue.armorTrim();
-        Key material = trim.getMaterial().getKey();
-        Key pattern = trim.getPattern().getKey();
+        var registryAccess = RegistryAccess.registryAccess();
+        Key material = registryAccess.getRegistry(RegistryKey.TRIM_MATERIAL).getKey(trim.getMaterial());
+        Key pattern = registryAccess.getRegistry(RegistryKey.TRIM_PATTERN).getKey(trim.getPattern());
         return new ArmorTrimData(material, pattern);
     }
 }

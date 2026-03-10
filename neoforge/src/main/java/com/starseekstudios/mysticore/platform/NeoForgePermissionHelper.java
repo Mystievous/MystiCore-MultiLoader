@@ -20,7 +20,7 @@ public class NeoForgePermissionHelper implements IPermissionHelper {
     public boolean hasPermission(PlayerWrapper playerWrapper, String permission) {
         if (!isLuckPermsLoaded) {
             ServerPlayer player = playerWrapper.getNative();
-            return player.permissions().hasPermission(Permissions.COMMANDS_OWNER);
+            return player.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER);
         }
         LuckPerms luckPerms = LuckPermsProvider.get();
         User user = luckPerms.getUserManager().getUser(playerWrapper.getUUID());

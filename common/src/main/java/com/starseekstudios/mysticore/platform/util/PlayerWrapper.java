@@ -54,6 +54,14 @@ public class PlayerWrapper {
         Services.INVENTORY.closeInventory(this);
     }
 
+    public LocationWrapper getLocation() {
+        return Services.ENTITY.getLocation(nativePlayer);
+    }
+
+    public void teleport(LocationWrapper location) {
+        Services.ENTITY.teleport(nativePlayer, location);
+    }
+
     @SuppressWarnings("unchecked")
     public <T> T getNative() {
         return (T) nativePlayer;

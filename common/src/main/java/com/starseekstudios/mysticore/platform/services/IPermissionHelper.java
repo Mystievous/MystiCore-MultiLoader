@@ -10,6 +10,9 @@ public interface IPermissionHelper {
     boolean hasPermission(PlayerWrapper playerWrapper, String permission);
 
     default <T> Predicate<T> commandPredicate(String permission) {
+        if (permission == null) {
+            return t -> true;
+        }
         return (T commandSourceStack) -> {
             try {
                 PlayerWrapper player = PlayerWrapper.fromCommandSource(commandSourceStack);

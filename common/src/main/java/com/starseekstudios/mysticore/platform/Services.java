@@ -23,6 +23,8 @@ public class Services {
 
     public static final IPermissionHelper PERMISSION = load(IPermissionHelper.class);
     public static final IInventoryHelper INVENTORY = load(IInventoryHelper.class);
+    public static final IWorldHelper WORLD = load(IWorldHelper.class);
+    public static final IEntityHelper ENTITY = load(IEntityHelper.class);
 
     // This code is used to load a service for the current environment. Your implementation of the service must be defined
     // manually by including a text file in META-INF/services named with the fully qualified class name of the service.
