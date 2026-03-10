@@ -10,7 +10,8 @@ import net.neoforged.fml.loading.FMLPaths;
 
 import java.nio.file.Path;
 import java.util.Collection;
-import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
 
 public class NeoForgePlatformHelper implements IPlatformHelper {
 
@@ -31,7 +32,17 @@ public class NeoForgePlatformHelper implements IPlatformHelper {
 
     @Override
     public Collection<PlayerWrapper> getAllPlayers() {
-        return List.of();
+        return MysticoreMinecraft.getAllRegisteredPlayers();
+    }
+
+    @Override
+    public Optional<PlayerWrapper> getPlayer(UUID uuid) {
+        return MysticoreMinecraft.getPlayerByUUID(uuid);
+    }
+
+    @Override
+    public Optional<PlayerWrapper> getPlayer(String name) {
+        return MysticoreMinecraft.getPlayerByName(name);
     }
 
     @Override

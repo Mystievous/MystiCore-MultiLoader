@@ -4,6 +4,8 @@ import com.starseekstudios.mysticore.platform.util.PlayerWrapper;
 
 import java.nio.file.Path;
 import java.util.Collection;
+import java.util.Optional;
+import java.util.UUID;
 
 public interface IPlatformHelper {
 
@@ -30,6 +32,10 @@ public interface IPlatformHelper {
     Collection<PlayerWrapper> getOnlinePlayers();
 
     Collection<PlayerWrapper> getAllPlayers();
+
+    Optional<PlayerWrapper> getPlayer(UUID uuid);
+
+    Optional<PlayerWrapper> getPlayer(String name);
 
     /**
      * Check if the game is currently in a development environment.

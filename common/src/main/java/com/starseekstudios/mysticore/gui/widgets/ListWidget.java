@@ -77,8 +77,9 @@ public class ListWidget extends Widget {
         items.remove(index);
     }
 
-    public void sort(Comparator<? super ItemWidget> comparator) {
+    public ListWidget sort(Comparator<? super ItemWidget> comparator) {
         items.sort(comparator);
+        return this;
     }
 
     @Override
@@ -92,37 +93,44 @@ public class ListWidget extends Widget {
         super.setSize(size);
     }
 
-    public void addWidget(int index, ItemWidget widget) {
+    public ListWidget addWidget(int index, ItemWidget widget) {
         items.add(index, widget);
         widget.getLabel().ifPresent(key -> labeledWidgets.put(key, widget));
+        return this;
     }
 
-    public void addWidget(ItemWidget itemWidget) {
+    public ListWidget addWidget(ItemWidget itemWidget) {
         items.add(itemWidget);
         itemWidget.getLabel().ifPresent(key -> labeledWidgets.put(key, itemWidget));
+        return this;
     }
 
-    public void addAll(Collection<ItemWidget> widgets) {
+    public ListWidget addAll(Collection<ItemWidget> widgets) {
         items.addAll(widgets);
         widgets.stream()
                 .filter(itemWidget -> itemWidget.getLabel().isPresent())
                 .forEach(itemWidget -> labeledWidgets.put(itemWidget.getLabel().get(), itemWidget));
+        return this;
     }
 
-    public void setShowPageButtons(boolean showPageButtons) {
+    public ListWidget setShowPageButtons(boolean showPageButtons) {
         this.showPageButtons = showPageButtons;
+        return this;
     }
 
-    public void setClearEmptySpaces(boolean clearEmptySpaces) {
+    public ListWidget setClearEmptySpaces(boolean clearEmptySpaces) {
         this.clearEmptySpaces = clearEmptySpaces;
+        return this;
     }
 
-    public void addItem(int index, ItemStackWrapper item) {
+    public ListWidget addItem(int index, ItemStackWrapper item) {
         items.add(index, new ItemWidget(item));
+        return this;
     }
 
-    public void addItem(ItemStackWrapper item) {
+    public ListWidget addItem(ItemStackWrapper item) {
         addWidget(new ItemWidget(item));
+        return this;
     }
 
     public int getPage() {

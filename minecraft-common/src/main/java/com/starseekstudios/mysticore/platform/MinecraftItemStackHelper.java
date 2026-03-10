@@ -1,5 +1,6 @@
 package com.starseekstudios.mysticore.platform;
 
+import com.mojang.authlib.GameProfile;
 import com.starseekstudios.mysticore.platform.data.ArmorTrimConverter;
 import com.starseekstudios.mysticore.platform.data.AttributeModifierConverter;
 import com.starseekstudios.mysticore.platform.data.EnchantmentConverter;
@@ -256,8 +257,15 @@ public class MinecraftItemStackHelper implements IItemStackHelper {
     @Override
     public void setPlayerProfile(Object stack, PlayerWrapper playerWrapper) {
         ItemStack itemStack = (ItemStack) stack;
-        net.minecraft.world.entity.player.Player player = playerWrapper.getNative();
-        itemStack.set(DataComponents.PROFILE, ResolvableProfile.createResolved(player.getGameProfile()));
+        Object nativePlayer = playerWrapper.getNative();
+        GameProfile profile;
+        if (nativePlayer instanceof GameProfile gameProfile) {
+            profile = gameProfile;
+        } else {
+            net.minecraft.world.entity.player.Player player = (net.minecraft.world.entity.player.Player) nativePlayer;
+            profile = player.getGameProfile();
+        }
+        itemStack.set(DataComponents.PROFILE, ResolvableProfile.createResolved(profile));
     }
 
     @Override

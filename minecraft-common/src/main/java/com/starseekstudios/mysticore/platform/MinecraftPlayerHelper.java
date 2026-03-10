@@ -1,5 +1,6 @@
 package com.starseekstudios.mysticore.platform;
 
+import com.mojang.authlib.GameProfile;
 import com.starseekstudios.mysticore.platform.util.ItemStackWrapper;
 import com.starseekstudios.mysticore.platform.util.StockMenu;
 import com.starseekstudios.mysticore.platform.services.IPlayerHelper;
@@ -36,12 +37,18 @@ public class MinecraftPlayerHelper implements IPlayerHelper {
 
     @Override
     public Component getName(Object nativePlayer) {
+        if (nativePlayer instanceof GameProfile profile) {
+            return Component.text(profile.name());
+        }
         ServerPlayer player = (ServerPlayer) nativePlayer;
         return toAdventure(player.getDisplayName());
     }
 
     @Override
     public UUID getUUID(Object nativePlayer) {
+        if (nativePlayer instanceof GameProfile profile) {
+            return profile.id();
+        }
         ServerPlayer player = (ServerPlayer) nativePlayer;
         return player.getUUID();
     }

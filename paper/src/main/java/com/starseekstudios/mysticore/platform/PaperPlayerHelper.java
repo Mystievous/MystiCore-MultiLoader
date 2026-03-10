@@ -6,6 +6,7 @@ import com.starseekstudios.mysticore.platform.services.IPlayerHelper;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import net.kyori.adventure.audience.Audience;
 import net.kyori.adventure.text.Component;
+import org.bukkit.OfflinePlayer;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
@@ -32,14 +33,18 @@ public class PaperPlayerHelper implements IPlayerHelper {
 
     @Override
     public Component getName(Object nativePlayer) {
-        Player player = (Player) nativePlayer;
-        return player.displayName();
+        if (nativePlayer instanceof Player player) {
+            return player.displayName();
+        }
+        OfflinePlayer offlinePlayer = (OfflinePlayer) nativePlayer;
+        String name = offlinePlayer.getName();
+        return Component.text(name != null ? name : "Unknown");
     }
 
     @Override
     public UUID getUUID(Object nativePlayer) {
-        Player player = (Player) nativePlayer;
-        return player.getUniqueId();
+        OfflinePlayer offlinePlayer = (OfflinePlayer) nativePlayer;
+        return offlinePlayer.getUniqueId();
     }
 
     @Override
