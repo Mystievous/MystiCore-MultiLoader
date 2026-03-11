@@ -1,9 +1,11 @@
 package com.starseekstudios.mysticore.platform.util;
 
 import com.starseekstudios.mysticore.platform.Services;
+import com.starseekstudios.mysticore.platform.services.GameMode;
 import net.kyori.adventure.audience.Audience;
 import net.kyori.adventure.text.Component;
 
+import java.util.Optional;
 import java.util.UUID;
 
 public class PlayerWrapper extends LivingEntityWrapper implements IPlayerIdentity {
@@ -32,6 +34,11 @@ public class PlayerWrapper extends LivingEntityWrapper implements IPlayerIdentit
         return Services.PLAYER.getUUID(nativeEntity);
     }
 
+    @Override
+    public String getNameString() {
+        return Services.PLAYER.getNameString(nativeEntity);
+    }
+
     // --- Player-specific ---
 
     public void giveItemStack(ItemStackWrapper stack) {
@@ -52,5 +59,39 @@ public class PlayerWrapper extends LivingEntityWrapper implements IPlayerIdentit
 
     public void closeGui() {
         Services.INVENTORY.closeInventory(this);
+    }
+
+    // --- Game mode ---
+
+    public GameMode getGameMode() {
+        return Services.PLAYER.getGameMode(nativeEntity);
+    }
+
+    public void setGameMode(GameMode mode) {
+        Services.PLAYER.setGameMode(nativeEntity, mode);
+    }
+
+    // --- Respawn location ---
+
+    public Optional<LocationWrapper> getRespawnLocation() {
+        return Services.PLAYER.getRespawnLocation(nativeEntity);
+    }
+
+    public void setRespawnLocation(LocationWrapper location) {
+        Services.PLAYER.setRespawnLocation(nativeEntity, location, true);
+    }
+
+    public void setRespawnLocation(LocationWrapper location, boolean force) {
+        Services.PLAYER.setRespawnLocation(nativeEntity, location, force);
+    }
+
+    // --- Spectator target ---
+
+    public void setSpectatorTarget(EntityWrapper entity) {
+        Services.PLAYER.setSpectatorTarget(nativeEntity, entity.getNative());
+    }
+
+    public Optional<EntityWrapper> getSpectatorTarget() {
+        return Services.PLAYER.getSpectatorTarget(nativeEntity);
     }
 }
