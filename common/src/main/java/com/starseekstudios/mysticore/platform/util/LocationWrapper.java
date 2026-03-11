@@ -68,6 +68,18 @@ public final class LocationWrapper {
         return Services.WORLD.getWorld(worldKey);
     }
 
+    public Key getBlockType() {
+        return Services.BLOCK.getBlockType(this);
+    }
+
+    public void setBlockType(Key blockType) {
+        Services.BLOCK.setBlockType(this, blockType);
+    }
+
+    public void setBlockType(Key blockType, boolean applyPhysics) {
+        Services.BLOCK.setBlockType(this, blockType, applyPhysics);
+    }
+
     public LocationWrapper add(double dx, double dy, double dz) {
         return new LocationWrapper(worldKey, x + dx, y + dy, z + dz, yaw, pitch);
     }

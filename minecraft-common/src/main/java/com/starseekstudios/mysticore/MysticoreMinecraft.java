@@ -1,6 +1,7 @@
 package com.starseekstudios.mysticore;
 
-import com.mojang.authlib.GameProfile;
+import com.starseekstudios.mysticore.platform.util.IPlayerIdentity;
+import com.starseekstudios.mysticore.platform.util.OfflinePlayerWrapper;
 import com.starseekstudios.mysticore.platform.util.PlayerWrapper;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
@@ -28,7 +29,7 @@ public class MysticoreMinecraft {
         MysticoreCommon.init();
     }
 
-    public static Collection<PlayerWrapper> getAllRegisteredPlayers() {
+    public static Collection<IPlayerIdentity> getAllRegisteredPlayers() {
         MinecraftServer srv = getServer();
         Path playerDataDir = srv.getWorldPath(LevelResource.PLAYER_DATA_DIR);
 
@@ -36,7 +37,7 @@ public class MysticoreMinecraft {
             return List.of();
         }
 
-        List<PlayerWrapper> players = new ArrayList<>();
+        List<IPlayerIdentity> players = new ArrayList<>();
         ProfileResolver profileResolver = srv.services().profileResolver();
 
         try (Stream<Path> files = Files.list(playerDataDir)) {
@@ -46,16 +47,14 @@ public class MysticoreMinecraft {
                         String uuidStr = fileName.substring(0, fileName.length() - 4);
                         try {
                             UUID uuid = UUID.fromString(uuidStr);
-                            // Check if this player is online
                             ServerPlayer onlinePlayer = srv.getPlayerList().getPlayer(uuid);
                             if (onlinePlayer != null) {
                                 players.add(PlayerWrapper.of(onlinePlayer));
                             } else {
                                 profileResolver.fetchById(uuid).ifPresent(profile ->
-                                        players.add(PlayerWrapper.of(profile)));
+                                        players.add(OfflinePlayerWrapper.of(profile)));
                             }
                         } catch (IllegalArgumentException ignored) {
-                            // Not a valid UUID filename, skip
                         }
                     });
         } catch (IOException e) {
@@ -65,31 +64,39 @@ public class MysticoreMinecraft {
         return players;
     }
 
-    public static Optional<PlayerWrapper> getPlayerByUUID(UUID uuid) {
+    public static Optional<IPlayerIdentity> getPlayerByUUID(UUID uuid) {
         MinecraftServer srv = getServer();
 
-        // Check online players first
         ServerPlayer onlinePlayer = srv.getPlayerList().getPlayer(uuid);
         if (onlinePlayer != null) {
             return Optional.of(PlayerWrapper.of(onlinePlayer));
         }
 
-        // Fall back to profile resolver (cached, may call Mojang API)
         return srv.services().profileResolver().fetchById(uuid)
-                .map(PlayerWrapper::of);
+                .map(OfflinePlayerWrapper::of);
     }
 
-    public static Optional<PlayerWrapper> getPlayerByName(String name) {
+    public static Optional<IPlayerIdentity> getPlayerByName(String name) {
         MinecraftServer srv = getServer();
 
-        // Check online players first
         ServerPlayer onlinePlayer = srv.getPlayerList().getPlayerByName(name);
         if (onlinePlayer != null) {
             return Optional.of(PlayerWrapper.of(onlinePlayer));
         }
 
-        // Fall back to profile resolver (cached, may call Mojang API)
         return srv.services().profileResolver().fetchByName(name)
-                .map(PlayerWrapper::of);
+                .map(OfflinePlayerWrapper::of);
+    }
+
+    public static Optional<PlayerWrapper> getOnlinePlayerByUUID(UUID uuid) {
+        MinecraftServer srv = getServer();
+        ServerPlayer onlinePlayer = srv.getPlayerList().getPlayer(uuid);
+        return onlinePlayer != null ? Optional.of(PlayerWrapper.of(onlinePlayer)) : Optional.empty();
+    }
+
+    public static Optional<PlayerWrapper> getOnlinePlayerByName(String name) {
+        MinecraftServer srv = getServer();
+        ServerPlayer onlinePlayer = srv.getPlayerList().getPlayerByName(name);
+        return onlinePlayer != null ? Optional.of(PlayerWrapper.of(onlinePlayer)) : Optional.empty();
     }
 }

@@ -73,6 +73,11 @@ public class MinecraftInventoryHelper implements IInventoryHelper {
                 for (int i = 0; i < size; i++) {
                     cancelledClickSnapshot[i] = container.getItem(i).copy();
                 }
+
+                // Resync client to clear ghost items from client-side prediction
+                if (player instanceof ServerPlayer serverPlayer) {
+                    serverPlayer.containerMenu.broadcastFullState();
+                }
             } else {
                 cancelledClickSnapshot = null;
                 super.clicked(slotId, button, actionType, player);
@@ -240,12 +245,6 @@ public class MinecraftInventoryHelper implements IInventoryHelper {
         }
 
         return newData;
-    }
-
-    @Override
-    public void scheduleTask(Runnable task, int tickDelay) {
-        MinecraftServer s = getServer();
-        s.schedule(new TickTask(s.getTickCount() + tickDelay, task));
     }
 
 }

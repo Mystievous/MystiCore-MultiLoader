@@ -3,6 +3,7 @@ package com.starseekstudios.mysticore;
 import com.starseekstudios.mysticore.command.SimpleCommand;
 import com.starseekstudios.mysticore.item.UsableItemListener;
 import com.starseekstudios.mysticore.platform.PaperInventoryHelper;
+import com.starseekstudios.mysticore.platform.PaperSchedulerHelper;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import io.papermc.paper.plugin.lifecycle.event.types.LifecycleEvents;
 import org.bukkit.plugin.java.JavaPlugin;
@@ -14,6 +15,7 @@ public class MystiCorePaper extends JavaPlugin {
         Constants.LOG.info("Hello Paper world!");
         MysticoreCommon.init();
         PaperInventoryHelper.init(this);
+        PaperSchedulerHelper.init(this);
 
         UsableItemListener usableItemListener = new UsableItemListener();
         getServer().getPluginManager().registerEvents(usableItemListener, this);

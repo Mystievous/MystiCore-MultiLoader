@@ -225,8 +225,4 @@ public class PaperInventoryHelper implements IInventoryHelper {
         return newInv;
     }
 
-    @Override
-    public void scheduleTask(Runnable task, int tickDelay) {
-        Bukkit.getScheduler().runTaskLater(plugin, task, tickDelay);
-    }
 }

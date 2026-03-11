@@ -3,6 +3,7 @@ package com.starseekstudios.mysticore.platform;
 import com.starseekstudios.mysticore.Constants;
 import com.starseekstudios.mysticore.MysticoreMinecraft;
 import com.starseekstudios.mysticore.platform.services.IPlatformHelper;
+import com.starseekstudios.mysticore.platform.util.IPlayerIdentity;
 import com.starseekstudios.mysticore.platform.util.PlayerWrapper;
 import net.fabricmc.loader.api.FabricLoader;
 
@@ -29,18 +30,28 @@ public class FabricPlatformHelper implements IPlatformHelper {
     }
 
     @Override
-    public Collection<PlayerWrapper> getAllPlayers() {
+    public Collection<IPlayerIdentity> getAllPlayers() {
         return MysticoreMinecraft.getAllRegisteredPlayers();
     }
 
     @Override
-    public Optional<PlayerWrapper> getPlayer(UUID uuid) {
+    public Optional<IPlayerIdentity> getPlayer(UUID uuid) {
         return MysticoreMinecraft.getPlayerByUUID(uuid);
     }
 
     @Override
-    public Optional<PlayerWrapper> getPlayer(String name) {
+    public Optional<IPlayerIdentity> getPlayer(String name) {
         return MysticoreMinecraft.getPlayerByName(name);
+    }
+
+    @Override
+    public Optional<PlayerWrapper> getOnlinePlayer(UUID uuid) {
+        return MysticoreMinecraft.getOnlinePlayerByUUID(uuid);
+    }
+
+    @Override
+    public Optional<PlayerWrapper> getOnlinePlayer(String name) {
+        return MysticoreMinecraft.getOnlinePlayerByName(name);
     }
 
     @Override

@@ -25,6 +25,4 @@ public interface IInventoryHelper {
     List<PlayerWrapper> getViewers(Object inventory);
 
     Object updateTitle(Object inventory, Component newTitle);
-
-    void scheduleTask(Runnable task, int tickDelay);
 }

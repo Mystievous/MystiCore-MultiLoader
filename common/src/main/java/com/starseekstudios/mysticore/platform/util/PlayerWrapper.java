@@ -6,14 +6,10 @@ import net.kyori.adventure.text.Component;
 
 import java.util.UUID;
 
-public class PlayerWrapper {
-
-    // Setup
-
-    private final Object nativePlayer;
+public class PlayerWrapper extends LivingEntityWrapper implements IPlayerIdentity {
 
     private PlayerWrapper(Object nativePlayer) {
-        this.nativePlayer = nativePlayer;
+        super(nativePlayer);
     }
 
     public static PlayerWrapper of(Object nativePlayer) {
@@ -24,26 +20,30 @@ public class PlayerWrapper {
         return new PlayerWrapper(Services.PLAYER.playerFromCommandSource(commandSourceStack));
     }
 
-    // Methods
+    // --- IPlayerIdentity ---
+
+    @Override
+    public Component getName() {
+        return Services.PLAYER.getName(nativeEntity);
+    }
+
+    @Override
+    public UUID getUUID() {
+        return Services.PLAYER.getUUID(nativeEntity);
+    }
+
+    // --- Player-specific ---
 
     public void giveItemStack(ItemStackWrapper stack) {
-        Services.PLAYER.giveItemStack(nativePlayer, stack);
-    }
-
-    public Component getName() {
-        return Services.PLAYER.getName(nativePlayer);
-    }
-
-    public UUID getUUID() {
-        return Services.PLAYER.getUUID(nativePlayer);
+        Services.PLAYER.giveItemStack(nativeEntity, stack);
     }
 
     public Audience toAudience() {
-        return Services.PLAYER.toAudience(nativePlayer);
+        return Services.PLAYER.toAudience(nativeEntity);
     }
 
     public void open(StockMenu menu) {
-        Services.PLAYER.openMenu(nativePlayer, menu);
+        Services.PLAYER.openMenu(nativeEntity, menu);
     }
 
     public void open(InventoryWrapper gui) {
@@ -53,18 +53,4 @@ public class PlayerWrapper {
     public void closeGui() {
         Services.INVENTORY.closeInventory(this);
     }
-
-    public LocationWrapper getLocation() {
-        return Services.ENTITY.getLocation(nativePlayer);
-    }
-
-    public void teleport(LocationWrapper location) {
-        Services.ENTITY.teleport(nativePlayer, location);
-    }
-
-    @SuppressWarnings("unchecked")
-    public <T> T getNative() {
-        return (T) nativePlayer;
-    }
-
 }

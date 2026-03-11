@@ -14,6 +14,7 @@ import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.neoforge.event.server.ServerStartingEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 
@@ -57,6 +58,10 @@ public class MystiCoreNeoforge {
             }
 
             action.get().accept(playerWrapper);
+        });
+
+        NeoForge.EVENT_BUS.addListener((ServerTickEvent.Post e) -> {
+            ((com.starseekstudios.mysticore.platform.MinecraftSchedulerHelper) Services.SCHEDULER).tick();
         });
 
         NeoForge.EVENT_BUS.addListener((ServerStartingEvent e) -> {

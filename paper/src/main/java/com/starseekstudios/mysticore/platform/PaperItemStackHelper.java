@@ -15,11 +15,13 @@ import io.papermc.paper.datacomponent.DataComponentTypes;
 import io.papermc.paper.datacomponent.item.ItemLore;
 import io.papermc.paper.datacomponent.item.ResolvableProfile;
 import io.papermc.paper.datacomponent.item.TooltipDisplay;
+import io.papermc.paper.registry.RegistryAccess;
+import io.papermc.paper.registry.RegistryKey;
 import net.kyori.adventure.key.Key;
-import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.ItemType;
 import org.bukkit.persistence.PersistentDataType;
 
 import java.util.*;
@@ -92,11 +94,12 @@ public class PaperItemStackHelper implements IItemStackHelper {
 
     @Override
     public Object create(Key itemId, int count) {
-        Material material = Material.matchMaterial(itemId.asString());
-        if (material == null || !material.isItem()) {
-            throw new IllegalArgumentException(itemId + " is not a valid item type.");
+        var registry = RegistryAccess.registryAccess().getRegistry(RegistryKey.ITEM);
+        ItemType itemType = registry.get(itemId);
+        if (itemType == null) {
+            throw new IllegalArgumentException("Unknown item type: " + itemId);
         }
-        return new ItemStack(material, count);
+        return itemType.createItemStack(count);
     }
 
     // -- Generic data component API --
@@ -251,7 +254,7 @@ public class PaperItemStackHelper implements IItemStackHelper {
         if (profile == null) {
             return Optional.empty();
         }
-        return Optional.of(profile.uuid());
+        return Optional.ofNullable(profile.uuid());
     }
 
     // -- Type --

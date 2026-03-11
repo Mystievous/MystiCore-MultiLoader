@@ -2,6 +2,8 @@ package com.starseekstudios.mysticore.platform;
 
 import com.starseekstudios.mysticore.Constants;
 import com.starseekstudios.mysticore.platform.services.IPlatformHelper;
+import com.starseekstudios.mysticore.platform.util.IPlayerIdentity;
+import com.starseekstudios.mysticore.platform.util.OfflinePlayerWrapper;
 import com.starseekstudios.mysticore.platform.util.PlayerWrapper;
 import org.bukkit.Bukkit;
 import org.bukkit.OfflinePlayer;
@@ -31,50 +33,62 @@ public class PaperPlatformHelper implements IPlatformHelper {
     }
 
     @Override
-    public Collection<PlayerWrapper> getAllPlayers() {
-        return Arrays.stream(Bukkit.getOfflinePlayers()).map(PlayerWrapper::of).toList();
+    public Collection<IPlayerIdentity> getAllPlayers() {
+        return Arrays.stream(Bukkit.getOfflinePlayers()).<IPlayerIdentity>map(offlinePlayer -> {
+            if (offlinePlayer instanceof Player online) {
+                return PlayerWrapper.of(online);
+            }
+            return OfflinePlayerWrapper.of(offlinePlayer);
+        }).toList();
     }
 
     @Override
-    public Optional<PlayerWrapper> getPlayer(UUID uuid) {
-        // Check online first
+    public Optional<IPlayerIdentity> getPlayer(UUID uuid) {
         Player online = Bukkit.getPlayer(uuid);
         if (online != null) {
             return Optional.of(PlayerWrapper.of(online));
         }
 
-        // Try resolving via profile (may call Mojang API)
         var profile = Bukkit.createProfile(uuid);
         if (profile.complete()) {
             OfflinePlayer offlinePlayer = Bukkit.getOfflinePlayer(uuid);
-            return Optional.of(PlayerWrapper.of(offlinePlayer));
+            return Optional.of(OfflinePlayerWrapper.of(offlinePlayer));
         }
 
         return Optional.empty();
     }
 
     @Override
-    public Optional<PlayerWrapper> getPlayer(String name) {
-        // Check online first
+    public Optional<IPlayerIdentity> getPlayer(String name) {
         Player online = Bukkit.getPlayerExact(name);
         if (online != null) {
             return Optional.of(PlayerWrapper.of(online));
         }
 
-        // Fall back to offline lookup (may call Mojang API)
         @SuppressWarnings("deprecation")
         OfflinePlayer offlinePlayer = Bukkit.getOfflinePlayer(name);
         if (offlinePlayer.hasPlayedBefore() || offlinePlayer.isOnline()) {
-            return Optional.of(PlayerWrapper.of(offlinePlayer));
+            return Optional.of(OfflinePlayerWrapper.of(offlinePlayer));
         }
 
-        // If never played, try profile resolution
         var profile = Bukkit.createProfile(name);
         if (profile.complete() && profile.getId() != null) {
-            return Optional.of(PlayerWrapper.of(Bukkit.getOfflinePlayer(profile.getId())));
+            return Optional.of(OfflinePlayerWrapper.of(Bukkit.getOfflinePlayer(profile.getId())));
         }
 
         return Optional.empty();
+    }
+
+    @Override
+    public Optional<PlayerWrapper> getOnlinePlayer(UUID uuid) {
+        Player online = Bukkit.getPlayer(uuid);
+        return online != null ? Optional.of(PlayerWrapper.of(online)) : Optional.empty();
+    }
+
+    @Override
+    public Optional<PlayerWrapper> getOnlinePlayer(String name) {
+        Player online = Bukkit.getPlayerExact(name);
+        return online != null ? Optional.of(PlayerWrapper.of(online)) : Optional.empty();
     }
 
     @Override
