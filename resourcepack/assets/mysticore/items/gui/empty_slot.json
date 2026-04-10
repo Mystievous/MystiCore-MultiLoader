@@ -1,0 +1,7 @@
+{
+    "model": {
+        "type": "minecraft:model",
+        "model": "mysticore:gui/empty_slot"
+    },
+    "oversized_in_gui": true
+}

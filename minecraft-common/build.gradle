@@ -15,6 +15,11 @@ neoForge {
     }
 }
 
+sourceSets.main.resources {
+    srcDir rootProject.file('resourcepack')
+    exclude '.gitkeep'
+}
+
 dependencies {
     implementation project(':common')
     compileOnly group: 'org.spongepowered', name: 'mixin', version: '0.8.5'
@@ -25,7 +30,6 @@ dependencies {
     compileOnly "net.kyori:adventure-text-serializer-gson:${adventure_version}"
 }
 
-// Export source directories for loader modules (source-level inclusion)
 configurations {
     mcCommonJava {
         canBeResolved = false
@@ -39,7 +43,9 @@ configurations {
 
 artifacts {
     mcCommonJava sourceSets.main.java.sourceDirectories.singleFile
-    mcCommonResources sourceSets.main.resources.sourceDirectories.singleFile
+    sourceSets.main.resources.sourceDirectories.each { dir ->
+        mcCommonResources dir
+    }
 }
 
 // Declare the mod_id capability so loader modules can requireCapability on it

@@ -1,0 +1,25 @@
+{
+    "parent": "item/generated",
+    "textures": {
+        "layer0": "mysticore:gui/empty_slot"
+    },
+    "display": {
+        "gui": {
+            "scale": [
+                1.12,
+                1.12,
+                1
+            ],
+            "translation": [
+                0,
+                0.12,
+                0
+            ],
+            "rotation": [
+                0,
+                0,
+                0
+            ]
+        }
+    }
+}
