@@ -1,0 +1,7 @@
+{
+    "pack": {
+        "description": "The companion resource pack for the MystiCore Library.",
+        "min_format": [94, 1],
+        "max_format": [94, 1]
+    }
+}

@@ -1,94 +1,191 @@
 package com.starseekstudios.mysticore.platform;
 
-import com.starseekstudios.mysticore.platform.services.IItemStackHelper;
+import com.starseekstudios.mysticore.platform.data.ArmorTrimConverter;
+import com.starseekstudios.mysticore.platform.data.AttributeModifierConverter;
+import com.starseekstudios.mysticore.platform.data.EnchantmentConverter;
+import com.starseekstudios.mysticore.platform.data.EquippableConverter;
+import com.starseekstudios.mysticore.platform.data.PotionDataConverter;
+import com.starseekstudios.mysticore.platform.services.item.IItemStackHelper;
+import com.starseekstudios.mysticore.platform.services.item.ItemDataType;
+import com.starseekstudios.mysticore.platform.services.item.data.DataConverter;
+import com.starseekstudios.mysticore.platform.util.PlayerWrapper;
+import com.starseekstudios.mysticore.util.PaperColorUtil;
+import io.papermc.paper.datacomponent.DataComponentType;
+import io.papermc.paper.datacomponent.DataComponentTypes;
+import io.papermc.paper.datacomponent.item.ItemLore;
+import io.papermc.paper.datacomponent.item.ResolvableProfile;
+import io.papermc.paper.datacomponent.item.TooltipDisplay;
+import io.papermc.paper.registry.RegistryAccess;
+import io.papermc.paper.registry.RegistryKey;
 import net.kyori.adventure.key.Key;
-import net.kyori.adventure.text.Component;
-import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
+import org.bukkit.OfflinePlayer;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.inventory.meta.ItemMeta;
+import org.bukkit.inventory.ItemType;
 import org.bukkit.persistence.PersistentDataType;
 
-import java.util.List;
-import java.util.Objects;
+import java.util.*;
+import java.util.function.Function;
 
+@SuppressWarnings("UnstableApiUsage")
 public class PaperItemStackHelper implements IItemStackHelper {
 
     private static NamespacedKey keyToNamespacedKey(Key key) {
         return new NamespacedKey(key.namespace(), key.value());
     }
 
+    // -- Binding registry --
+
+    private record Binding<T, N>(
+            DataComponentType.Valued<N> nativeType,
+            Function<T, N> toNative,
+            Function<N, T> fromNative
+    ) {
+        Optional<T> get(ItemStack stack) {
+            N val = stack.getData(nativeType);
+            return val == null ? Optional.empty() : Optional.of(fromNative.apply(val));
+        }
+
+        void set(ItemStack stack, T value) {
+            stack.setData(nativeType, toNative.apply(value));
+        }
+
+        void remove(ItemStack stack) {
+            stack.unsetData(nativeType);
+        }
+    }
+
+    private static final Map<ItemDataType<?>, Binding<?, ?>> BINDINGS = new HashMap<>();
+
+    private static <T, N> void bind(ItemDataType<T> type, DataComponentType.Valued<N> nativeType,
+                                    Function<T, N> toNative, Function<N, T> fromNative) {
+        BINDINGS.put(type, new Binding<>(nativeType, toNative, fromNative));
+    }
+
+    private static <T, N> void bind(ItemDataType<T> type, DataComponentType.Valued<N> nativeType,
+                                    DataConverter<T, N> converter) {
+        BINDINGS.put(type, new Binding<>(nativeType, converter::encode, converter::decode));
+    }
+
+    private static <T> void direct(ItemDataType<T> type, DataComponentType.Valued<T> nativeType) {
+        BINDINGS.put(type, new Binding<>(nativeType, Function.identity(), Function.identity()));
+    }
+
+    static {
+        direct(ItemDataType.ITEM_NAME, DataComponentTypes.ITEM_NAME);
+        direct(ItemDataType.CUSTOM_NAME, DataComponentTypes.CUSTOM_NAME);
+        direct(ItemDataType.ITEM_MODEL, DataComponentTypes.ITEM_MODEL);
+        direct(ItemDataType.MAX_STACK_SIZE, DataComponentTypes.MAX_STACK_SIZE);
+        direct(ItemDataType.ENCHANTMENT_GLINT_OVERRIDE, DataComponentTypes.ENCHANTMENT_GLINT_OVERRIDE);
+
+        bind(ItemDataType.LORE, DataComponentTypes.LORE, ItemLore::lore, ItemLore::lines);
+        bind(ItemDataType.POTION_CONTENTS, DataComponentTypes.POTION_CONTENTS, new PotionDataConverter());
+        bind(ItemDataType.DYED_COLOR, DataComponentTypes.DYED_COLOR, PaperColorUtil::toDyedItemColor, PaperColorUtil::fromDyedItemColor);
+
+        bind(ItemDataType.ATTRIBUTE_MODIFIERS, DataComponentTypes.ATTRIBUTE_MODIFIERS, new AttributeModifierConverter());
+        var enchantmentConverter = new EnchantmentConverter();
+        bind(ItemDataType.ENCHANTMENTS, DataComponentTypes.ENCHANTMENTS, enchantmentConverter);
+        bind(ItemDataType.STORED_ENCHANTMENTS, DataComponentTypes.STORED_ENCHANTMENTS, enchantmentConverter);
+        bind(ItemDataType.EQUIPPABLE, DataComponentTypes.EQUIPPABLE, new EquippableConverter());
+        bind(ItemDataType.TRIM, DataComponentTypes.TRIM, new ArmorTrimConverter());
+    }
+
+    // -- Creation --
+
     @Override
     public Object create(Key itemId, int count) {
-        Material material = Material.matchMaterial(itemId.asString());
-        if (material == null || !material.isItem()) {
-            throw new IllegalArgumentException(itemId + " is not a valid item type.");
+        var registry = RegistryAccess.registryAccess().getRegistry(RegistryKey.ITEM);
+        ItemType itemType = registry.get(itemId);
+        if (itemType == null) {
+            throw new IllegalArgumentException("Unknown item type: " + itemId);
         }
-        return new ItemStack(material, count);
+        return itemType.createItemStack(count);
     }
 
+    // -- Generic data component API --
+
+    @SuppressWarnings("unchecked")
     @Override
-    public Component itemName(Object stack) {
+    public <T> Optional<T> getData(Object stack, ItemDataType<T> type) {
         ItemStack itemStack = (ItemStack) stack;
-        return itemStack.getItemMeta().itemName();
+
+        if (type == ItemDataType.UNBREAKABLE) {
+            return (Optional<T>) Optional.of(itemStack.hasData(DataComponentTypes.UNBREAKABLE));
+        }
+
+        var binding = (Binding<T, ?>) BINDINGS.get(type);
+        if (binding != null) return binding.get(itemStack);
+
+        return Optional.empty();
     }
 
     @Override
-    public void setItemName(Object stack, Component name) {
+    public <T> void setData(Object stack, ItemDataType<T> type, T value) {
         ItemStack itemStack = (ItemStack) stack;
-        itemStack.editMeta(meta -> meta.itemName(name));
+
+        if (type == ItemDataType.UNBREAKABLE) {
+            if (Boolean.TRUE.equals(value)) {
+                itemStack.setData(DataComponentTypes.UNBREAKABLE);
+            } else {
+                itemStack.unsetData(DataComponentTypes.UNBREAKABLE);
+            }
+            return;
+        }
+
+        var binding = (Binding<T, ?>) BINDINGS.get(type);
+        if (binding != null) binding.set(itemStack, value);
     }
 
     @Override
-    public Component displayName(Object stack) {
+    public void removeData(Object stack, ItemDataType<?> type) {
         ItemStack itemStack = (ItemStack) stack;
-        ItemMeta meta = itemStack.getItemMeta();
-        if (meta == null) return Component.empty();
-        Component name = meta.displayName();
-        return name != null ? name : Component.empty();
+
+        if (type == ItemDataType.UNBREAKABLE) {
+            itemStack.unsetData(DataComponentTypes.UNBREAKABLE);
+            return;
+        }
+
+        var binding = BINDINGS.get(type);
+        if (binding != null) binding.remove(itemStack);
     }
 
     @Override
-    public void setDisplayName(Object stack, Component name) {
+    public void hideData(Object stack, ItemDataType<?> type) {
         ItemStack itemStack = (ItemStack) stack;
-        ItemMeta meta = itemStack.getItemMeta();
-        if (meta == null) return;
-        meta.displayName(name);
-        itemStack.setItemMeta(meta);
+        var componentType = resolveNativeType(type);
+        if (componentType == null) return;
+        var tooltip = itemStack.getData(DataComponentTypes.TOOLTIP_DISPLAY);
+        var tooltipBuilder = TooltipDisplay.tooltipDisplay();
+        if (tooltip != null) {
+            tooltipBuilder.hideTooltip(tooltip.hideTooltip());
+            tooltipBuilder.hiddenComponents(tooltip.hiddenComponents());
+        }
+        tooltipBuilder.addHiddenComponents(componentType);
+        itemStack.setData(DataComponentTypes.TOOLTIP_DISPLAY, tooltipBuilder);
     }
 
     @Override
-    public List<Component> lore(Object stack) {
+    public void hideTooltip(Object stack) {
         ItemStack itemStack = (ItemStack) stack;
-        ItemMeta meta = itemStack.getItemMeta();
-        if (meta == null) return List.of();
-        List<Component> lore = meta.lore();
-        return lore != null ? lore : List.of();
+        var tooltip = itemStack.getData(DataComponentTypes.TOOLTIP_DISPLAY);
+        var tooltipBuilder = TooltipDisplay.tooltipDisplay();
+        if (tooltip != null) {
+            tooltipBuilder.hiddenComponents(tooltip.hiddenComponents());
+        }
+        tooltipBuilder.hideTooltip(true);
+        itemStack.setData(DataComponentTypes.TOOLTIP_DISPLAY, tooltipBuilder);
     }
 
-    @Override
-    public void setLore(Object stack, List<Component> lore) {
-        ItemStack itemStack = (ItemStack) stack;
-        ItemMeta meta = itemStack.getItemMeta();
-        if (meta == null) return;
-        meta.lore(lore);
-        itemStack.setItemMeta(meta);
+    private DataComponentType resolveNativeType(ItemDataType<?> type) {
+        if (type == ItemDataType.UNBREAKABLE) return DataComponentTypes.UNBREAKABLE;
+        var binding = BINDINGS.get(type);
+        return binding != null ? binding.nativeType() : null;
     }
 
-    @Override
-    public String itemModel(Object stack) {
-        ItemStack itemStack = (ItemStack) stack;
-        return Objects.requireNonNull(itemStack.getItemMeta().getItemModel()).toString();
-    }
+    // -- Count --
 
     @Override
-    public void setItemModel(Object stack, Key key) {
-        ItemStack itemStack = (ItemStack) stack;
-        itemStack.editMeta(meta -> meta.setItemModel(keyToNamespacedKey(key)));
-    }
-
-    @Override
-    public int count(Object stack) {
+    public int getCount(Object stack) {
         return ((ItemStack) stack).getAmount();
     }
 
@@ -97,62 +194,70 @@ public class PaperItemStackHelper implements IItemStackHelper {
         ((ItemStack) stack).setAmount(count);
     }
 
+    // -- Custom data tags --
+
     @Override
     public void setBooleanTag(Object stack, Key key, boolean value) {
         ItemStack itemStack = (ItemStack) stack;
-        itemStack.editMeta(meta -> meta.getPersistentDataContainer().set(keyToNamespacedKey(key), PersistentDataType.BOOLEAN, value));
+        itemStack.editPersistentDataContainer(data -> data.set(keyToNamespacedKey(key), PersistentDataType.BOOLEAN, value));
     }
 
     @Override
-    public boolean getBooleanTag(Object stack, Key key) {
+    public Optional<Boolean> getBooleanTag(Object stack, Key key) {
         ItemStack itemStack = (ItemStack) stack;
-        Boolean value = itemStack.getItemMeta().getPersistentDataContainer().get(keyToNamespacedKey(key), PersistentDataType.BOOLEAN);
-        return value != null && value;
+        return Optional.ofNullable(itemStack.getPersistentDataContainer().get(keyToNamespacedKey(key), PersistentDataType.BOOLEAN));
     }
 
     @Override
     public boolean hasTag(Object stack, Key key) {
         ItemStack itemStack = (ItemStack) stack;
-        return itemStack.getItemMeta().getPersistentDataContainer().has(keyToNamespacedKey(key));
+        return itemStack.getPersistentDataContainer().has(keyToNamespacedKey(key));
     }
 
     @Override
     public void setStringTag(Object stack, Key key, String value) {
         ItemStack itemStack = (ItemStack) stack;
-        itemStack.editMeta(meta -> meta.getPersistentDataContainer().set(keyToNamespacedKey(key), PersistentDataType.STRING, value));
+        itemStack.editPersistentDataContainer(data -> data.set(keyToNamespacedKey(key), PersistentDataType.STRING, value));
     }
 
     @Override
-    public String getStringTag(Object stack, Key key) {
+    public Optional<String> getStringTag(Object stack, Key key) {
         ItemStack itemStack = (ItemStack) stack;
-        String value = itemStack.getItemMeta().getPersistentDataContainer().get(keyToNamespacedKey(key), PersistentDataType.STRING);
-        return value != null ? value : "";
+        return Optional.ofNullable(itemStack.getPersistentDataContainer().get(keyToNamespacedKey(key), PersistentDataType.STRING));
     }
 
     @Override
     public void setIntTag(Object stack, Key key, int value) {
         ItemStack itemStack = (ItemStack) stack;
-        itemStack.editMeta(meta -> meta.getPersistentDataContainer().set(keyToNamespacedKey(key), PersistentDataType.INTEGER, value));
+        itemStack.editPersistentDataContainer(data -> data.set(keyToNamespacedKey(key), PersistentDataType.INTEGER, value));
     }
 
     @Override
-    public int getIntTag(Object stack, Key key) {
+    public Optional<Integer> getIntTag(Object stack, Key key) {
         ItemStack itemStack = (ItemStack) stack;
-        Integer value = itemStack.getItemMeta().getPersistentDataContainer().get(keyToNamespacedKey(key), PersistentDataType.INTEGER);
-        return value != null ? value : 0;
+        return Optional.ofNullable(itemStack.getPersistentDataContainer().get(keyToNamespacedKey(key), PersistentDataType.INTEGER));
+    }
+
+    // -- Skull --
+
+    @Override
+    public void setPlayerProfile(Object stack, PlayerWrapper playerWrapper) {
+        ItemStack itemStack = (ItemStack) stack;
+        OfflinePlayer player = playerWrapper.getNative();
+        itemStack.setData(DataComponentTypes.PROFILE, ResolvableProfile.resolvableProfile(player.getPlayerProfile()));
     }
 
     @Override
-    public void setGlowing(Object stack, boolean glowing) {
+    public Optional<UUID> getPlayerID(Object stack) {
         ItemStack itemStack = (ItemStack) stack;
-        itemStack.editMeta(meta -> meta.setEnchantmentGlintOverride(glowing));
+        var profile = itemStack.getData(DataComponentTypes.PROFILE);
+        if (profile == null) {
+            return Optional.empty();
+        }
+        return Optional.ofNullable(profile.uuid());
     }
 
-    @Override
-    public void setHideTooltip(Object stack, boolean hide) {
-        ItemStack itemStack = (ItemStack) stack;
-        itemStack.editMeta(meta -> meta.setHideTooltip(hide));
-    }
+    // -- Type --
 
     @Override
     public boolean isType(Object stack, String itemId) {

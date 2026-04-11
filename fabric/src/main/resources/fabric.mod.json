@@ -16,9 +16,10 @@
     "environment": "*",
     "entrypoints": {
         "main": [
-            "com.starseekstudios.mysticore.MystiCoreFabric"
+          "com.starseekstudios.mysticore.MysticoreFabric"
         ]
     },
+    "accessWidener": "${mod_id}.accesswidener",
     "mixins": [
         "${mod_id}.mixins.json",
         "${mod_id}.fabric.mixins.json"

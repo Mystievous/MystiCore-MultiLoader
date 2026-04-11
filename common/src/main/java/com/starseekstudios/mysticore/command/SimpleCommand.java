@@ -1,10 +1,7 @@
 package com.starseekstudios.mysticore.command;
 
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
-import com.starseekstudios.mysticore.command.impl.BrushCommand;
-import com.starseekstudios.mysticore.command.impl.HelloCommand;
-import com.starseekstudios.mysticore.command.impl.ReloadPaletteCommand;
-import com.starseekstudios.mysticore.command.impl.WandCommand;
+import com.starseekstudios.mysticore.command.impl.*;
 
 import java.util.List;
 
@@ -16,9 +13,11 @@ public interface SimpleCommand {
     static List<SimpleCommand> all() {
         return List.of(
                 new BrushCommand(),
+                new ChestCommand(),
                 new HelloCommand(),
-                new ReloadPaletteCommand(),
-                new WandCommand()
+                new MysticoreCommand(),
+                new WandCommand(),
+                new GuiCommand()
         );
     }
 

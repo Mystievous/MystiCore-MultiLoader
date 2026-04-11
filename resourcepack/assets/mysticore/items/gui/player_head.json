@@ -1,0 +1,9 @@
+{
+  "model": {
+    "type": "minecraft:special",
+    "base": "mysticore:gui/player_head",
+    "model": {
+      "type": "minecraft:player_head"
+    }
+  }
+}

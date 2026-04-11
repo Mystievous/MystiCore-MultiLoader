@@ -1,0 +1,12 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "mysticore:gui/right_arrow",
+    "tints": [
+      {
+        "type": "minecraft:dye",
+        "default": -65536
+      }
+    ]
+  }
+}

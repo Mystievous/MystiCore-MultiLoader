@@ -1,28 +1,55 @@
 package com.starseekstudios.mysticore.platform;
 
-import com.starseekstudios.mysticore.platform.services.IItemStackHelper;
-import it.unimi.dsi.fastutil.objects.ReferenceSortedSets;
+import com.mojang.authlib.GameProfile;
+import com.starseekstudios.mysticore.platform.data.ArmorTrimConverter;
+import com.starseekstudios.mysticore.platform.data.AttributeModifierConverter;
+import com.starseekstudios.mysticore.platform.data.EnchantmentConverter;
+import com.starseekstudios.mysticore.platform.data.EquippableConverter;
+import com.starseekstudios.mysticore.platform.data.PotionDataConverter;
+import com.starseekstudios.mysticore.platform.services.item.IItemStackHelper;
+import com.starseekstudios.mysticore.platform.services.item.ItemDataType;
+import com.starseekstudios.mysticore.platform.services.item.data.DataConverter;
+import com.starseekstudios.mysticore.platform.util.PlayerWrapper;
+import com.starseekstudios.mysticore.text.Color;
+import com.starseekstudios.mysticore.util.MinecraftColorUtil;
 import net.kyori.adventure.key.Key;
-import net.kyori.adventure.text.Component;
+import net.minecraft.core.RegistryAccess;
+import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.Identifier;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.util.Unit;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.component.CustomData;
-import net.minecraft.world.item.component.ItemLore;
-import net.minecraft.world.item.component.TooltipDisplay;
+import net.minecraft.world.item.component.*;
 
-import java.util.ArrayList;
-import java.util.List;
+import java.util.*;
 import java.util.function.Consumer;
+import java.util.function.Function;
 
-import static com.starseekstudios.mysticore.text.Serialize.toAdventure;
-import static com.starseekstudios.mysticore.text.Serialize.toMC;
+import com.starseekstudios.mysticore.text.Serialize;
 
 public class MinecraftItemStackHelper implements IItemStackHelper {
+
+    private static volatile RegistryAccess registryAccess;
+
+    public static void setServer(MinecraftServer server) {
+        registryAccess = server != null ? server.registryAccess() : null;
+    }
+
+    private static RegistryAccess getRegistryAccess() {
+        RegistryAccess ra = registryAccess;
+        if (ra == null) throw new IllegalStateException("Server not available yet");
+        return ra;
+    }
+
     private static Identifier keyToIdentifier(Key key) {
         return Identifier.fromNamespaceAndPath(key.namespace(), key.value());
+    }
+
+    private static Key identifierToKey(Identifier id) {
+        return Key.key(id.getNamespace(), id.getPath());
     }
 
     private static CompoundTag getCustomTag(ItemStack stack) {
@@ -36,6 +63,70 @@ public class MinecraftItemStackHelper implements IItemStackHelper {
         stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
     }
 
+    // -- Binding registry --
+
+    private record Binding<T, N>(
+            DataComponentType<N> nativeType,
+            Function<T, N> toNative,
+            Function<N, T> fromNative
+    ) {
+        Optional<T> get(ItemStack stack) {
+            N val = stack.get(nativeType);
+            return val == null ? Optional.empty() : Optional.of(fromNative.apply(val));
+        }
+
+        void set(ItemStack stack, T value) {
+            stack.set(nativeType, toNative.apply(value));
+        }
+
+        void remove(ItemStack stack) {
+            stack.remove(nativeType);
+        }
+    }
+
+    private static final Map<ItemDataType<?>, Binding<?, ?>> BINDINGS = new HashMap<>();
+
+    private static <T, N> void bind(ItemDataType<T> type, DataComponentType<N> nativeType,
+                                    Function<T, N> toNative, Function<N, T> fromNative) {
+        BINDINGS.put(type, new Binding<>(nativeType, toNative, fromNative));
+    }
+
+    private static <T, N> void bind(ItemDataType<T> type, DataComponentType<N> nativeType,
+                                    DataConverter<T, N> converter) {
+        BINDINGS.put(type, new Binding<>(nativeType, converter::encode, converter::decode));
+    }
+
+    private static <T> void direct(ItemDataType<T> type, DataComponentType<T> nativeType) {
+        BINDINGS.put(type, new Binding<>(nativeType, Function.identity(), Function.identity()));
+    }
+
+    static {
+        bind(ItemDataType.ITEM_NAME, DataComponents.ITEM_NAME, Serialize::toMC, Serialize::toAdventure);
+        bind(ItemDataType.CUSTOM_NAME, DataComponents.CUSTOM_NAME, Serialize::toMC, Serialize::toAdventure);
+        bind(ItemDataType.ITEM_MODEL, DataComponents.ITEM_MODEL,
+                MinecraftItemStackHelper::keyToIdentifier, MinecraftItemStackHelper::identifierToKey);
+        direct(ItemDataType.MAX_STACK_SIZE, DataComponents.MAX_STACK_SIZE);
+        direct(ItemDataType.ENCHANTMENT_GLINT_OVERRIDE, DataComponents.ENCHANTMENT_GLINT_OVERRIDE);
+
+        bind(ItemDataType.LORE, DataComponents.LORE,
+                lore -> new ItemLore(lore.stream().map(Serialize::toMC).toList()),
+                itemLore -> itemLore.lines().stream().map(Serialize::toAdventure).toList());
+        bind(ItemDataType.POTION_CONTENTS, DataComponents.POTION_CONTENTS, new PotionDataConverter());
+        bind(ItemDataType.DYED_COLOR, DataComponents.DYED_COLOR, MinecraftColorUtil::toDyedItemColor, MinecraftColorUtil::fromDyedItemColor);
+
+        bind(ItemDataType.ATTRIBUTE_MODIFIERS, DataComponents.ATTRIBUTE_MODIFIERS, new AttributeModifierConverter());
+        bind(ItemDataType.UNBREAKABLE, DataComponents.UNBREAKABLE,
+                b -> Unit.INSTANCE, u -> true);
+
+        var enchantmentConverter = new EnchantmentConverter(MinecraftItemStackHelper::getRegistryAccess);
+        bind(ItemDataType.ENCHANTMENTS, DataComponents.ENCHANTMENTS, enchantmentConverter);
+        bind(ItemDataType.STORED_ENCHANTMENTS, DataComponents.STORED_ENCHANTMENTS, enchantmentConverter);
+        bind(ItemDataType.EQUIPPABLE, DataComponents.EQUIPPABLE, new EquippableConverter());
+        bind(ItemDataType.TRIM, DataComponents.TRIM, new ArmorTrimConverter(MinecraftItemStackHelper::getRegistryAccess));
+    }
+
+    // -- Creation --
+
     @Override
     public Object create(Key itemId, int count) {
         var item = BuiltInRegistries.ITEM.getOptional(keyToIdentifier(itemId));
@@ -45,76 +136,77 @@ public class MinecraftItemStackHelper implements IItemStackHelper {
         return new ItemStack(item.get(), count);
     }
 
+    // -- Generic data component API --
+
+    @SuppressWarnings("unchecked")
     @Override
-    public Component itemName(Object stack) {
+    public <T> Optional<T> getData(Object stack, ItemDataType<T> type) {
         ItemStack itemStack = (ItemStack) stack;
-        var component = itemStack.get(DataComponents.ITEM_NAME);
-        if (component == null) {
-            return Component.empty();
+
+        if (type == ItemDataType.UNBREAKABLE) {
+            return (Optional<T>) Optional.of(itemStack.has(DataComponents.UNBREAKABLE));
         }
-        return toAdventure(component);
+
+        var binding = (Binding<T, ?>) BINDINGS.get(type);
+        if (binding != null) return binding.get(itemStack);
+
+        return Optional.empty();
     }
 
+    @SuppressWarnings("unchecked")
     @Override
-    public void setItemName(Object stack, Component name) {
+    public <T> void setData(Object stack, ItemDataType<T> type, T value) {
         ItemStack itemStack = (ItemStack) stack;
-        itemStack.set(DataComponents.ITEM_NAME, toMC(name));
-    }
 
-    @Override
-    public Component displayName(Object stack) {
-        ItemStack itemStack = (ItemStack) stack;
-        net.minecraft.network.chat.Component name = itemStack.get(DataComponents.CUSTOM_NAME);
-        if (name == null) return Component.empty();
-        return toAdventure(name);
-    }
-
-    @Override
-    public void setDisplayName(Object stack, Component name) {
-        ItemStack itemStack = (ItemStack) stack;
-        itemStack.set(DataComponents.CUSTOM_NAME, toMC(name));
-    }
-
-    @Override
-    public List<Component> lore(Object stack) {
-        ItemStack itemStack = (ItemStack) stack;
-        ItemLore lore = itemStack.get(DataComponents.LORE);
-        if (lore == null) return List.of();
-        List<Component> result = new ArrayList<>();
-        for (net.minecraft.network.chat.Component line : lore.lines()) {
-            result.add(toAdventure(line));
+        if (type == ItemDataType.UNBREAKABLE) {
+            if (Boolean.TRUE.equals(value)) {
+                itemStack.set(DataComponents.UNBREAKABLE, Unit.INSTANCE);
+            } else {
+                itemStack.remove(DataComponents.UNBREAKABLE);
+            }
+            return;
         }
-        return result;
+
+        var binding = (Binding<T, ?>) BINDINGS.get(type);
+        if (binding != null) binding.set(itemStack, value);
     }
 
     @Override
-    public void setLore(Object stack, List<Component> lore) {
+    public void removeData(Object stack, ItemDataType<?> type) {
         ItemStack itemStack = (ItemStack) stack;
-        List<net.minecraft.network.chat.Component> mcLines = new ArrayList<>();
-        for (Component line : lore) {
-            mcLines.add(toMC(line));
-        }
-        itemStack.set(DataComponents.LORE, new ItemLore(mcLines));
+
+        var binding = BINDINGS.get(type);
+        if (binding != null) binding.remove(itemStack);
     }
 
     @Override
-    public String itemModel(Object stack) {
+    public void hideData(Object stack, ItemDataType<?> type) {
         ItemStack itemStack = (ItemStack) stack;
-        var component = itemStack.get(DataComponents.ITEM_MODEL);
-        if (component == null) {
-            return null;
-        }
-        return component.toString();
+        DataComponentType<?> mcType = resolveNativeType(type);
+        if (mcType == null) return;
+        var tooltip = itemStack.getOrDefault(DataComponents.TOOLTIP_DISPLAY, new TooltipDisplay(false, new LinkedHashSet<>()));
+        itemStack.set(DataComponents.TOOLTIP_DISPLAY, tooltip.withHidden(mcType, true));
     }
 
     @Override
-    public void setItemModel(Object stack, Key key) {
+    public void hideTooltip(Object stack) {
         ItemStack itemStack = (ItemStack) stack;
-        itemStack.set(DataComponents.ITEM_MODEL, keyToIdentifier(key));
+        var existing = itemStack.get(DataComponents.TOOLTIP_DISPLAY);
+        var hiddenSet = existing != null
+                ? new LinkedHashSet<>(existing.hiddenComponents())
+                : new LinkedHashSet<DataComponentType<?>>();
+        itemStack.set(DataComponents.TOOLTIP_DISPLAY, new TooltipDisplay(true, hiddenSet));
     }
 
+    private DataComponentType<?> resolveNativeType(ItemDataType<?> type) {
+        var binding = BINDINGS.get(type);
+        return binding != null ? binding.nativeType() : null;
+    }
+
+    // -- Count --
+
     @Override
-    public int count(Object stack) {
+    public int getCount(Object stack) {
         return ((ItemStack) stack).getCount();
     }
 
@@ -123,14 +215,16 @@ public class MinecraftItemStackHelper implements IItemStackHelper {
         ((ItemStack) stack).setCount(count);
     }
 
+    // -- Custom data tags --
+
     @Override
     public void setBooleanTag(Object stack, Key key, boolean value) {
         updateCustomTag((ItemStack) stack, tag -> tag.putBoolean(key.asString(), value));
     }
 
     @Override
-    public boolean getBooleanTag(Object stack, Key key) {
-        return getCustomTag((ItemStack) stack).getBoolean(key.asString()).orElse(false);
+    public Optional<Boolean> getBooleanTag(Object stack, Key key) {
+        return getCustomTag((ItemStack) stack).getBoolean(key.asString());
     }
 
     @Override
@@ -144,8 +238,8 @@ public class MinecraftItemStackHelper implements IItemStackHelper {
     }
 
     @Override
-    public String getStringTag(Object stack, Key key) {
-        return getCustomTag((ItemStack) stack).getString(key.asString()).orElse("");
+    public Optional<String> getStringTag(Object stack, Key key) {
+        return getCustomTag((ItemStack) stack).getString(key.asString());
     }
 
     @Override
@@ -154,29 +248,37 @@ public class MinecraftItemStackHelper implements IItemStackHelper {
     }
 
     @Override
-    public int getIntTag(Object stack, Key key) {
-        return getCustomTag((ItemStack) stack).getInt(key.asString()).orElse(0);
+    public Optional<Integer> getIntTag(Object stack, Key key) {
+        return getCustomTag((ItemStack) stack).getInt(key.asString());
+    }
+
+    // -- Skull --
+
+    @Override
+    public void setPlayerProfile(Object stack, PlayerWrapper playerWrapper) {
+        ItemStack itemStack = (ItemStack) stack;
+        Object nativePlayer = playerWrapper.getNative();
+        GameProfile profile;
+        if (nativePlayer instanceof GameProfile gameProfile) {
+            profile = gameProfile;
+        } else {
+            net.minecraft.world.entity.player.Player player = (net.minecraft.world.entity.player.Player) nativePlayer;
+            profile = player.getGameProfile();
+        }
+        itemStack.set(DataComponents.PROFILE, ResolvableProfile.createResolved(profile));
     }
 
     @Override
-    public void setGlowing(Object stack, boolean glowing) {
+    public Optional<UUID> getPlayerID(Object stack) {
         ItemStack itemStack = (ItemStack) stack;
-        if (glowing) {
-            itemStack.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true);
-        } else {
-            itemStack.remove(DataComponents.ENCHANTMENT_GLINT_OVERRIDE);
+        var profile = itemStack.get(DataComponents.PROFILE);
+        if (profile == null) {
+            return Optional.empty();
         }
+        return Optional.of(profile.partialProfile().id());
     }
 
-    @Override
-    public void setHideTooltip(Object stack, boolean hide) {
-        ItemStack itemStack = (ItemStack) stack;
-        if (hide) {
-            itemStack.set(DataComponents.TOOLTIP_DISPLAY, new TooltipDisplay(true, ReferenceSortedSets.emptySet()));
-        } else {
-            itemStack.remove(DataComponents.TOOLTIP_DISPLAY);
-        }
-    }
+    // -- Type --
 
     @Override
     public boolean isType(Object stack, String itemId) {

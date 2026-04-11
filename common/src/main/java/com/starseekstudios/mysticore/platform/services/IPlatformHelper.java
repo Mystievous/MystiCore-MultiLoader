@@ -1,8 +1,12 @@
 package com.starseekstudios.mysticore.platform.services;
 
-import net.kyori.adventure.audience.Audience;
+import com.starseekstudios.mysticore.platform.util.IPlayerIdentity;
+import com.starseekstudios.mysticore.platform.util.PlayerWrapper;
 
 import java.nio.file.Path;
+import java.util.Collection;
+import java.util.Optional;
+import java.util.UUID;
 
 public interface IPlatformHelper {
 
@@ -22,11 +26,34 @@ public interface IPlatformHelper {
     boolean isModLoaded(String modId);
 
     /**
-     * Returns all online players as an audience
-     *
-     * @return The audience
+     * Returns all online players.
      */
-    Audience getAllPlayers();
+    Collection<PlayerWrapper> getOnlinePlayers();
+
+    /**
+     * Returns all players (online and offline).
+     */
+    Collection<IPlayerIdentity> getAllPlayers();
+
+    /**
+     * Gets a player by UUID (online or offline).
+     */
+    Optional<IPlayerIdentity> getPlayer(UUID uuid);
+
+    /**
+     * Gets a player by name (online or offline).
+     */
+    Optional<IPlayerIdentity> getPlayer(String name);
+
+    /**
+     * Gets an online player by UUID.
+     */
+    Optional<PlayerWrapper> getOnlinePlayer(UUID uuid);
+
+    /**
+     * Gets an online player by name.
+     */
+    Optional<PlayerWrapper> getOnlinePlayer(String name);
 
     /**
      * Check if the game is currently in a development environment.

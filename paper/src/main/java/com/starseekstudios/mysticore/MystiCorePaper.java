@@ -1,11 +1,9 @@
 package com.starseekstudios.mysticore;
 
 import com.starseekstudios.mysticore.command.SimpleCommand;
-import com.starseekstudios.mysticore.command.impl.ChestCommand;
 import com.starseekstudios.mysticore.item.UsableItemListener;
-import net.kyori.adventure.text.Component;
-import org.bukkit.Bukkit;
-import org.bukkit.entity.Player;
+import com.starseekstudios.mysticore.platform.PaperInventoryHelper;
+import com.starseekstudios.mysticore.platform.PaperSchedulerHelper;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import io.papermc.paper.plugin.lifecycle.event.types.LifecycleEvents;
 import org.bukkit.plugin.java.JavaPlugin;
@@ -15,7 +13,9 @@ public class MystiCorePaper extends JavaPlugin {
     @Override
     public void onEnable() {
         Constants.LOG.info("Hello Paper world!");
-        CommonClass.init();
+        MysticoreCommon.init();
+        PaperInventoryHelper.init(this);
+        PaperSchedulerHelper.init(this);
 
         UsableItemListener usableItemListener = new UsableItemListener();
         getServer().getPluginManager().registerEvents(usableItemListener, this);
@@ -24,13 +24,6 @@ public class MystiCorePaper extends JavaPlugin {
             for (var command : SimpleCommand.all()) {
                 event.registrar().register(command.<CommandSourceStack>create().build(), command.description());
             }
-
-            ChestCommand chestCommand = new ChestCommand();
-            event.registrar().register(chestCommand.<CommandSourceStack>create(source -> {
-                if (source.getSender() instanceof Player player) {
-                    player.openInventory(Bukkit.createInventory(null, 27, Component.text("Trash Can")));
-                }
-            }).build(), "Opens a chest inventory");
         });
     }
 }
