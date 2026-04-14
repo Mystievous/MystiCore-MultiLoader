@@ -23,7 +23,7 @@ public class MysticoreFabric implements ModInitializer {
 
         CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> {
 
-            for (var command : SimpleCommand.all()) {
+            for (var command : CommandRegistry.getCommands()) {
                 dispatcher.register(command.create());
             }
         });
