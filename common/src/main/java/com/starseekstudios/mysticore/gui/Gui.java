@@ -194,8 +194,8 @@ public class Gui extends FrameWidget {
             context.setCancelled(true);
             ItemStackWrapper itemStack = context.currentItem();
             Optional<UUID> actionId = ItemWidget.getActionId(itemStack);
-            actionId.ifPresentOrElse(
-                    uuid -> clickActions.get(uuid).accept(context),
+            actionId.map(clickActions::get).ifPresentOrElse(
+                    action -> action.accept(context),
                     () -> {
                         if (!checkIsGuiItem(itemStack)) {
                             getMiscellaneousClickAction().ifPresent(miscellaneousClickAction -> miscellaneousClickAction.accept(context));
