@@ -23,7 +23,8 @@ dependencies {
     compileOnly "com.mojang:brigadier:${brigadier_version}"
 
     // ConfigLib for yaml config files
-    implementation("de.exlll:configlib-yaml:4.8.1")
-    // joml for Vector2i
-    implementation "org.joml:joml:${joml_version}"
+    // the Fabric and NeoForge jars bundle it (with its dependencies), the Paper jar shades it
+    implementation("de.exlll:configlib-yaml:${configlib_version}")
+    // joml for Vector2i (provided by minecraft)
+    compileOnly "org.joml:joml:${joml_version}"
 }

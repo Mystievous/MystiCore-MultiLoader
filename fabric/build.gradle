@@ -13,6 +13,10 @@ dependencies {
 
     // Bundle common JAR into mod
     include project(':common')
+    // Runtime libraries of common
+    include "de.exlll:configlib-yaml:${configlib_version}"
+    include "de.exlll:configlib-core:${configlib_version}"
+    include "org.snakeyaml:snakeyaml-engine:${snakeyaml_engine_version}"
     // Adventure platform (bundles adventure-api at runtime via jar-in-jar)
     modImplementation include("net.kyori:adventure-platform-fabric:${adventure_platform_version}")
 
