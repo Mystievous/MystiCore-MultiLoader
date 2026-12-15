@@ -42,8 +42,11 @@ neoForge {
 }
 
 dependencies {
-    // Bundle common JAR into mod
-    jarJar project(':common')
+    // Runtime libraries of common
+    // Commont not included directly since NeoForge can't do shared packages
+    jarJar "de.exlll:configlib-yaml:${configlib_version}"
+    jarJar "de.exlll:configlib-core:${configlib_version}"
+    jarJar "org.snakeyaml:snakeyaml-engine:${snakeyaml_engine_version}"
     // Adventure platform (bundles adventure-api at runtime via jar-in-jar)
     // Exclude mod-shared from transitive resolution to prevent duplicate ComponentLoggerProvider
     // services — FML loads it from the jar-in-jar inside adventure-platform-neoforge instead
@@ -51,12 +54,17 @@ dependencies {
         exclude group: 'net.kyori', module: 'adventure-platform-mod-shared'
     }
     compileOnly "net.kyori:adventure-platform-mod-shared:${adventure_platform_version}"
-    jarJar("net.kyori:adventure-platform-neoforge:[${adventure_platform_version},)")
+    jarJar("net.kyori:adventure-platform-neoforge:${adventure_platform_version}")
 
     compileOnly 'net.luckperms:api:5.4'
 }
 
 sourceSets.main.resources { srcDir 'src/generated/resources' }
+
+// Put common's classes and resources into the jar
+tasks.named('jar', Jar) {
+    from(project(':common').sourceSets.main.output)
+}
 
 // Implement mcgradleconventions loader attribute
 def loaderAttribute = Attribute.of('io.github.mcgradleconventions.loader', String)

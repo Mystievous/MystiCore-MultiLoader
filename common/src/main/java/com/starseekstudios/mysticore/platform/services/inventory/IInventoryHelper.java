@@ -20,6 +20,8 @@ public interface IInventoryHelper {
 
     ItemStackWrapper getItem(Object inventory, int slot);
 
+    Object getOpenMenu(PlayerWrapper player);
+
     int getSize(Object inventory);
 
     List<PlayerWrapper> getViewers(Object inventory);

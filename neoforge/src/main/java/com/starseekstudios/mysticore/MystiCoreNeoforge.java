@@ -32,7 +32,7 @@ public class MystiCoreNeoforge {
         }
 
         NeoForge.EVENT_BUS.addListener((RegisterCommandsEvent event) -> {
-            for (var command : SimpleCommand.all()) {
+            for (var command : CommandRegistry.getCommands()) {
                 event.getDispatcher().register(command.create());
             }
         });

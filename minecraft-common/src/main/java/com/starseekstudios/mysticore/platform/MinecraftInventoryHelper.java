@@ -9,7 +9,6 @@ import com.starseekstudios.mysticore.platform.util.PlayerWrapper;
 import com.starseekstudios.mysticore.text.Serialize;
 import net.kyori.adventure.text.Component;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.TickTask;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
@@ -19,6 +18,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.ItemStack;
+import org.jspecify.annotations.NonNull;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -42,7 +42,6 @@ public class MinecraftInventoryHelper implements IInventoryHelper {
     public static class GuiChestMenu extends ChestMenu {
 
         private final InventoryHandler handler;
-        private ItemStack[] cancelledClickSnapshot;
 
         public GuiChestMenu(MenuType<?> menuType, int syncId, Inventory playerInventory, Container container, int rows, InventoryHandler handler) {
             super(menuType, syncId, playerInventory, container, rows);
@@ -50,7 +49,7 @@ public class MinecraftInventoryHelper implements IInventoryHelper {
         }
 
         @Override
-        public void clicked(int slotId, int button, net.minecraft.world.inventory.ClickType actionType, Player player) {
+        public void clicked(int slotId, int button, net.minecraft.world.inventory.@NonNull ClickType actionType, @NonNull Player player) {
             ClickType clickType = convertClickType(actionType, button);
 
             ItemStack nativeItem = slotId >= 0 && slotId < slots.size() ? slots.get(slotId).getItem() : ItemStack.EMPTY;
@@ -67,69 +66,19 @@ public class MinecraftInventoryHelper implements IInventoryHelper {
             handler.onClick(context);
 
             if (context.isCancelled()) {
-                Container container = getContainer();
-                int size = container.getContainerSize();
-                cancelledClickSnapshot = new ItemStack[size];
-                for (int i = 0; i < size; i++) {
-                    cancelledClickSnapshot[i] = container.getItem(i).copy();
-                }
-
                 // Resync client to clear ghost items from client-side prediction
                 if (player instanceof ServerPlayer serverPlayer) {
                     serverPlayer.containerMenu.broadcastFullState();
                 }
             } else {
-                cancelledClickSnapshot = null;
                 super.clicked(slotId, button, actionType, player);
             }
         }
 
         @Override
-        public void removed(Player player) {
-            ItemStack[] snapshot = cancelledClickSnapshot;
-            cancelledClickSnapshot = null;
-
+        public void removed(@NonNull Player player) {
             super.removed(player);
             handler.onClose(PlayerWrapper.of(player));
-
-            // Snapshot logic prevents players from "stealing" items
-            // by shift-clicking on the same tick they close the inventory.
-            if (snapshot != null && player instanceof ServerPlayer serverPlayer) {
-                Container container = getContainer();
-                MinecraftServer server = serverPlayer.level().getServer();
-                server.schedule(new TickTask(server.getTickCount() + 1, () -> {
-                    if (serverPlayer.hasDisconnected()) return;
-
-                    for (int i = 0; i < snapshot.length; i++) {
-                        ItemStack expected = snapshot[i];
-                        if (expected.isEmpty()) continue;
-
-                        ItemStack actual = container.getItem(i);
-                        int stolenCount;
-                        if (ItemStack.isSameItemSameComponents(expected, actual)) {
-                            stolenCount = expected.getCount() - actual.getCount();
-                        } else {
-                            stolenCount = expected.getCount();
-                        }
-
-                        if (stolenCount > 0) {
-                            Inventory playerInv = serverPlayer.getInventory();
-                            int remaining = stolenCount;
-                            for (int j = 0; j < playerInv.getContainerSize() && remaining > 0; j++) {
-                                ItemStack invStack = playerInv.getItem(j);
-                                if (ItemStack.isSameItemSameComponents(expected, invStack)) {
-                                    int removeCount = Math.min(remaining, invStack.getCount());
-                                    invStack.shrink(removeCount);
-                                    if (invStack.isEmpty()) {
-                                        playerInv.setItem(j, ItemStack.EMPTY);
-                                    }
-                                    remaining -= removeCount;
-                                }
-                            }
-                        }
-                    }
-                }));
-            }
         }
 
         private static ClickType convertClickType(net.minecraft.world.inventory.ClickType actionType, int button) {
@@ -212,6 +161,12 @@ public class MinecraftInventoryHelper implements IInventoryHelper {
         InventoryData data = (InventoryData) inventory;
         ItemStack stack = data.container().getItem(slot);
         return stack.isEmpty() ? null : ItemStackWrapper.of(stack);
+    }
+
+    @Override
+    public Object getOpenMenu(PlayerWrapper player) {
+        ServerPlayer serverPlayer = player.getNative();
+        return serverPlayer.containerMenu;
     }
 
     @Override

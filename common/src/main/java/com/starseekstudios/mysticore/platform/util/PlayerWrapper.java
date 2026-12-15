@@ -58,7 +58,12 @@ public class PlayerWrapper extends LivingEntityWrapper implements IPlayerIdentit
     }
 
     public void closeGui() {
-        Services.INVENTORY.closeInventory(this);
+        Object openMenu = Services.INVENTORY.getOpenMenu(this);
+        Services.SCHEDULER.runLater(() -> {
+            if (Services.INVENTORY.getOpenMenu(this).equals(openMenu)) {
+                Services.INVENTORY.closeInventory(this);
+            }
+        }, 1);
     }
 
     // --- Game mode ---
