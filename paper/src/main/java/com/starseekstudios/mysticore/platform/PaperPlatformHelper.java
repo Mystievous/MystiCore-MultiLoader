@@ -68,7 +68,6 @@ public class PaperPlatformHelper implements IPlatformHelper {
             return Optional.of(PlayerWrapper.of(online));
         }
 
-        @SuppressWarnings("deprecation")
         OfflinePlayer offlinePlayer = Bukkit.getOfflinePlayer(name);
         if (offlinePlayer.hasPlayedBefore() || offlinePlayer.isOnline()) {
             return Optional.of(OfflinePlayerWrapper.of(offlinePlayer));

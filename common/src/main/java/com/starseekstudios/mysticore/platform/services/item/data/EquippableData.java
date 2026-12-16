@@ -6,7 +6,7 @@ import org.jetbrains.annotations.Nullable;
 
 public record EquippableData(
         EquipmentSlot slot,
-        Key equipSound,
+        @Nullable Key equipSound,
         @Nullable Key assetId,
         @Nullable Key cameraOverlay,
         @Nullable AllowedEntities allowedEntities,

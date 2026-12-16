@@ -5,6 +5,7 @@ import com.starseekstudios.mysticore.platform.services.item.data.DataConverter;
 import com.starseekstudios.mysticore.platform.services.item.data.EquippableData;
 
 import io.papermc.paper.datacomponent.item.Equippable;
+import io.papermc.paper.registry.RegistryAccess;
 import io.papermc.paper.registry.RegistryKey;
 import io.papermc.paper.registry.TypedKey;
 import io.papermc.paper.registry.set.RegistryKeySet;
@@ -12,6 +13,7 @@ import io.papermc.paper.registry.set.RegistrySet;
 
 import net.kyori.adventure.key.Key;
 
+import org.bukkit.Sound;
 import org.bukkit.entity.EntityType;
 
 import java.util.List;
@@ -59,7 +61,16 @@ public class EquippableConverter implements DataConverter<EquippableData, Equipp
     public Equippable encode(EquippableData data) {
         var builder = Equippable.equippable(toPaperSlot(data.slot()));
 
-        builder.equipSound(data.equipSound());
+        Key soundKey = data.equipSound();
+        if (soundKey == null) {
+            builder.equipSound(null);
+        } else {
+            Sound sound =
+                    RegistryAccess.registryAccess()
+                            .getRegistry(RegistryKey.SOUND_EVENT)
+                            .get(soundKey);
+            builder.equipSound(sound != null ? sound : Sound.create(soundKey, null));
+        }
 
         if (data.assetId() != null) {
             builder.assetId(data.assetId());
@@ -99,7 +110,8 @@ public class EquippableConverter implements DataConverter<EquippableData, Equipp
         com.starseekstudios.mysticore.platform.services.item.data.EquipmentSlot slot =
                 fromPaperSlot(nativeValue.slot());
 
-        Key equipSound = nativeValue.equipSound();
+        Sound sound = nativeValue.equipSound();
+        Key equipSound = sound != null ? sound.location() : null;
         Key assetId = nativeValue.assetId();
         Key cameraOverlay = nativeValue.cameraOverlay();
 

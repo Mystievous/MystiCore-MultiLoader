@@ -225,7 +225,9 @@ public class MinecraftItemStackHelper implements IItemStackHelper {
                 existing != null
                         ? new LinkedHashSet<>(existing.hiddenComponents())
                         : new LinkedHashSet<DataComponentType<?>>();
-        itemStack.set(DataComponents.TOOLTIP_DISPLAY, new TooltipDisplay(true, hiddenSet));
+        var splitLines = existing != null ? existing.splitLines() : true;
+        itemStack.set(
+                DataComponents.TOOLTIP_DISPLAY, new TooltipDisplay(splitLines, true, hiddenSet));
     }
 
     private DataComponentType<?> resolveNativeType(ItemDataType<?> type) {

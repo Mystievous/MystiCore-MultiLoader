@@ -9,10 +9,10 @@ import com.starseekstudios.mysticore.text.Serialize;
 
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
-import net.minecraft.ChatFormatting;
 import net.minecraft.world.scores.PlayerTeam;
 import net.minecraft.world.scores.Scoreboard;
 import net.minecraft.world.scores.Team;
+import net.minecraft.world.scores.TeamColor;
 
 import java.util.Collection;
 import java.util.Optional;
@@ -80,13 +80,13 @@ public class MinecraftTeamHelper implements ITeamHelper {
 
     @Override
     public NamedTextColor getColor(Object nativeTeam) {
-        ChatFormatting formatting = ((PlayerTeam) nativeTeam).getColor();
-        return chatFormattingToNamedColor(formatting);
+        var color = ((PlayerTeam) nativeTeam).getColor();
+        return teamColorToNamedColor(color);
     }
 
     @Override
     public void setColor(Object nativeTeam, NamedTextColor color) {
-        ((PlayerTeam) nativeTeam).setColor(namedColorToChatFormatting(color));
+        ((PlayerTeam) nativeTeam).setColor(namedColorToTeamColor(color));
     }
 
     @Override
@@ -176,14 +176,13 @@ public class MinecraftTeamHelper implements ITeamHelper {
 
     // --- Color conversion ---
 
-    private static ChatFormatting namedColorToChatFormatting(NamedTextColor color) {
-        ChatFormatting formatting = ChatFormatting.getByName(color.toString());
-        return formatting != null ? formatting : ChatFormatting.RESET;
+    private static Optional<TeamColor> namedColorToTeamColor(NamedTextColor color) {
+        return Optional.ofNullable(TeamColor.byName(NamedTextColor.NAMES.key(color)));
     }
 
-    private static NamedTextColor chatFormattingToNamedColor(ChatFormatting formatting) {
-        NamedTextColor color = NamedTextColor.NAMES.value(formatting.getName());
-        return color != null ? color : NamedTextColor.WHITE;
+    private static NamedTextColor teamColorToNamedColor(Optional<TeamColor> color) {
+        return color.map(c -> NamedTextColor.NAMES.value(c.getSerializedName()))
+                .orElse(NamedTextColor.WHITE);
     }
 
     // --- Visibility conversion ---

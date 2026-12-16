@@ -17,6 +17,7 @@ import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ChestMenu;
+import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.ItemStack;
 
@@ -58,11 +59,8 @@ public class MinecraftInventoryHelper implements IInventoryHelper {
 
         @Override
         public void clicked(
-                int slotId,
-                int button,
-                net.minecraft.world.inventory.@NonNull ClickType actionType,
-                @NonNull Player player) {
-            ClickType clickType = convertClickType(actionType, button);
+                int slotId, int button, ContainerInput containerInput, @NonNull Player player) {
+            ClickType clickType = convertClickType(containerInput, button);
 
             ItemStack nativeItem =
                     slotId >= 0 && slotId < slots.size()
@@ -83,7 +81,7 @@ public class MinecraftInventoryHelper implements IInventoryHelper {
                     serverPlayer.containerMenu.broadcastFullState();
                 }
             } else {
-                super.clicked(slotId, button, actionType, player);
+                super.clicked(slotId, button, containerInput, player);
             }
         }
 
@@ -93,9 +91,8 @@ public class MinecraftInventoryHelper implements IInventoryHelper {
             handler.onClose(PlayerWrapper.of(player));
         }
 
-        private static ClickType convertClickType(
-                net.minecraft.world.inventory.ClickType actionType, int button) {
-            return switch (actionType) {
+        private static ClickType convertClickType(ContainerInput containerInput, int button) {
+            return switch (containerInput) {
                 case PICKUP -> button == 0 ? ClickType.LEFT : ClickType.RIGHT;
                 case QUICK_MOVE -> button == 0 ? ClickType.SHIFT_LEFT : ClickType.SHIFT_RIGHT;
                 case CLONE -> ClickType.MIDDLE;

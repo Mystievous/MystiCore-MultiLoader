@@ -1,15 +1,11 @@
 plugins {
     id 'multiloader-loader'
-    id 'fabric-loom'
+    id 'net.fabricmc.fabric-loom'
 }
 dependencies {
     minecraft "com.mojang:minecraft:${minecraft_version}"
-    mappings loom.layered {
-        officialMojangMappings()
-        parchment("org.parchmentmc.data:parchment-${parchment_minecraft}:${parchment_version}@zip")
-    }
-    modImplementation "net.fabricmc:fabric-loader:${fabric_loader_version}"
-    modImplementation "net.fabricmc.fabric-api:fabric-api:${fabric_version}"
+    implementation "net.fabricmc:fabric-loader:${fabric_loader_version}"
+    implementation "net.fabricmc.fabric-api:fabric-api:${fabric_version}"
 
     // Bundle common JAR into mod
     include project(':common')
@@ -18,10 +14,10 @@ dependencies {
     include "de.exlll:configlib-core:${configlib_version}"
     include "org.snakeyaml:snakeyaml-engine:${snakeyaml_engine_version}"
     // Adventure platform (bundles adventure-api at runtime via jar-in-jar)
-    modImplementation include("net.kyori:adventure-platform-fabric:${adventure_platform_version}")
+    implementation include("net.kyori:adventure-platform-fabric:${adventure_platform_version}")
 
     // Player permissions support like bukkit
-    modImplementation include("me.lucko:fabric-permissions-api:${fabric_permissions_api_version}")
+    implementation include("me.lucko:fabric-permissions-api:${fabric_permissions_api_version}")
 }
 
 loom {
@@ -47,7 +43,7 @@ loom {
 
 // Implement mcgradleconventions loader attribute
 def loaderAttribute = Attribute.of('io.github.mcgradleconventions.loader', String)
-['apiElements', 'runtimeElements', 'sourcesElements', 'javadocElements', 'includeInternal', 'modCompileClasspath'].each { variant ->
+['apiElements', 'runtimeElements', 'sourcesElements', 'javadocElements', 'includeInternal'].each { variant ->
     configurations.named("$variant") {
         attributes {
             attribute(loaderAttribute, 'fabric')
@@ -60,13 +56,6 @@ sourceSets.configureEach {
             attributes {
                 attribute(loaderAttribute, 'fabric')
             }
-        }
-    }
-}
-loom.remapConfigurations.configureEach {
-    configurations.named(it.name) {
-        attributes {
-            attribute(loaderAttribute, 'fabric')
         }
     }
 }

@@ -46,13 +46,18 @@ public class EquippableConverter implements DataConverter<EquippableData, Equipp
     public Equippable encode(EquippableData data) {
         var builder = Equippable.builder(toMcSlot(data.slot()));
 
-        var id = keyToIdentifier(data.equipSound());
-        Holder<SoundEvent> sound =
-                BuiltInRegistries.SOUND_EVENT
-                        .getOptional(id)
-                        .map(BuiltInRegistries.SOUND_EVENT::wrapAsHolder)
-                        .orElseGet(() -> Holder.direct(SoundEvent.createVariableRangeEvent(id)));
-        builder.setEquipSound(sound);
+        if (data.equipSound() != null) {
+            Identifier id = keyToIdentifier(data.equipSound());
+            Holder<SoundEvent> sound =
+                    BuiltInRegistries.SOUND_EVENT
+                            .getOptional(id)
+                            .map(BuiltInRegistries.SOUND_EVENT::wrapAsHolder)
+                            .orElseGet(
+                                    () -> Holder.direct(SoundEvent.createVariableRangeEvent(id)));
+            builder.setEquipSound(sound);
+        } else {
+            builder.noEquidSound();
+        }
 
         if (data.assetId() != null) {
             ResourceKey<EquipmentAsset> assetKey =
@@ -104,8 +109,11 @@ public class EquippableConverter implements DataConverter<EquippableData, Equipp
         com.starseekstudios.mysticore.platform.services.item.data.EquipmentSlot slot =
                 fromMcSlot(nativeValue.slot());
 
-        Identifier soundId = BuiltInRegistries.SOUND_EVENT.getKey(nativeValue.equipSound().value());
-        Key equipSound = identifierToKey(soundId);
+        Key equipSound =
+                nativeValue
+                        .equipSound()
+                        .map(s -> identifierToKey(s.value().location()))
+                        .orElse(null);
 
         Key assetId =
                 nativeValue
