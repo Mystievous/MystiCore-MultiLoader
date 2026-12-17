@@ -1,5 +1,6 @@
 plugins {
     id 'multiloader-common'
+    id 'eclipse'
 }
 
 configurations {
@@ -27,6 +28,11 @@ dependencies {
     }
     mcCommonJava project(path: ':minecraft-common', configuration: 'mcCommonJava')
     mcCommonResources project(path: ':minecraft-common', configuration: 'mcCommonResources')
+}
+
+// jdtls/Eclipse need this to see the minecraft-common dependency
+eclipse.classpath.file.whenMerged {
+    entries += new org.gradle.plugins.ide.eclipse.model.ProjectDependency('/minecraft-common')
 }
 
 tasks.named('compileJava', JavaCompile) {
