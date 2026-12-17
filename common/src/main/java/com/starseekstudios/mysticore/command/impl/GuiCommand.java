@@ -1089,9 +1089,8 @@ public class GuiCommand implements SimpleCommand {
                         GuiCommand::createTestGui);
 
         return LiteralArgumentBuilder.<S>literal("mystigui")
-                .requires(Services.PLAYER::isCommandFromPlayer)
                 .executes(ctx -> {
-                    var player = PlayerWrapper.fromCommandSource(ctx.getSource());
+                    var player = PlayerWrapper.requireFromCommandSource(ctx.getSource());
                     player.giveItemStack(usableItem.getItem());
                     player.toAudience()
                             .sendMessage(

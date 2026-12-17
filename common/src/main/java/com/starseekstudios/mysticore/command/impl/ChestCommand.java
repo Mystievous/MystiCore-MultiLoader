@@ -4,7 +4,6 @@ import com.mojang.brigadier.Command;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.starseekstudios.mysticore.Constants;
 import com.starseekstudios.mysticore.command.SimpleCommand;
-import com.starseekstudios.mysticore.platform.Services;
 import com.starseekstudios.mysticore.platform.services.inventory.ClickContext;
 import com.starseekstudios.mysticore.platform.services.inventory.InventoryHandler;
 import com.starseekstudios.mysticore.platform.util.InventoryWrapper;
@@ -22,9 +21,9 @@ public class ChestCommand implements SimpleCommand {
 
     public <S> LiteralArgumentBuilder<S> create() {
         return LiteralArgumentBuilder.<S>literal("chest")
-                .requires(Services.PLAYER::isCommandFromPlayer)
                 .executes(ctx -> {
-                    PlayerWrapper playerWrapper = PlayerWrapper.fromCommandSource(ctx.getSource());
+                    PlayerWrapper playerWrapper =
+                            PlayerWrapper.requireFromCommandSource(ctx.getSource());
                     InventoryWrapper inventory =
                             InventoryWrapper.create(
                                             6,

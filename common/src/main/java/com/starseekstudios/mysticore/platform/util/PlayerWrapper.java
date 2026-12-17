@@ -1,5 +1,8 @@
 package com.starseekstudios.mysticore.platform.util;
 
+import com.mojang.brigadier.LiteralMessage;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import com.starseekstudios.mysticore.platform.Services;
 import com.starseekstudios.mysticore.platform.services.GameMode;
 
@@ -19,8 +22,20 @@ public class PlayerWrapper extends LivingEntityWrapper implements IPlayerIdentit
         return new PlayerWrapper(nativePlayer);
     }
 
+    public static final SimpleCommandExceptionType NOT_A_PLAYER =
+            new SimpleCommandExceptionType(
+                    new LiteralMessage("This command can only be used by a player."));
+
     public static PlayerWrapper fromCommandSource(Object commandSourceStack) {
         return new PlayerWrapper(Services.PLAYER.playerFromCommandSource(commandSourceStack));
+    }
+
+    public static PlayerWrapper requireFromCommandSource(Object commandSourceStack)
+            throws CommandSyntaxException {
+        if (!Services.PLAYER.isCommandFromPlayer(commandSourceStack)) {
+            throw NOT_A_PLAYER.create();
+        }
+        return fromCommandSource(commandSourceStack);
     }
 
     // --- IPlayerIdentity ---
