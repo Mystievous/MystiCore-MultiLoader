@@ -5,12 +5,11 @@ import com.starseekstudios.mysticore.MysticoreMinecraft;
 import com.starseekstudios.mysticore.platform.services.IPlatformHelper;
 import com.starseekstudios.mysticore.platform.util.IPlayerIdentity;
 import com.starseekstudios.mysticore.platform.util.PlayerWrapper;
-import net.fabricmc.loader.api.FabricLoader;
-
 import java.nio.file.Path;
 import java.util.Collection;
 import java.util.Optional;
 import java.util.UUID;
+import net.fabricmc.loader.api.FabricLoader;
 
 public class FabricPlatformHelper implements IPlatformHelper {
 
@@ -26,7 +25,9 @@ public class FabricPlatformHelper implements IPlatformHelper {
 
     @Override
     public Collection<PlayerWrapper> getOnlinePlayers() {
-        return MysticoreMinecraft.getServer().getPlayerList().getPlayers().stream().map(PlayerWrapper::of).toList();
+        return MysticoreMinecraft.getServer().getPlayerList().getPlayers().stream()
+                .map(PlayerWrapper::of)
+                .toList();
     }
 
     @Override

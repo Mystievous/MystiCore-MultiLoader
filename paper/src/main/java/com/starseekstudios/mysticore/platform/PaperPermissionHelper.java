@@ -10,5 +10,4 @@ public class PaperPermissionHelper implements IPermissionHelper {
     public boolean hasPermission(PlayerWrapper playerWrapper, String permission) {
         return playerWrapper.<Player>getNative().hasPermission(permission);
     }
-
 }

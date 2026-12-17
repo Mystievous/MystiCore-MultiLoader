@@ -16,7 +16,8 @@ public class TextDisplayWrapper extends DisplayWrapper {
     }
 
     public static TextDisplayWrapper spawn(LocationWrapper location) {
-        EntityWrapper entity = Services.ENTITY.spawnEntity(location, Key.key("minecraft:text_display"));
+        EntityWrapper entity =
+                Services.ENTITY.spawnEntity(location, Key.key("minecraft:text_display"));
         return new TextDisplayWrapper(entity.getNative());
     }
 

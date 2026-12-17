@@ -1,6 +1,5 @@
 package com.starseekstudios.mysticore;
 
-
 import com.starseekstudios.mysticore.command.*;
 import com.starseekstudios.mysticore.item.UsableItemManager;
 import com.starseekstudios.mysticore.platform.NeoForgePermissionHelper;
@@ -14,9 +13,9 @@ import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
-import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.neoforge.event.server.ServerStartingEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 @Mod(Constants.MOD_ID)
 public class MystiCoreNeoforge {
@@ -25,7 +24,8 @@ public class MystiCoreNeoforge {
         Constants.LOG.info("Hello NeoForge world!");
         MysticoreMinecraft.init();
 
-        NeoForgePermissionHelper neoForgePermissionHelper = (NeoForgePermissionHelper) Services.PERMISSION;
+        NeoForgePermissionHelper neoForgePermissionHelper =
+                (NeoForgePermissionHelper) Services.PERMISSION;
 
         if (Services.PLATFORM.isModLoaded("luckperms")) {
             neoForgePermissionHelper.setLuckPermsLoaded();
@@ -52,8 +52,13 @@ public class MystiCoreNeoforge {
             event.setCanceled(true);
 
             var permission = UsableItemManager.getPermission(itemWrapper);
-            if (permission.isPresent() && !Services.PERMISSION.hasPermission(playerWrapper, permission.get())) {
-                playerWrapper.toAudience().sendMessage(TextUtil.errorMessage("You do not have permission to use this item!"));
+            if (permission.isPresent()
+                    && !Services.PERMISSION.hasPermission(playerWrapper, permission.get())) {
+                playerWrapper
+                        .toAudience()
+                        .sendMessage(
+                                TextUtil.errorMessage(
+                                        "You do not have permission to use this item!"));
                 return;
             }
 
@@ -61,13 +66,16 @@ public class MystiCoreNeoforge {
         });
 
         NeoForge.EVENT_BUS.addListener((ServerTickEvent.Post e) -> {
-            ((com.starseekstudios.mysticore.platform.MinecraftSchedulerHelper) Services.SCHEDULER).tick();
+            ((com.starseekstudios.mysticore.platform.MinecraftSchedulerHelper) Services.SCHEDULER)
+                    .tick();
         });
 
         NeoForge.EVENT_BUS.addListener((ServerStartingEvent e) -> {
             MysticoreMinecraft.server = e.getServer();
-            com.starseekstudios.mysticore.platform.MinecraftItemStackHelper.setServer(e.getServer());
-            com.starseekstudios.mysticore.platform.MinecraftInventoryHelper.setServer(e.getServer());
+            com.starseekstudios.mysticore.platform.MinecraftItemStackHelper.setServer(
+                    e.getServer());
+            com.starseekstudios.mysticore.platform.MinecraftInventoryHelper.setServer(
+                    e.getServer());
         });
         NeoForge.EVENT_BUS.addListener((ServerStoppedEvent e) -> {
             MysticoreMinecraft.server = null;

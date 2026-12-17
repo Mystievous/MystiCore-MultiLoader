@@ -2,9 +2,8 @@ package com.starseekstudios.mysticore.platform.services.inventory;
 
 import com.starseekstudios.mysticore.platform.util.ItemStackWrapper;
 import com.starseekstudios.mysticore.platform.util.PlayerWrapper;
-import net.kyori.adventure.text.Component;
-
 import java.util.List;
+import net.kyori.adventure.text.Component;
 
 public interface IInventoryHelper {
 

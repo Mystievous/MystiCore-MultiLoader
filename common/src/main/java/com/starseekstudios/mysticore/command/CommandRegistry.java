@@ -14,5 +14,4 @@ public class CommandRegistry {
     public static List<SimpleCommand> getCommands() {
         return commands;
     }
-
 }

@@ -4,6 +4,7 @@ import com.starseekstudios.mysticore.platform.services.item.data.AttributeModifi
 import com.starseekstudios.mysticore.platform.services.item.data.AttributeOperation;
 import com.starseekstudios.mysticore.platform.services.item.data.DataConverter;
 import com.starseekstudios.mysticore.platform.services.item.data.EquipmentSlotGroup;
+import java.util.List;
 import net.kyori.adventure.key.Key;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -12,9 +13,8 @@ import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
 
-import java.util.List;
-
-public class AttributeModifierConverter implements DataConverter<List<AttributeModifierData>, ItemAttributeModifiers> {
+public class AttributeModifierConverter
+        implements DataConverter<List<AttributeModifierData>, ItemAttributeModifiers> {
 
     private static Identifier keyToIdentifier(Key key) {
         return Identifier.fromNamespaceAndPath(key.namespace(), key.value());
@@ -28,16 +28,19 @@ public class AttributeModifierConverter implements DataConverter<List<AttributeM
     public ItemAttributeModifiers encode(List<AttributeModifierData> data) {
         var builder = ItemAttributeModifiers.builder();
         for (AttributeModifierData entry : data) {
-            Holder<Attribute> attribute = BuiltInRegistries.ATTRIBUTE
-                    .getOptional(keyToIdentifier(entry.attribute()))
-                    .map(BuiltInRegistries.ATTRIBUTE::wrapAsHolder)
-                    .orElseThrow(() -> new IllegalArgumentException("Unknown attribute: " + entry.attribute()));
+            Holder<Attribute> attribute =
+                    BuiltInRegistries.ATTRIBUTE
+                            .getOptional(keyToIdentifier(entry.attribute()))
+                            .map(BuiltInRegistries.ATTRIBUTE::wrapAsHolder)
+                            .orElseThrow(() ->
+                                    new IllegalArgumentException(
+                                            "Unknown attribute: " + entry.attribute()));
 
-            AttributeModifier modifier = new AttributeModifier(
-                    keyToIdentifier(entry.id()),
-                    entry.amount(),
-                    AttributeModifier.Operation.values()[entry.operation().ordinal()]
-            );
+            AttributeModifier modifier =
+                    new AttributeModifier(
+                            keyToIdentifier(entry.id()),
+                            entry.amount(),
+                            AttributeModifier.Operation.values()[entry.operation().ordinal()]);
 
             net.minecraft.world.entity.EquipmentSlotGroup slotGroup =
                     net.minecraft.world.entity.EquipmentSlotGroup.valueOf(entry.slot().name());
@@ -49,16 +52,22 @@ public class AttributeModifierConverter implements DataConverter<List<AttributeM
 
     @Override
     public List<AttributeModifierData> decode(ItemAttributeModifiers nativeValue) {
-        return nativeValue.modifiers().stream().map(entry -> {
-            Identifier attrId = BuiltInRegistries.ATTRIBUTE.getKey(entry.attribute().value());
-            Key attribute = identifierToKey(attrId);
+        return nativeValue.modifiers().stream()
+                .map(entry -> {
+                    Identifier attrId =
+                            BuiltInRegistries.ATTRIBUTE.getKey(entry.attribute().value());
+                    Key attribute = identifierToKey(attrId);
 
-            AttributeModifier modifier = entry.modifier();
-            Key id = identifierToKey(modifier.id());
-            AttributeOperation operation = AttributeOperation.values()[modifier.operation().ordinal()];
-            EquipmentSlotGroup slot = EquipmentSlotGroup.valueOf(entry.slot().name().toUpperCase());
+                    AttributeModifier modifier = entry.modifier();
+                    Key id = identifierToKey(modifier.id());
+                    AttributeOperation operation =
+                            AttributeOperation.values()[modifier.operation().ordinal()];
+                    EquipmentSlotGroup slot =
+                            EquipmentSlotGroup.valueOf(entry.slot().name().toUpperCase());
 
-            return new AttributeModifierData(id, attribute, modifier.amount(), operation, slot);
-        }).toList();
+                    return new AttributeModifierData(
+                            id, attribute, modifier.amount(), operation, slot);
+                })
+                .toList();
     }
 }

@@ -1,7 +1,6 @@
 package com.starseekstudios.mysticore;
 
 import com.starseekstudios.mysticore.command.CommandRegistry;
-import com.starseekstudios.mysticore.command.SimpleCommand;
 import com.starseekstudios.mysticore.item.UsableItemListener;
 import com.starseekstudios.mysticore.platform.PaperInventoryHelper;
 import com.starseekstudios.mysticore.platform.PaperSchedulerHelper;
@@ -21,10 +20,16 @@ public class MystiCorePaper extends JavaPlugin {
         UsableItemListener usableItemListener = new UsableItemListener();
         getServer().getPluginManager().registerEvents(usableItemListener, this);
 
-        getLifecycleManager().registerEventHandler(LifecycleEvents.COMMANDS, event -> {
-            for (var command : CommandRegistry.getCommands()) {
-                event.registrar().register(command.<CommandSourceStack>create().build(), command.description());
-            }
-        });
+        getLifecycleManager()
+                .registerEventHandler(
+                        LifecycleEvents.COMMANDS,
+                        event -> {
+                            for (var command : CommandRegistry.getCommands()) {
+                                event.registrar()
+                                        .register(
+                                                command.<CommandSourceStack>create().build(),
+                                                command.description());
+                            }
+                        });
     }
 }

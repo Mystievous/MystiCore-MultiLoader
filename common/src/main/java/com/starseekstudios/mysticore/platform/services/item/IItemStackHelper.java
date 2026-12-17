@@ -1,10 +1,9 @@
 package com.starseekstudios.mysticore.platform.services.item;
 
 import com.starseekstudios.mysticore.platform.util.PlayerWrapper;
-import net.kyori.adventure.key.Key;
-
 import java.util.Optional;
 import java.util.UUID;
+import net.kyori.adventure.key.Key;
 
 public interface IItemStackHelper {
 

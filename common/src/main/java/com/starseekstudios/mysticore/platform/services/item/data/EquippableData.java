@@ -11,5 +11,4 @@ public record EquippableData(
         @Nullable AllowedEntities allowedEntities,
         boolean dispensable,
         boolean swappable,
-        boolean damageOnHurt
-) {}
+        boolean damageOnHurt) {}

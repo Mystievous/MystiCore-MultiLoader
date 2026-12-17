@@ -7,6 +7,8 @@ import com.starseekstudios.mysticore.platform.services.inventory.InventoryHandle
 import com.starseekstudios.mysticore.platform.util.ItemStackWrapper;
 import com.starseekstudios.mysticore.platform.util.PlayerWrapper;
 import com.starseekstudios.mysticore.text.Serialize;
+import java.util.ArrayList;
+import java.util.List;
 import net.kyori.adventure.text.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
@@ -19,9 +21,6 @@ import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.ItemStack;
 import org.jspecify.annotations.NonNull;
-
-import java.util.ArrayList;
-import java.util.List;
 
 public class MinecraftInventoryHelper implements IInventoryHelper {
 
@@ -43,25 +42,35 @@ public class MinecraftInventoryHelper implements IInventoryHelper {
 
         private final InventoryHandler handler;
 
-        public GuiChestMenu(MenuType<?> menuType, int syncId, Inventory playerInventory, Container container, int rows, InventoryHandler handler) {
+        public GuiChestMenu(
+                MenuType<?> menuType,
+                int syncId,
+                Inventory playerInventory,
+                Container container,
+                int rows,
+                InventoryHandler handler) {
             super(menuType, syncId, playerInventory, container, rows);
             this.handler = handler;
         }
 
         @Override
-        public void clicked(int slotId, int button, net.minecraft.world.inventory.@NonNull ClickType actionType, @NonNull Player player) {
+        public void clicked(
+                int slotId,
+                int button,
+                net.minecraft.world.inventory.@NonNull ClickType actionType,
+                @NonNull Player player) {
             ClickType clickType = convertClickType(actionType, button);
 
-            ItemStack nativeItem = slotId >= 0 && slotId < slots.size() ? slots.get(slotId).getItem() : ItemStack.EMPTY;
-            ItemStackWrapper itemWrapper = nativeItem.isEmpty() ? null : ItemStackWrapper.of(nativeItem);
+            ItemStack nativeItem =
+                    slotId >= 0 && slotId < slots.size()
+                            ? slots.get(slotId).getItem()
+                            : ItemStack.EMPTY;
+            ItemStackWrapper itemWrapper =
+                    nativeItem.isEmpty() ? null : ItemStackWrapper.of(nativeItem);
 
-            ClickContext context = new ClickContext(
-                    slotId,
-                    PlayerWrapper.of(player),
-                    itemWrapper,
-                    clickType,
-                    handler
-            );
+            ClickContext context =
+                    new ClickContext(
+                            slotId, PlayerWrapper.of(player), itemWrapper, clickType, handler);
 
             handler.onClick(context);
 
@@ -81,7 +90,8 @@ public class MinecraftInventoryHelper implements IInventoryHelper {
             handler.onClose(PlayerWrapper.of(player));
         }
 
-        private static ClickType convertClickType(net.minecraft.world.inventory.ClickType actionType, int button) {
+        private static ClickType convertClickType(
+                net.minecraft.world.inventory.ClickType actionType, int button) {
             return switch (actionType) {
                 case PICKUP -> button == 0 ? ClickType.LEFT : ClickType.RIGHT;
                 case QUICK_MOVE -> button == 0 ? ClickType.SHIFT_LEFT : ClickType.SHIFT_RIGHT;
@@ -106,8 +116,8 @@ public class MinecraftInventoryHelper implements IInventoryHelper {
         }
     }
 
-    private record InventoryData(SimpleContainer container, int rows, Component title, InventoryHandler handler) {
-    }
+    private record InventoryData(
+            SimpleContainer container, int rows, Component title, InventoryHandler handler) {}
 
     // -- IInventoryHelper implementation --
 
@@ -123,17 +133,17 @@ public class MinecraftInventoryHelper implements IInventoryHelper {
         ServerPlayer serverPlayer = player.getNative();
         net.minecraft.network.chat.Component mcTitle = Serialize.toMC(data.title());
 
-        serverPlayer.openMenu(new SimpleMenuProvider(
-                (syncId, playerInventory, p) -> new GuiChestMenu(
-                        GuiChestMenu.menuTypeForRows(data.rows()),
-                        syncId,
-                        playerInventory,
-                        data.container(),
-                        data.rows(),
-                        data.handler()
-                ),
-                mcTitle
-        ));
+        serverPlayer.openMenu(
+                new SimpleMenuProvider(
+                        (syncId, playerInventory, p) ->
+                                new GuiChestMenu(
+                                        GuiChestMenu.menuTypeForRows(data.rows()),
+                                        syncId,
+                                        playerInventory,
+                                        data.container(),
+                                        data.rows(),
+                                        data.handler()),
+                        mcTitle));
     }
 
     @Override
@@ -192,7 +202,8 @@ public class MinecraftInventoryHelper implements IInventoryHelper {
     @Override
     public Object updateTitle(Object inventory, Component newTitle) {
         InventoryData data = (InventoryData) inventory;
-        InventoryData newData = new InventoryData(data.container(), data.rows(), newTitle, data.handler());
+        InventoryData newData =
+                new InventoryData(data.container(), data.rows(), newTitle, data.handler());
 
         // Reopen for all current viewers with the new title
         for (PlayerWrapper viewer : getViewers(inventory)) {
@@ -201,5 +212,4 @@ public class MinecraftInventoryHelper implements IInventoryHelper {
 
         return newData;
     }
-
 }

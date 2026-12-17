@@ -10,8 +10,11 @@ import com.starseekstudios.mysticore.platform.services.item.IItemStackHelper;
 import com.starseekstudios.mysticore.platform.services.item.ItemDataType;
 import com.starseekstudios.mysticore.platform.services.item.data.DataConverter;
 import com.starseekstudios.mysticore.platform.util.PlayerWrapper;
-import com.starseekstudios.mysticore.text.Color;
+import com.starseekstudios.mysticore.text.Serialize;
 import com.starseekstudios.mysticore.util.MinecraftColorUtil;
+import java.util.*;
+import java.util.function.Consumer;
+import java.util.function.Function;
 import net.kyori.adventure.key.Key;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.component.DataComponentType;
@@ -23,12 +26,6 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.Unit;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.*;
-
-import java.util.*;
-import java.util.function.Consumer;
-import java.util.function.Function;
-
-import com.starseekstudios.mysticore.text.Serialize;
 
 public class MinecraftItemStackHelper implements IItemStackHelper {
 
@@ -66,10 +63,7 @@ public class MinecraftItemStackHelper implements IItemStackHelper {
     // -- Binding registry --
 
     private record Binding<T, N>(
-            DataComponentType<N> nativeType,
-            Function<T, N> toNative,
-            Function<N, T> fromNative
-    ) {
+            DataComponentType<N> nativeType, Function<T, N> toNative, Function<N, T> fromNative) {
         Optional<T> get(ItemStack stack) {
             N val = stack.get(nativeType);
             return val == null ? Optional.empty() : Optional.of(fromNative.apply(val));
@@ -86,13 +80,16 @@ public class MinecraftItemStackHelper implements IItemStackHelper {
 
     private static final Map<ItemDataType<?>, Binding<?, ?>> BINDINGS = new HashMap<>();
 
-    private static <T, N> void bind(ItemDataType<T> type, DataComponentType<N> nativeType,
-                                    Function<T, N> toNative, Function<N, T> fromNative) {
+    private static <T, N> void bind(
+            ItemDataType<T> type,
+            DataComponentType<N> nativeType,
+            Function<T, N> toNative,
+            Function<N, T> fromNative) {
         BINDINGS.put(type, new Binding<>(nativeType, toNative, fromNative));
     }
 
-    private static <T, N> void bind(ItemDataType<T> type, DataComponentType<N> nativeType,
-                                    DataConverter<T, N> converter) {
+    private static <T, N> void bind(
+            ItemDataType<T> type, DataComponentType<N> nativeType, DataConverter<T, N> converter) {
         BINDINGS.put(type, new Binding<>(nativeType, converter::encode, converter::decode));
     }
 
@@ -101,28 +98,57 @@ public class MinecraftItemStackHelper implements IItemStackHelper {
     }
 
     static {
-        bind(ItemDataType.ITEM_NAME, DataComponents.ITEM_NAME, Serialize::toMC, Serialize::toAdventure);
-        bind(ItemDataType.CUSTOM_NAME, DataComponents.CUSTOM_NAME, Serialize::toMC, Serialize::toAdventure);
-        bind(ItemDataType.ITEM_MODEL, DataComponents.ITEM_MODEL,
-                MinecraftItemStackHelper::keyToIdentifier, MinecraftItemStackHelper::identifierToKey);
+        bind(
+                ItemDataType.ITEM_NAME,
+                DataComponents.ITEM_NAME,
+                Serialize::toMC,
+                Serialize::toAdventure);
+        bind(
+                ItemDataType.CUSTOM_NAME,
+                DataComponents.CUSTOM_NAME,
+                Serialize::toMC,
+                Serialize::toAdventure);
+        bind(
+                ItemDataType.ITEM_MODEL,
+                DataComponents.ITEM_MODEL,
+                MinecraftItemStackHelper::keyToIdentifier,
+                MinecraftItemStackHelper::identifierToKey);
         direct(ItemDataType.MAX_STACK_SIZE, DataComponents.MAX_STACK_SIZE);
         direct(ItemDataType.ENCHANTMENT_GLINT_OVERRIDE, DataComponents.ENCHANTMENT_GLINT_OVERRIDE);
 
-        bind(ItemDataType.LORE, DataComponents.LORE,
+        bind(
+                ItemDataType.LORE,
+                DataComponents.LORE,
                 lore -> new ItemLore(lore.stream().map(Serialize::toMC).toList()),
                 itemLore -> itemLore.lines().stream().map(Serialize::toAdventure).toList());
-        bind(ItemDataType.POTION_CONTENTS, DataComponents.POTION_CONTENTS, new PotionDataConverter());
-        bind(ItemDataType.DYED_COLOR, DataComponents.DYED_COLOR, MinecraftColorUtil::toDyedItemColor, MinecraftColorUtil::fromDyedItemColor);
+        bind(
+                ItemDataType.POTION_CONTENTS,
+                DataComponents.POTION_CONTENTS,
+                new PotionDataConverter());
+        bind(
+                ItemDataType.DYED_COLOR,
+                DataComponents.DYED_COLOR,
+                MinecraftColorUtil::toDyedItemColor,
+                MinecraftColorUtil::fromDyedItemColor);
 
-        bind(ItemDataType.ATTRIBUTE_MODIFIERS, DataComponents.ATTRIBUTE_MODIFIERS, new AttributeModifierConverter());
-        bind(ItemDataType.UNBREAKABLE, DataComponents.UNBREAKABLE,
-                b -> Unit.INSTANCE, u -> true);
+        bind(
+                ItemDataType.ATTRIBUTE_MODIFIERS,
+                DataComponents.ATTRIBUTE_MODIFIERS,
+                new AttributeModifierConverter());
+        bind(ItemDataType.UNBREAKABLE, DataComponents.UNBREAKABLE, b -> Unit.INSTANCE, u -> true);
 
-        var enchantmentConverter = new EnchantmentConverter(MinecraftItemStackHelper::getRegistryAccess);
+        var enchantmentConverter =
+                new EnchantmentConverter(MinecraftItemStackHelper::getRegistryAccess);
         bind(ItemDataType.ENCHANTMENTS, DataComponents.ENCHANTMENTS, enchantmentConverter);
-        bind(ItemDataType.STORED_ENCHANTMENTS, DataComponents.STORED_ENCHANTMENTS, enchantmentConverter);
+        bind(
+                ItemDataType.STORED_ENCHANTMENTS,
+                DataComponents.STORED_ENCHANTMENTS,
+                enchantmentConverter);
         bind(ItemDataType.EQUIPPABLE, DataComponents.EQUIPPABLE, new EquippableConverter());
-        bind(ItemDataType.TRIM, DataComponents.TRIM, new ArmorTrimConverter(MinecraftItemStackHelper::getRegistryAccess));
+        bind(
+                ItemDataType.TRIM,
+                DataComponents.TRIM,
+                new ArmorTrimConverter(MinecraftItemStackHelper::getRegistryAccess));
     }
 
     // -- Creation --
@@ -184,7 +210,10 @@ public class MinecraftItemStackHelper implements IItemStackHelper {
         ItemStack itemStack = (ItemStack) stack;
         DataComponentType<?> mcType = resolveNativeType(type);
         if (mcType == null) return;
-        var tooltip = itemStack.getOrDefault(DataComponents.TOOLTIP_DISPLAY, new TooltipDisplay(false, new LinkedHashSet<>()));
+        var tooltip =
+                itemStack.getOrDefault(
+                        DataComponents.TOOLTIP_DISPLAY,
+                        new TooltipDisplay(false, new LinkedHashSet<>()));
         itemStack.set(DataComponents.TOOLTIP_DISPLAY, tooltip.withHidden(mcType, true));
     }
 
@@ -192,9 +221,10 @@ public class MinecraftItemStackHelper implements IItemStackHelper {
     public void hideTooltip(Object stack) {
         ItemStack itemStack = (ItemStack) stack;
         var existing = itemStack.get(DataComponents.TOOLTIP_DISPLAY);
-        var hiddenSet = existing != null
-                ? new LinkedHashSet<>(existing.hiddenComponents())
-                : new LinkedHashSet<DataComponentType<?>>();
+        var hiddenSet =
+                existing != null
+                        ? new LinkedHashSet<>(existing.hiddenComponents())
+                        : new LinkedHashSet<DataComponentType<?>>();
         itemStack.set(DataComponents.TOOLTIP_DISPLAY, new TooltipDisplay(true, hiddenSet));
     }
 
@@ -262,7 +292,8 @@ public class MinecraftItemStackHelper implements IItemStackHelper {
         if (nativePlayer instanceof GameProfile gameProfile) {
             profile = gameProfile;
         } else {
-            net.minecraft.world.entity.player.Player player = (net.minecraft.world.entity.player.Player) nativePlayer;
+            net.minecraft.world.entity.player.Player player =
+                    (net.minecraft.world.entity.player.Player) nativePlayer;
             profile = player.getGameProfile();
         }
         itemStack.set(DataComponents.PROFILE, ResolvableProfile.createResolved(profile));

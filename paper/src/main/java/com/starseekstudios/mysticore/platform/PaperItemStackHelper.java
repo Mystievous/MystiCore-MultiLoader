@@ -17,15 +17,14 @@ import io.papermc.paper.datacomponent.item.ResolvableProfile;
 import io.papermc.paper.datacomponent.item.TooltipDisplay;
 import io.papermc.paper.registry.RegistryAccess;
 import io.papermc.paper.registry.RegistryKey;
+import java.util.*;
+import java.util.function.Function;
 import net.kyori.adventure.key.Key;
 import org.bukkit.NamespacedKey;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.ItemType;
 import org.bukkit.persistence.PersistentDataType;
-
-import java.util.*;
-import java.util.function.Function;
 
 @SuppressWarnings("UnstableApiUsage")
 public class PaperItemStackHelper implements IItemStackHelper {
@@ -39,8 +38,7 @@ public class PaperItemStackHelper implements IItemStackHelper {
     private record Binding<T, N>(
             DataComponentType.Valued<N> nativeType,
             Function<T, N> toNative,
-            Function<N, T> fromNative
-    ) {
+            Function<N, T> fromNative) {
         Optional<T> get(ItemStack stack) {
             N val = stack.getData(nativeType);
             return val == null ? Optional.empty() : Optional.of(fromNative.apply(val));
@@ -57,13 +55,18 @@ public class PaperItemStackHelper implements IItemStackHelper {
 
     private static final Map<ItemDataType<?>, Binding<?, ?>> BINDINGS = new HashMap<>();
 
-    private static <T, N> void bind(ItemDataType<T> type, DataComponentType.Valued<N> nativeType,
-                                    Function<T, N> toNative, Function<N, T> fromNative) {
+    private static <T, N> void bind(
+            ItemDataType<T> type,
+            DataComponentType.Valued<N> nativeType,
+            Function<T, N> toNative,
+            Function<N, T> fromNative) {
         BINDINGS.put(type, new Binding<>(nativeType, toNative, fromNative));
     }
 
-    private static <T, N> void bind(ItemDataType<T> type, DataComponentType.Valued<N> nativeType,
-                                    DataConverter<T, N> converter) {
+    private static <T, N> void bind(
+            ItemDataType<T> type,
+            DataComponentType.Valued<N> nativeType,
+            DataConverter<T, N> converter) {
         BINDINGS.put(type, new Binding<>(nativeType, converter::encode, converter::decode));
     }
 
@@ -76,16 +79,31 @@ public class PaperItemStackHelper implements IItemStackHelper {
         direct(ItemDataType.CUSTOM_NAME, DataComponentTypes.CUSTOM_NAME);
         direct(ItemDataType.ITEM_MODEL, DataComponentTypes.ITEM_MODEL);
         direct(ItemDataType.MAX_STACK_SIZE, DataComponentTypes.MAX_STACK_SIZE);
-        direct(ItemDataType.ENCHANTMENT_GLINT_OVERRIDE, DataComponentTypes.ENCHANTMENT_GLINT_OVERRIDE);
+        direct(
+                ItemDataType.ENCHANTMENT_GLINT_OVERRIDE,
+                DataComponentTypes.ENCHANTMENT_GLINT_OVERRIDE);
 
         bind(ItemDataType.LORE, DataComponentTypes.LORE, ItemLore::lore, ItemLore::lines);
-        bind(ItemDataType.POTION_CONTENTS, DataComponentTypes.POTION_CONTENTS, new PotionDataConverter());
-        bind(ItemDataType.DYED_COLOR, DataComponentTypes.DYED_COLOR, PaperColorUtil::toDyedItemColor, PaperColorUtil::fromDyedItemColor);
+        bind(
+                ItemDataType.POTION_CONTENTS,
+                DataComponentTypes.POTION_CONTENTS,
+                new PotionDataConverter());
+        bind(
+                ItemDataType.DYED_COLOR,
+                DataComponentTypes.DYED_COLOR,
+                PaperColorUtil::toDyedItemColor,
+                PaperColorUtil::fromDyedItemColor);
 
-        bind(ItemDataType.ATTRIBUTE_MODIFIERS, DataComponentTypes.ATTRIBUTE_MODIFIERS, new AttributeModifierConverter());
+        bind(
+                ItemDataType.ATTRIBUTE_MODIFIERS,
+                DataComponentTypes.ATTRIBUTE_MODIFIERS,
+                new AttributeModifierConverter());
         var enchantmentConverter = new EnchantmentConverter();
         bind(ItemDataType.ENCHANTMENTS, DataComponentTypes.ENCHANTMENTS, enchantmentConverter);
-        bind(ItemDataType.STORED_ENCHANTMENTS, DataComponentTypes.STORED_ENCHANTMENTS, enchantmentConverter);
+        bind(
+                ItemDataType.STORED_ENCHANTMENTS,
+                DataComponentTypes.STORED_ENCHANTMENTS,
+                enchantmentConverter);
         bind(ItemDataType.EQUIPPABLE, DataComponentTypes.EQUIPPABLE, new EquippableConverter());
         bind(ItemDataType.TRIM, DataComponentTypes.TRIM, new ArmorTrimConverter());
     }
@@ -199,13 +217,17 @@ public class PaperItemStackHelper implements IItemStackHelper {
     @Override
     public void setBooleanTag(Object stack, Key key, boolean value) {
         ItemStack itemStack = (ItemStack) stack;
-        itemStack.editPersistentDataContainer(data -> data.set(keyToNamespacedKey(key), PersistentDataType.BOOLEAN, value));
+        itemStack.editPersistentDataContainer(
+                data -> data.set(keyToNamespacedKey(key), PersistentDataType.BOOLEAN, value));
     }
 
     @Override
     public Optional<Boolean> getBooleanTag(Object stack, Key key) {
         ItemStack itemStack = (ItemStack) stack;
-        return Optional.ofNullable(itemStack.getPersistentDataContainer().get(keyToNamespacedKey(key), PersistentDataType.BOOLEAN));
+        return Optional.ofNullable(
+                itemStack
+                        .getPersistentDataContainer()
+                        .get(keyToNamespacedKey(key), PersistentDataType.BOOLEAN));
     }
 
     @Override
@@ -217,25 +239,33 @@ public class PaperItemStackHelper implements IItemStackHelper {
     @Override
     public void setStringTag(Object stack, Key key, String value) {
         ItemStack itemStack = (ItemStack) stack;
-        itemStack.editPersistentDataContainer(data -> data.set(keyToNamespacedKey(key), PersistentDataType.STRING, value));
+        itemStack.editPersistentDataContainer(
+                data -> data.set(keyToNamespacedKey(key), PersistentDataType.STRING, value));
     }
 
     @Override
     public Optional<String> getStringTag(Object stack, Key key) {
         ItemStack itemStack = (ItemStack) stack;
-        return Optional.ofNullable(itemStack.getPersistentDataContainer().get(keyToNamespacedKey(key), PersistentDataType.STRING));
+        return Optional.ofNullable(
+                itemStack
+                        .getPersistentDataContainer()
+                        .get(keyToNamespacedKey(key), PersistentDataType.STRING));
     }
 
     @Override
     public void setIntTag(Object stack, Key key, int value) {
         ItemStack itemStack = (ItemStack) stack;
-        itemStack.editPersistentDataContainer(data -> data.set(keyToNamespacedKey(key), PersistentDataType.INTEGER, value));
+        itemStack.editPersistentDataContainer(
+                data -> data.set(keyToNamespacedKey(key), PersistentDataType.INTEGER, value));
     }
 
     @Override
     public Optional<Integer> getIntTag(Object stack, Key key) {
         ItemStack itemStack = (ItemStack) stack;
-        return Optional.ofNullable(itemStack.getPersistentDataContainer().get(keyToNamespacedKey(key), PersistentDataType.INTEGER));
+        return Optional.ofNullable(
+                itemStack
+                        .getPersistentDataContainer()
+                        .get(keyToNamespacedKey(key), PersistentDataType.INTEGER));
     }
 
     // -- Skull --
@@ -244,7 +274,9 @@ public class PaperItemStackHelper implements IItemStackHelper {
     public void setPlayerProfile(Object stack, PlayerWrapper playerWrapper) {
         ItemStack itemStack = (ItemStack) stack;
         OfflinePlayer player = playerWrapper.getNative();
-        itemStack.setData(DataComponentTypes.PROFILE, ResolvableProfile.resolvableProfile(player.getPlayerProfile()));
+        itemStack.setData(
+                DataComponentTypes.PROFILE,
+                ResolvableProfile.resolvableProfile(player.getPlayerProfile()));
     }
 
     @Override

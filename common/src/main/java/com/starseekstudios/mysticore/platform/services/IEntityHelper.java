@@ -4,11 +4,10 @@ import com.starseekstudios.mysticore.platform.services.item.data.EquipmentSlot;
 import com.starseekstudios.mysticore.platform.util.EntityWrapper;
 import com.starseekstudios.mysticore.platform.util.ItemStackWrapper;
 import com.starseekstudios.mysticore.platform.util.LocationWrapper;
-import net.kyori.adventure.key.Key;
-import net.kyori.adventure.text.Component;
-
 import java.util.Collection;
 import java.util.UUID;
+import net.kyori.adventure.key.Key;
+import net.kyori.adventure.text.Component;
 
 public interface IEntityHelper {
 
@@ -58,7 +57,13 @@ public interface IEntityHelper {
 
     void setEquipment(Object nativeEntity, EquipmentSlot slot, ItemStackWrapper item);
 
-    void addEffect(Object nativeEntity, Key effectType, int durationTicks, int amplifier, boolean showParticles, boolean showIcon);
+    void addEffect(
+            Object nativeEntity,
+            Key effectType,
+            int durationTicks,
+            int amplifier,
+            boolean showParticles,
+            boolean showIcon);
 
     boolean hasEffect(Object nativeEntity, Key effectType);
 
@@ -150,8 +155,15 @@ public interface IEntityHelper {
 
     void setMannequinProfile(Object nativeEntity, UUID uuid, String name);
 
-    void setMannequinSkinParts(Object nativeEntity, boolean cape, boolean hat, boolean jacket,
-                               boolean leftSleeve, boolean rightSleeve, boolean leftPants, boolean rightPants);
+    void setMannequinSkinParts(
+            Object nativeEntity,
+            boolean cape,
+            boolean hat,
+            boolean jacket,
+            boolean leftSleeve,
+            boolean rightSleeve,
+            boolean leftPants,
+            boolean rightPants);
 
     void setMannequinImmovable(Object nativeEntity, boolean immovable);
 

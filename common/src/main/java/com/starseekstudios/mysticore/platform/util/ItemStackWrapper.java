@@ -2,13 +2,12 @@ package com.starseekstudios.mysticore.platform.util;
 
 import com.starseekstudios.mysticore.platform.Services;
 import com.starseekstudios.mysticore.platform.services.item.ItemDataType;
-import net.kyori.adventure.key.Key;
-import net.kyori.adventure.text.Component;
-
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import net.kyori.adventure.key.Key;
+import net.kyori.adventure.text.Component;
 
 public class ItemStackWrapper {
 

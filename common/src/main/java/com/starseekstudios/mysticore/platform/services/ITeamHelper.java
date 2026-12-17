@@ -1,12 +1,11 @@
 package com.starseekstudios.mysticore.platform.services;
 
 import com.starseekstudios.mysticore.platform.util.TeamWrapper;
-import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.format.NamedTextColor;
-
 import java.util.Collection;
 import java.util.Optional;
 import java.util.Set;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
 
 public interface ITeamHelper {
 

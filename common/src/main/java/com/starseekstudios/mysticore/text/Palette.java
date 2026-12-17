@@ -4,9 +4,8 @@ import com.starseekstudios.mysticore.platform.Services;
 import de.exlll.configlib.Comment;
 import de.exlll.configlib.Configuration;
 import de.exlll.configlib.YamlConfigurations;
-import net.kyori.adventure.text.format.NamedTextColor;
-
 import java.nio.file.Path;
+import net.kyori.adventure.text.format.NamedTextColor;
 
 public class Palette {
 
@@ -18,7 +17,8 @@ public class Palette {
     public static void reloadColors() {
 
         Path configPath = Services.PLATFORM.getConfigPath().resolve("palette.yml");
-        PaletteConfiguration config = YamlConfigurations.update(configPath, PaletteConfiguration.class);
+        PaletteConfiguration config =
+                YamlConfigurations.update(configPath, PaletteConfiguration.class);
 
         PRIMARY = new Color(config.primary);
         SECONDARY = new Color(config.secondary);
@@ -30,11 +30,10 @@ public class Palette {
     public static class PaletteConfiguration {
         @Comment("Colors are hex strings.")
         public String primary = Integer.toHexString(0x44b9ad);
+
         public String secondary = Integer.toHexString(0x6c8784);
         public String negative = Integer.toHexString(0xAA0000);
 
         public String disabled = Integer.toHexString(0x8e8e8e);
-
     }
-
 }

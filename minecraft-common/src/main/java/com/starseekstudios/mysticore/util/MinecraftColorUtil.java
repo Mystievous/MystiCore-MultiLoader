@@ -12,5 +12,4 @@ public class MinecraftColorUtil {
     public static Color fromDyedItemColor(DyedItemColor dyedItemColor) {
         return new Color(dyedItemColor.rgb());
     }
-
 }

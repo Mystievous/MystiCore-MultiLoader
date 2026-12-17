@@ -3,7 +3,6 @@ package com.starseekstudios.mysticore.text;
 import org.jetbrains.annotations.NotNull;
 
 public enum DefaultFontInfo {
-
     A('A', 5),
     a('a', 5),
     B('B', 5),
@@ -114,7 +113,7 @@ public enum DefaultFontInfo {
     }
 
     public int getWidth() {
-        return this.width +1;
+        return this.width + 1;
     }
 
     public static DefaultFontInfo getDefaultFontInfo(char c) {
@@ -126,6 +125,7 @@ public enum DefaultFontInfo {
 
     /**
      * Returns the string length in Pixels
+     *
      * @param s input string
      * @return the length
      */

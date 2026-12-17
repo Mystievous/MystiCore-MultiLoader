@@ -1,12 +1,11 @@
 package com.starseekstudios.mysticore.gui.widgets;
 
 import com.starseekstudios.mysticore.gui.Gui;
+import java.util.*;
+import java.util.function.Consumer;
 import net.kyori.adventure.key.Key;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Vector2i;
-
-import java.util.*;
-import java.util.function.Consumer;
 
 public abstract class Widget implements Cloneable {
 
@@ -22,9 +21,8 @@ public abstract class Widget implements Cloneable {
     }
 
     /**
-     * Adds a consumer to run on reload.
-     * Puts it at the *beginning* of the list,
-     * so it will run before any previously set ones.
+     * Adds a consumer to run on reload. Puts it at the *beginning* of the list, so it will run
+     * before any previously set ones.
      *
      * @param onReload Consumer to add to the list.
      */
@@ -44,7 +42,8 @@ public abstract class Widget implements Cloneable {
         return Optional.empty();
     }
 
-    public <T extends Widget> Optional<? extends T> getLabeledWidget(Class<T> widgetClass, Key key) {
+    public <T extends Widget> Optional<? extends T> getLabeledWidget(
+            Class<T> widgetClass, Key key) {
         Optional<? extends Widget> labeledWidget = getLabeledWidget(key);
         if (labeledWidget.isEmpty()) {
             return Optional.empty();
@@ -131,7 +130,10 @@ public abstract class Widget implements Cloneable {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
         Widget widget = (Widget) o;
-        return Objects.equals(guiHandler, widget.guiHandler) && Objects.equals(size, widget.size) && Objects.equals(reloadCallbacks, widget.reloadCallbacks) && Objects.equals(label, widget.label);
+        return Objects.equals(guiHandler, widget.guiHandler)
+                && Objects.equals(size, widget.size)
+                && Objects.equals(reloadCallbacks, widget.reloadCallbacks)
+                && Objects.equals(label, widget.label);
     }
 
     @Override

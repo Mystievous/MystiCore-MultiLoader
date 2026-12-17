@@ -16,8 +16,7 @@ public class MysticoreCommon {
                 new HelloCommand(),
                 new MysticoreCommand(),
                 new WandCommand(),
-                new GuiCommand()
-        );
+                new GuiCommand());
 
         CustomItems.register();
         Palette.reloadColors();

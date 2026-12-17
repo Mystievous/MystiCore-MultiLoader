@@ -1,13 +1,12 @@
 package com.starseekstudios.mysticore.gui.widgets;
 
 import com.starseekstudios.mysticore.gui.Gui;
-import net.kyori.adventure.key.Key;
-import org.joml.Vector2i;
-
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import net.kyori.adventure.key.Key;
+import org.joml.Vector2i;
 
 public class FrameMultiplexerWidget extends Widget {
 

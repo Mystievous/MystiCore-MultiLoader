@@ -6,17 +6,16 @@ import com.starseekstudios.mysticore.platform.services.ITeamHelper;
 import com.starseekstudios.mysticore.platform.services.Visibility;
 import com.starseekstudios.mysticore.platform.util.TeamWrapper;
 import com.starseekstudios.mysticore.text.Serialize;
+import java.util.Collection;
+import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Collectors;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.minecraft.ChatFormatting;
 import net.minecraft.world.scores.PlayerTeam;
 import net.minecraft.world.scores.Scoreboard;
 import net.minecraft.world.scores.Team;
-
-import java.util.Collection;
-import java.util.Optional;
-import java.util.Set;
-import java.util.stream.Collectors;
 
 public class MinecraftTeamHelper implements ITeamHelper {
 

@@ -13,7 +13,12 @@ public class ClickContext {
     private final InventoryHandler inventoryHandler;
     private boolean cancelled = true;
 
-    public ClickContext(int slot, PlayerWrapper player, @Nullable ItemStackWrapper currentItem, ClickType clickType, InventoryHandler inventoryHandler) {
+    public ClickContext(
+            int slot,
+            PlayerWrapper player,
+            @Nullable ItemStackWrapper currentItem,
+            ClickType clickType,
+            InventoryHandler inventoryHandler) {
         this.slot = slot;
         this.player = player;
         this.currentItem = currentItem;

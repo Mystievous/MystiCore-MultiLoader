@@ -1,7 +1,6 @@
 package com.starseekstudios.mysticore.platform.util;
 
 import com.starseekstudios.mysticore.platform.Services;
-
 import java.util.Optional;
 
 public class ProjectileWrapper extends EntityWrapper {

@@ -4,18 +4,15 @@ import com.starseekstudios.mysticore.platform.services.IWorldHelper;
 import com.starseekstudios.mysticore.platform.util.LocationWrapper;
 import com.starseekstudios.mysticore.platform.util.PlayerWrapper;
 import com.starseekstudios.mysticore.platform.util.WorldWrapper;
-import io.papermc.paper.registry.RegistryAccess;
-import io.papermc.paper.registry.RegistryKey;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Optional;
 import net.kyori.adventure.key.Key;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.NamespacedKey;
 import org.bukkit.World;
 import org.bukkit.entity.Player;
-
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.Optional;
 
 public class PaperWorldHelper implements IWorldHelper {
 
@@ -64,7 +61,13 @@ public class PaperWorldHelper implements IWorldHelper {
         World world = (World) nativeWorld;
         Location spawn = world.getSpawnLocation();
         Key worldKey = world.key();
-        return new LocationWrapper(worldKey, spawn.getX(), spawn.getY(), spawn.getZ(), spawn.getYaw(), spawn.getPitch());
+        return new LocationWrapper(
+                worldKey,
+                spawn.getX(),
+                spawn.getY(),
+                spawn.getZ(),
+                spawn.getYaw(),
+                spawn.getPitch());
     }
 
     @Override

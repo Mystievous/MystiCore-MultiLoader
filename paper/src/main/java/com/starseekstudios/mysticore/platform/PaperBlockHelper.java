@@ -13,9 +13,14 @@ public class PaperBlockHelper implements IBlockHelper {
 
     @Override
     public Key getBlockType(LocationWrapper location) {
-        World world = location.getWorld().orElseThrow(
-                () -> new IllegalArgumentException("Unknown world: " + location.worldKey())).getNative();
-        Block block = world.getBlockAt(location.getBlockX(), location.getBlockY(), location.getBlockZ());
+        World world =
+                location.getWorld()
+                        .orElseThrow(() ->
+                                new IllegalArgumentException(
+                                        "Unknown world: " + location.worldKey()))
+                        .getNative();
+        Block block =
+                world.getBlockAt(location.getBlockX(), location.getBlockY(), location.getBlockZ());
         return block.getType().getKey();
     }
 
@@ -26,9 +31,14 @@ public class PaperBlockHelper implements IBlockHelper {
 
     @Override
     public void setBlockType(LocationWrapper location, Key blockType, boolean applyPhysics) {
-        World world = location.getWorld().orElseThrow(
-                () -> new IllegalArgumentException("Unknown world: " + location.worldKey())).getNative();
-        Block block = world.getBlockAt(location.getBlockX(), location.getBlockY(), location.getBlockZ());
+        World world =
+                location.getWorld()
+                        .orElseThrow(() ->
+                                new IllegalArgumentException(
+                                        "Unknown world: " + location.worldKey()))
+                        .getNative();
+        Block block =
+                world.getBlockAt(location.getBlockX(), location.getBlockY(), location.getBlockZ());
         var registry = RegistryAccess.registryAccess().getRegistry(RegistryKey.BLOCK);
         BlockType type = registry.get(blockType);
         if (type == null) {

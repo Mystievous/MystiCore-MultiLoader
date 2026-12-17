@@ -14,7 +14,8 @@ public class BlockDisplayWrapper extends DisplayWrapper {
     }
 
     public static BlockDisplayWrapper spawn(LocationWrapper location, Key blockType) {
-        EntityWrapper entity = Services.ENTITY.spawnEntity(location, Key.key("minecraft:block_display"));
+        EntityWrapper entity =
+                Services.ENTITY.spawnEntity(location, Key.key("minecraft:block_display"));
         BlockDisplayWrapper display = new BlockDisplayWrapper(entity.getNative());
         display.setBlock(blockType);
         return display;

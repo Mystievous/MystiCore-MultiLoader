@@ -3,22 +3,20 @@ package com.starseekstudios.mysticore.gui.widgets;
 import com.starseekstudios.mysticore.Constants;
 import com.starseekstudios.mysticore.platform.services.inventory.ClickContext;
 import com.starseekstudios.mysticore.platform.util.ItemStackWrapper;
-import net.kyori.adventure.key.Key;
-import org.jetbrains.annotations.Nullable;
-import org.joml.Vector2i;
-
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Consumer;
+import net.kyori.adventure.key.Key;
+import org.jetbrains.annotations.Nullable;
+import org.joml.Vector2i;
 
 public class ItemWidget extends Widget {
 
     // -- Helpers --
 
-    public record ClickAction(UUID id, Consumer<ClickContext> onClick) {
-    }
+    public record ClickAction(UUID id, Consumer<ClickContext> onClick) {}
 
     public static final Key ACTION_KEY = Key.key(Constants.MOD_ID, "gui-action-id");
 
@@ -37,8 +35,7 @@ public class ItemWidget extends Widget {
 
     private ItemStackWrapper item;
 
-    @Nullable
-    private ClickAction clickAction;
+    @Nullable private ClickAction clickAction;
 
     public ItemWidget(ItemStackWrapper item) {
         this.item = item;
@@ -91,5 +88,4 @@ public class ItemWidget extends Widget {
 
         return widget;
     }
-
 }

@@ -2,7 +2,6 @@ package com.starseekstudios.mysticore.platform.services;
 
 import com.starseekstudios.mysticore.platform.util.IPlayerIdentity;
 import com.starseekstudios.mysticore.platform.util.PlayerWrapper;
-
 import java.nio.file.Path;
 import java.util.Collection;
 import java.util.Optional;
@@ -25,34 +24,22 @@ public interface IPlatformHelper {
      */
     boolean isModLoaded(String modId);
 
-    /**
-     * Returns all online players.
-     */
+    /** Returns all online players. */
     Collection<PlayerWrapper> getOnlinePlayers();
 
-    /**
-     * Returns all players (online and offline).
-     */
+    /** Returns all players (online and offline). */
     Collection<IPlayerIdentity> getAllPlayers();
 
-    /**
-     * Gets a player by UUID (online or offline).
-     */
+    /** Gets a player by UUID (online or offline). */
     Optional<IPlayerIdentity> getPlayer(UUID uuid);
 
-    /**
-     * Gets a player by name (online or offline).
-     */
+    /** Gets a player by name (online or offline). */
     Optional<IPlayerIdentity> getPlayer(String name);
 
-    /**
-     * Gets an online player by UUID.
-     */
+    /** Gets an online player by UUID. */
     Optional<PlayerWrapper> getOnlinePlayer(UUID uuid);
 
-    /**
-     * Gets an online player by name.
-     */
+    /** Gets an online player by name. */
     Optional<PlayerWrapper> getOnlinePlayer(String name);
 
     /**

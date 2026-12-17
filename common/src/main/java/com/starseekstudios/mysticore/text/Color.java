@@ -58,5 +58,4 @@ public class Color extends Number implements RGBLike {
     public @Range(from = 0L, to = 255L) int blue() {
         return toAdventureColor().blue();
     }
-
 }

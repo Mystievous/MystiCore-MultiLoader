@@ -1,5 +1,8 @@
 package com.starseekstudios.mysticore.platform;
 
+import static com.starseekstudios.mysticore.text.Serialize.toAdventure;
+import static com.starseekstudios.mysticore.text.Serialize.toMC;
+
 import com.mojang.authlib.GameProfile;
 import com.starseekstudios.mysticore.MysticoreMinecraft;
 import com.starseekstudios.mysticore.platform.services.Billboard;
@@ -9,6 +12,11 @@ import com.starseekstudios.mysticore.platform.services.item.data.EquipmentSlot;
 import com.starseekstudios.mysticore.platform.util.EntityWrapper;
 import com.starseekstudios.mysticore.platform.util.ItemStackWrapper;
 import com.starseekstudios.mysticore.platform.util.LocationWrapper;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
 import net.minecraft.core.Holder;
@@ -20,33 +28,24 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.entity.Avatar;
 import net.minecraft.world.entity.Display;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.decoration.ArmorStand;
-import net.minecraft.world.entity.item.ItemEntity;
-import net.minecraft.world.entity.Avatar;
-import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.decoration.Mannequin;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.PlayerModelPart;
-import net.minecraft.world.item.component.ResolvableProfile;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.ResolvableProfile;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.Optional;
-import java.util.Set;
-import java.util.UUID;
-
-import static com.starseekstudios.mysticore.text.Serialize.toAdventure;
-import static com.starseekstudios.mysticore.text.Serialize.toMC;
 
 public class MinecraftEntityHelper implements IEntityHelper {
 
@@ -101,14 +100,28 @@ public class MinecraftEntityHelper implements IEntityHelper {
         Entity entity = (Entity) nativeEntity;
         ServerLevel level = (ServerLevel) entity.level();
         Key worldKey = identifierToKey(level.dimension().identifier());
-        return new LocationWrapper(worldKey, entity.getX(), entity.getY(), entity.getZ(), entity.getYRot(), entity.getXRot());
+        return new LocationWrapper(
+                worldKey,
+                entity.getX(),
+                entity.getY(),
+                entity.getZ(),
+                entity.getYRot(),
+                entity.getXRot());
     }
 
     @Override
     public void teleport(Object nativeEntity, LocationWrapper location) {
         Entity entity = (Entity) nativeEntity;
         ServerLevel targetLevel = getLevel(location);
-        entity.teleportTo(targetLevel, location.x(), location.y(), location.z(), Set.of(), location.yaw(), location.pitch(), false);
+        entity.teleportTo(
+                targetLevel,
+                location.x(),
+                location.y(),
+                location.z(),
+                Set.of(),
+                location.yaw(),
+                location.pitch(),
+                false);
     }
 
     @Override
@@ -203,13 +216,24 @@ public class MinecraftEntityHelper implements IEntityHelper {
     }
 
     @Override
-    public void addEffect(Object nativeEntity, Key effectType, int durationTicks, int amplifier, boolean showParticles, boolean showIcon) {
+    public void addEffect(
+            Object nativeEntity,
+            Key effectType,
+            int durationTicks,
+            int amplifier,
+            boolean showParticles,
+            boolean showIcon) {
         LivingEntity living = (LivingEntity) nativeEntity;
         Identifier effectId = keyToIdentifier(effectType);
         ResourceKey<MobEffect> effectKey = ResourceKey.create(Registries.MOB_EFFECT, effectId);
-        Optional<Holder.Reference<MobEffect>> holderOpt = BuiltInRegistries.MOB_EFFECT.get(effectKey);
-        Holder<MobEffect> holder = holderOpt.orElseThrow(() -> new IllegalArgumentException("Unknown effect: " + effectType));
-        living.addEffect(new MobEffectInstance(holder, durationTicks, amplifier, false, showParticles, showIcon));
+        Optional<Holder.Reference<MobEffect>> holderOpt =
+                BuiltInRegistries.MOB_EFFECT.get(effectKey);
+        Holder<MobEffect> holder =
+                holderOpt.orElseThrow(
+                        () -> new IllegalArgumentException("Unknown effect: " + effectType));
+        living.addEffect(
+                new MobEffectInstance(
+                        holder, durationTicks, amplifier, false, showParticles, showIcon));
     }
 
     @Override
@@ -217,7 +241,8 @@ public class MinecraftEntityHelper implements IEntityHelper {
         LivingEntity living = (LivingEntity) nativeEntity;
         Identifier effectId = keyToIdentifier(effectType);
         ResourceKey<MobEffect> effectKey = ResourceKey.create(Registries.MOB_EFFECT, effectId);
-        Optional<Holder.Reference<MobEffect>> holderOpt = BuiltInRegistries.MOB_EFFECT.get(effectKey);
+        Optional<Holder.Reference<MobEffect>> holderOpt =
+                BuiltInRegistries.MOB_EFFECT.get(effectKey);
         return holderOpt.isPresent() && living.hasEffect(holderOpt.get());
     }
 
@@ -240,7 +265,9 @@ public class MinecraftEntityHelper implements IEntityHelper {
     public EntityWrapper spawnEntity(LocationWrapper location, Key entityType) {
         ServerLevel level = getLevel(location);
         Optional<EntityType<?>> typeOpt = EntityType.byString(entityType.asString());
-        EntityType<?> type = typeOpt.orElseThrow(() -> new IllegalArgumentException("Unknown entity type: " + entityType));
+        EntityType<?> type =
+                typeOpt.orElseThrow(
+                        () -> new IllegalArgumentException("Unknown entity type: " + entityType));
         Entity entity = type.create(level, EntitySpawnReason.COMMAND);
         if (entity == null) {
             throw new IllegalStateException("Failed to create entity: " + entityType);
@@ -272,16 +299,17 @@ public class MinecraftEntityHelper implements IEntityHelper {
     @Override
     public float[] getArmorStandPose(Object nativeEntity, String part) {
         ArmorStand stand = (ArmorStand) nativeEntity;
-        net.minecraft.core.Rotations pose = switch (part) {
-            case "head" -> stand.getHeadPose();
-            case "body" -> stand.getBodyPose();
-            case "left_arm" -> stand.getLeftArmPose();
-            case "right_arm" -> stand.getRightArmPose();
-            case "left_leg" -> stand.getLeftLegPose();
-            case "right_leg" -> stand.getRightLegPose();
-            default -> throw new IllegalArgumentException("Unknown pose part: " + part);
-        };
-        return new float[]{pose.x(), pose.y(), pose.z()};
+        net.minecraft.core.Rotations pose =
+                switch (part) {
+                    case "head" -> stand.getHeadPose();
+                    case "body" -> stand.getBodyPose();
+                    case "left_arm" -> stand.getLeftArmPose();
+                    case "right_arm" -> stand.getRightArmPose();
+                    case "left_leg" -> stand.getLeftLegPose();
+                    case "right_leg" -> stand.getRightLegPose();
+                    default -> throw new IllegalArgumentException("Unknown pose part: " + part);
+                };
+        return new float[] {pose.x(), pose.y(), pose.z()};
     }
 
     @Override
@@ -358,12 +386,13 @@ public class MinecraftEntityHelper implements IEntityHelper {
     @Override
     public void setDisplayBillboard(Object nativeEntity, Billboard billboard) {
         Display display = (Display) nativeEntity;
-        Display.BillboardConstraints constraints = switch (billboard) {
-            case FIXED -> Display.BillboardConstraints.FIXED;
-            case VERTICAL -> Display.BillboardConstraints.VERTICAL;
-            case HORIZONTAL -> Display.BillboardConstraints.HORIZONTAL;
-            case CENTER -> Display.BillboardConstraints.CENTER;
-        };
+        Display.BillboardConstraints constraints =
+                switch (billboard) {
+                    case FIXED -> Display.BillboardConstraints.FIXED;
+                    case VERTICAL -> Display.BillboardConstraints.VERTICAL;
+                    case HORIZONTAL -> Display.BillboardConstraints.HORIZONTAL;
+                    case CENTER -> Display.BillboardConstraints.CENTER;
+                };
         display.setBillboardConstraints(constraints);
     }
 
@@ -515,8 +544,15 @@ public class MinecraftEntityHelper implements IEntityHelper {
     }
 
     @Override
-    public void setMannequinSkinParts(Object nativeEntity, boolean cape, boolean hat, boolean jacket,
-                                       boolean leftSleeve, boolean rightSleeve, boolean leftPants, boolean rightPants) {
+    public void setMannequinSkinParts(
+            Object nativeEntity,
+            boolean cape,
+            boolean hat,
+            boolean jacket,
+            boolean leftSleeve,
+            boolean rightSleeve,
+            boolean leftPants,
+            boolean rightPants) {
         Mannequin mannequin = (Mannequin) nativeEntity;
         byte parts = 0;
         if (cape) parts |= PlayerModelPart.CAPE.getMask();

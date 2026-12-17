@@ -3,16 +3,15 @@ package com.starseekstudios.mysticore;
 import com.starseekstudios.mysticore.platform.util.IPlayerIdentity;
 import com.starseekstudios.mysticore.platform.util.OfflinePlayerWrapper;
 import com.starseekstudios.mysticore.platform.util.PlayerWrapper;
-import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.server.players.ProfileResolver;
-import net.minecraft.world.level.storage.LevelResource;
-
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.*;
 import java.util.stream.Stream;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.players.ProfileResolver;
+import net.minecraft.world.level.storage.LevelResource;
 
 public class MysticoreMinecraft {
 
@@ -51,8 +50,10 @@ public class MysticoreMinecraft {
                             if (onlinePlayer != null) {
                                 players.add(PlayerWrapper.of(onlinePlayer));
                             } else {
-                                profileResolver.fetchById(uuid).ifPresent(profile ->
-                                        players.add(OfflinePlayerWrapper.of(profile)));
+                                profileResolver
+                                        .fetchById(uuid)
+                                        .ifPresent(profile ->
+                                                players.add(OfflinePlayerWrapper.of(profile)));
                             }
                         } catch (IllegalArgumentException ignored) {
                         }
@@ -72,8 +73,7 @@ public class MysticoreMinecraft {
             return Optional.of(PlayerWrapper.of(onlinePlayer));
         }
 
-        return srv.services().profileResolver().fetchById(uuid)
-                .map(OfflinePlayerWrapper::of);
+        return srv.services().profileResolver().fetchById(uuid).map(OfflinePlayerWrapper::of);
     }
 
     public static Optional<IPlayerIdentity> getPlayerByName(String name) {
@@ -84,19 +84,22 @@ public class MysticoreMinecraft {
             return Optional.of(PlayerWrapper.of(onlinePlayer));
         }
 
-        return srv.services().profileResolver().fetchByName(name)
-                .map(OfflinePlayerWrapper::of);
+        return srv.services().profileResolver().fetchByName(name).map(OfflinePlayerWrapper::of);
     }
 
     public static Optional<PlayerWrapper> getOnlinePlayerByUUID(UUID uuid) {
         MinecraftServer srv = getServer();
         ServerPlayer onlinePlayer = srv.getPlayerList().getPlayer(uuid);
-        return onlinePlayer != null ? Optional.of(PlayerWrapper.of(onlinePlayer)) : Optional.empty();
+        return onlinePlayer != null
+                ? Optional.of(PlayerWrapper.of(onlinePlayer))
+                : Optional.empty();
     }
 
     public static Optional<PlayerWrapper> getOnlinePlayerByName(String name) {
         MinecraftServer srv = getServer();
         ServerPlayer onlinePlayer = srv.getPlayerList().getPlayerByName(name);
-        return onlinePlayer != null ? Optional.of(PlayerWrapper.of(onlinePlayer)) : Optional.empty();
+        return onlinePlayer != null
+                ? Optional.of(PlayerWrapper.of(onlinePlayer))
+                : Optional.empty();
     }
 }

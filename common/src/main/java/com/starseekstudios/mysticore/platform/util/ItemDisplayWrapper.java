@@ -14,7 +14,8 @@ public class ItemDisplayWrapper extends DisplayWrapper {
     }
 
     public static ItemDisplayWrapper spawn(LocationWrapper location, ItemStackWrapper item) {
-        EntityWrapper entity = Services.ENTITY.spawnEntity(location, Key.key("minecraft:item_display"));
+        EntityWrapper entity =
+                Services.ENTITY.spawnEntity(location, Key.key("minecraft:item_display"));
         ItemDisplayWrapper display = new ItemDisplayWrapper(entity.getNative());
         display.setItemStack(item);
         return display;

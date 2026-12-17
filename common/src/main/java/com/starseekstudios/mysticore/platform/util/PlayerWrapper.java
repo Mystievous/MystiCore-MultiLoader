@@ -2,11 +2,10 @@ package com.starseekstudios.mysticore.platform.util;
 
 import com.starseekstudios.mysticore.platform.Services;
 import com.starseekstudios.mysticore.platform.services.GameMode;
-import net.kyori.adventure.audience.Audience;
-import net.kyori.adventure.text.Component;
-
 import java.util.Optional;
 import java.util.UUID;
+import net.kyori.adventure.audience.Audience;
+import net.kyori.adventure.text.Component;
 
 public class PlayerWrapper extends LivingEntityWrapper implements IPlayerIdentity {
 
@@ -59,11 +58,13 @@ public class PlayerWrapper extends LivingEntityWrapper implements IPlayerIdentit
 
     public void closeGui() {
         Object openMenu = Services.INVENTORY.getOpenMenu(this);
-        Services.SCHEDULER.runLater(() -> {
-            if (Services.INVENTORY.getOpenMenu(this).equals(openMenu)) {
-                Services.INVENTORY.closeInventory(this);
-            }
-        }, 1);
+        Services.SCHEDULER.runLater(
+                () -> {
+                    if (Services.INVENTORY.getOpenMenu(this).equals(openMenu)) {
+                        Services.INVENTORY.closeInventory(this);
+                    }
+                },
+                1);
     }
 
     // --- Game mode ---

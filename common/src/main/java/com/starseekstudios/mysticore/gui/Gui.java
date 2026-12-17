@@ -6,21 +6,19 @@ import com.starseekstudios.mysticore.gui.widgets.ItemWidget;
 import com.starseekstudios.mysticore.gui.widgets.Widget;
 import com.starseekstudios.mysticore.gui.widgets.WidgetSlot;
 import com.starseekstudios.mysticore.item.UsableItemManager;
+import com.starseekstudios.mysticore.item.UsableItemManager.UsableItem;
 import com.starseekstudios.mysticore.platform.services.inventory.ClickContext;
 import com.starseekstudios.mysticore.platform.services.inventory.InventoryHandler;
 import com.starseekstudios.mysticore.platform.util.InventoryWrapper;
 import com.starseekstudios.mysticore.platform.util.ItemStackWrapper;
 import com.starseekstudios.mysticore.platform.util.PlayerWrapper;
+import java.util.*;
+import java.util.function.Consumer;
+import java.util.function.Supplier;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
 import org.jetbrains.annotations.NotNull;
 import org.joml.Vector2i;
-
-import java.util.*;
-import java.util.function.Consumer;
-import java.util.function.Supplier;
-
-import com.starseekstudios.mysticore.item.UsableItemManager.UsableItem;
 
 public class Gui extends FrameWidget {
 
@@ -71,8 +69,10 @@ public class Gui extends FrameWidget {
         return Optional.ofNullable(closeAction);
     }
 
-    public static UsableItem createShortcutItem(Key tag, ItemStackWrapper item, Supplier<Gui> getGui) {
-        return UsableItemManager.createItem(tag, item, player -> player.open(getGui.get().renderInventory()));
+    public static UsableItem createShortcutItem(
+            Key tag, ItemStackWrapper item, Supplier<Gui> getGui) {
+        return UsableItemManager.createItem(
+                tag, item, player -> player.open(getGui.get().renderInventory()));
     }
 
     public InventoryWrapper renderInventory() {
@@ -111,7 +111,8 @@ public class Gui extends FrameWidget {
             return Optional.ofNullable(labeledWidgets.get(key));
         }
 
-        public <T extends Widget> Optional<? extends T> getLabeledWidget(Class<T> widgetClass, Key key) {
+        public <T extends Widget> Optional<? extends T> getLabeledWidget(
+                Class<T> widgetClass, Key key) {
             Optional<? extends Widget> labeledWidget = getLabeledWidget(key);
             if (labeledWidget.isEmpty()) {
                 return Optional.empty();
@@ -154,24 +155,30 @@ public class Gui extends FrameWidget {
                 var layerWidgets = guiWidgets.getOrDefault(layer.getKey(), new HashMap<>());
                 var layerWidgetSlots = guiWidgetSlots.getOrDefault(layer, new HashMap<>());
                 Map<Vector2i, Widget> addSlots = new HashMap<>();
-                layer.getValue().forEach((position, widget) -> {
-                    Vector2i widgetSize = widget.getSize();
-                    for (int x = position.x(); x < widgetSize.x() + position.x(); x++) {
-                        for (int y = position.y(); y < widgetSize.y() + position.y(); y++) {
-                            if (x < 0 || x >= getSize().x() || y < 0 || y >= getSize().y()) {
-                                return;
+                layer.getValue()
+                        .forEach((position, widget) -> {
+                            Vector2i widgetSize = widget.getSize();
+                            for (int x = position.x(); x < widgetSize.x() + position.x(); x++) {
+                                for (int y = position.y(); y < widgetSize.y() + position.y(); y++) {
+                                    if (x < 0
+                                            || x >= getSize().x()
+                                            || y < 0
+                                            || y >= getSize().y()) {
+                                        return;
+                                    }
+                                    if (layerWidgetSlots.containsKey(new Vector2i(x, y))) {
+                                        return;
+                                    }
+                                    addSlots.put(new Vector2i(x, y), widget);
+                                }
                             }
-                            if (layerWidgetSlots.containsKey(new Vector2i(x, y))) {
-                                return;
-                            }
-                            addSlots.put(new Vector2i(x, y), widget);
-                        }
-                    }
-                    Widget cacheWidget = widget.clone();
-                    cacheWidget.setGuiHandler(this);
-                    layerWidgets.put(position, cacheWidget);
-                    cacheWidget.getLabel().ifPresent(key -> labeledWidgets.put(key, cacheWidget));
-                });
+                            Widget cacheWidget = widget.clone();
+                            cacheWidget.setGuiHandler(this);
+                            layerWidgets.put(position, cacheWidget);
+                            cacheWidget
+                                    .getLabel()
+                                    .ifPresent(key -> labeledWidgets.put(key, cacheWidget));
+                        });
                 layerWidgetSlots.putAll(addSlots);
                 guiWidgetSlots.put(layer.getKey(), layerWidgetSlots);
                 guiWidgets.put(layer.getKey(), layerWidgets);
@@ -181,12 +188,15 @@ public class Gui extends FrameWidget {
         public void reloadInventory() {
             ItemStackWrapper[] items = new ItemStackWrapper[inventory.getSize()];
             guiWidgets.values().forEach(widgets -> widgets.values().forEach(Widget::onReload));
-            render(guiWidgets).forEach((vector2i, itemWidget) -> {
-                itemWidget.getClickAction().ifPresent(clickAction -> {
-                    clickActions.put(clickAction.id(), clickAction.onClick());
-                });
-                items[vectorToIndex(vector2i)] = setAsGuiItem(itemWidget.getItem().copy());
-            });
+            render(guiWidgets)
+                    .forEach((vector2i, itemWidget) -> {
+                        itemWidget
+                                .getClickAction()
+                                .ifPresent(clickAction -> {
+                                    clickActions.put(clickAction.id(), clickAction.onClick());
+                                });
+                        items[vectorToIndex(vector2i)] = setAsGuiItem(itemWidget.getItem().copy());
+                    });
             this.inventory.setContents(items);
         }
 
@@ -194,14 +204,16 @@ public class Gui extends FrameWidget {
             context.setCancelled(true);
             ItemStackWrapper itemStack = context.currentItem();
             Optional<UUID> actionId = ItemWidget.getActionId(itemStack);
-            actionId.map(clickActions::get).ifPresentOrElse(
-                    action -> action.accept(context),
-                    () -> {
-                        if (!checkIsGuiItem(itemStack)) {
-                            getMiscellaneousClickAction().ifPresent(miscellaneousClickAction -> miscellaneousClickAction.accept(context));
-                        }
-                    }
-            );
+            actionId.map(clickActions::get)
+                    .ifPresentOrElse(
+                            action -> action.accept(context),
+                            () -> {
+                                if (!checkIsGuiItem(itemStack)) {
+                                    getMiscellaneousClickAction()
+                                            .ifPresent(miscellaneousClickAction ->
+                                                    miscellaneousClickAction.accept(context));
+                                }
+                            });
         }
 
         public void onClose(final PlayerWrapper player) {
@@ -225,5 +237,4 @@ public class Gui extends FrameWidget {
             return this.inventory;
         }
     }
-
 }

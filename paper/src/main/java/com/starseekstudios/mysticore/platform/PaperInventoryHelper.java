@@ -3,6 +3,8 @@ package com.starseekstudios.mysticore.platform;
 import com.starseekstudios.mysticore.platform.services.inventory.*;
 import com.starseekstudios.mysticore.platform.util.ItemStackWrapper;
 import com.starseekstudios.mysticore.platform.util.PlayerWrapper;
+import java.util.ArrayList;
+import java.util.List;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.HumanEntity;
@@ -17,9 +19,6 @@ import org.bukkit.inventory.InventoryHolder;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.Plugin;
 import org.jspecify.annotations.NonNull;
-
-import java.util.ArrayList;
-import java.util.List;
 
 public class PaperInventoryHelper implements IInventoryHelper {
 
@@ -62,15 +61,16 @@ public class PaperInventoryHelper implements IInventoryHelper {
             if (!(event.getWhoClicked() instanceof Player player)) return;
 
             ItemStack clickedItem = event.getCurrentItem();
-            ItemStackWrapper itemWrapper = clickedItem != null ? ItemStackWrapper.of(clickedItem) : null;
+            ItemStackWrapper itemWrapper =
+                    clickedItem != null ? ItemStackWrapper.of(clickedItem) : null;
 
-            ClickContext context = new ClickContext(
-                    event.getRawSlot(),
-                    PlayerWrapper.of(player),
-                    itemWrapper,
-                    convertClickType(event.getClick()),
-                    guiHolder.getHandler()
-            );
+            ClickContext context =
+                    new ClickContext(
+                            event.getRawSlot(),
+                            PlayerWrapper.of(player),
+                            itemWrapper,
+                            convertClickType(event.getClick()),
+                            guiHolder.getHandler());
 
             guiHolder.getHandler().onClick(context);
             event.setCancelled(context.isCancelled());
@@ -191,5 +191,4 @@ public class PaperInventoryHelper implements IInventoryHelper {
 
         return newInv;
     }
-
 }

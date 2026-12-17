@@ -2,13 +2,12 @@ package com.starseekstudios.mysticore.platform.data;
 
 import com.starseekstudios.mysticore.platform.services.item.data.DataConverter;
 import io.papermc.paper.datacomponent.item.ItemEnchantments;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import net.kyori.adventure.key.Key;
 import org.bukkit.NamespacedKey;
 import org.bukkit.Registry;
 import org.bukkit.enchantments.Enchantment;
-
-import java.util.LinkedHashMap;
-import java.util.Map;
 
 public class EnchantmentConverter implements DataConverter<Map<Key, Integer>, ItemEnchantments> {
 

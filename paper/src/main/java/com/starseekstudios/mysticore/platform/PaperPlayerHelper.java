@@ -7,6 +7,8 @@ import com.starseekstudios.mysticore.platform.util.ItemStackWrapper;
 import com.starseekstudios.mysticore.platform.util.LocationWrapper;
 import com.starseekstudios.mysticore.platform.util.StockMenu;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
+import java.util.Optional;
+import java.util.UUID;
 import net.kyori.adventure.audience.Audience;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
@@ -18,9 +20,6 @@ import org.bukkit.World;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
-
-import java.util.Optional;
-import java.util.UUID;
 
 public class PaperPlayerHelper implements IPlayerHelper {
     @Override
@@ -99,7 +98,14 @@ public class PaperPlayerHelper implements IPlayerHelper {
         }
         World world = loc.getWorld();
         Key worldKey = Key.key(world.key().namespace(), world.key().value());
-        return Optional.of(new LocationWrapper(worldKey, loc.getX(), loc.getY(), loc.getZ(), loc.getYaw(), loc.getPitch()));
+        return Optional.of(
+                new LocationWrapper(
+                        worldKey,
+                        loc.getX(),
+                        loc.getY(),
+                        loc.getZ(),
+                        loc.getYaw(),
+                        loc.getPitch()));
     }
 
     @Override
@@ -109,12 +115,20 @@ public class PaperPlayerHelper implements IPlayerHelper {
             player.setRespawnLocation(null, force);
             return;
         }
-        NamespacedKey namespacedKey = new NamespacedKey(location.worldKey().namespace(), location.worldKey().value());
+        NamespacedKey namespacedKey =
+                new NamespacedKey(location.worldKey().namespace(), location.worldKey().value());
         World world = Bukkit.getWorld(namespacedKey);
         if (world == null) {
             throw new IllegalArgumentException("Unknown world: " + location.worldKey());
         }
-        Location bukkitLoc = new Location(world, location.x(), location.y(), location.z(), location.yaw(), location.pitch());
+        Location bukkitLoc =
+                new Location(
+                        world,
+                        location.x(),
+                        location.y(),
+                        location.z(),
+                        location.yaw(),
+                        location.pitch());
         player.setRespawnLocation(bukkitLoc, force);
     }
 

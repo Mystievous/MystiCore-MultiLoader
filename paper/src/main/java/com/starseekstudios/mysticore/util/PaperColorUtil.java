@@ -20,5 +20,4 @@ public class PaperColorUtil {
     public static Color fromDyedItemColor(DyedItemColor dyedItemColor) {
         return fromBukkitColor(dyedItemColor.color());
     }
-
 }

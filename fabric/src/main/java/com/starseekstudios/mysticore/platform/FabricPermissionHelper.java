@@ -13,5 +13,4 @@ public class FabricPermissionHelper implements IPermissionHelper {
         ServerPlayer player = playerWrapper.getNative();
         return Permissions.check(player, permission, PermissionLevel.GAMEMASTERS);
     }
-
 }

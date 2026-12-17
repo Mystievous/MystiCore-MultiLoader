@@ -2,10 +2,9 @@ package com.starseekstudios.mysticore.gui.widgets;
 
 import com.starseekstudios.mysticore.platform.services.inventory.ClickContext;
 import com.starseekstudios.mysticore.platform.util.ItemStackWrapper;
-import org.joml.Vector2i;
-
 import java.util.Optional;
 import java.util.function.Consumer;
+import org.joml.Vector2i;
 
 public class ButtonWidget extends FrameWidget {
 
@@ -15,7 +14,8 @@ public class ButtonWidget extends FrameWidget {
         super(size);
 
         ItemWidget itemWidget = new ItemWidget(item);
-        itemWidget.setClickAction(context -> getClickAction().ifPresent(consumer -> consumer.accept(context)));
+        itemWidget.setClickAction(
+                context -> getClickAction().ifPresent(consumer -> consumer.accept(context)));
         ListWidget itemList = ListWidget.filled(getSize(), itemWidget);
         putWidget(new Vector2i(0, 0), itemList);
     }
@@ -27,5 +27,4 @@ public class ButtonWidget extends FrameWidget {
     public Optional<Consumer<ClickContext>> getClickAction() {
         return Optional.ofNullable(clickAction);
     }
-
 }

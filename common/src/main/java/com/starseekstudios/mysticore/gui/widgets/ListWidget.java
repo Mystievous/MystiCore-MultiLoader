@@ -5,12 +5,11 @@ import com.starseekstudios.mysticore.gui.Icons;
 import com.starseekstudios.mysticore.platform.util.ItemStackWrapper;
 import com.starseekstudios.mysticore.text.Color;
 import com.starseekstudios.mysticore.text.Palette;
+import java.util.*;
+import java.util.function.Function;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
 import org.joml.Vector2i;
-
-import java.util.*;
-import java.util.function.Function;
 
 public class ListWidget extends Widget {
     private List<ItemWidget> items = new ArrayList<>();
@@ -25,7 +24,7 @@ public class ListWidget extends Widget {
         super();
         page = 1;
         setSize(size);
-        addReloadCallback((widget) -> {
+        addReloadCallback(widget -> {
             if (widget instanceof ListWidget listWidget) {
                 listWidget.items.forEach(Widget::onReload);
             }
@@ -41,7 +40,8 @@ public class ListWidget extends Widget {
         return listWidget;
     }
 
-    public static <T> ListWidget fromCollection(Vector2i size, Collection<T> collection, Function<? super T, ItemWidget> toWidget) {
+    public static <T> ListWidget fromCollection(
+            Vector2i size, Collection<T> collection, Function<? super T, ItemWidget> toWidget) {
         ListWidget listWidget = new ListWidget(size);
         listWidget.addAll(collection.stream().map(toWidget).toList());
         return listWidget;
@@ -229,7 +229,8 @@ public class ListWidget extends Widget {
         }
         if (showPageButtons) {
             renderedItems.put(new Vector2i(getSize()).sub(2, 1), previousPageWidget(getPage() > 1));
-            renderedItems.put(new Vector2i(getSize()).sub(1, 1), nextPageWidget(getPage() < getMaxPage()));
+            renderedItems.put(
+                    new Vector2i(getSize()).sub(1, 1), nextPageWidget(getPage() < getMaxPage()));
         }
         return renderedItems;
     }
@@ -250,7 +251,10 @@ public class ListWidget extends Widget {
         if (o == null || getClass() != o.getClass()) return false;
         if (!super.equals(o)) return false;
         ListWidget that = (ListWidget) o;
-        return page == that.page && clearEmptySpaces == that.clearEmptySpaces && showPageButtons == that.showPageButtons && Objects.equals(items, that.items);
+        return page == that.page
+                && clearEmptySpaces == that.clearEmptySpaces
+                && showPageButtons == that.showPageButtons
+                && Objects.equals(items, that.items);
     }
 
     @Override
