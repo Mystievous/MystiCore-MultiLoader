@@ -95,7 +95,7 @@ public class PaperPlatformHelper implements IPlatformHelper {
 
     @Override
     public boolean isDevelopmentEnvironment() {
-        return false;
+        return Boolean.getBoolean("mysticore.dev");
     }
 
     @Override
