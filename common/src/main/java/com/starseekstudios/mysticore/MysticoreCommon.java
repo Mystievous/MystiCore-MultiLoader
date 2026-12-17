@@ -4,21 +4,26 @@ import com.starseekstudios.mysticore.command.CommandRegistry;
 import com.starseekstudios.mysticore.command.impl.*;
 import com.starseekstudios.mysticore.gui.Icons;
 import com.starseekstudios.mysticore.item.CustomItems;
+import com.starseekstudios.mysticore.platform.Services;
 import com.starseekstudios.mysticore.text.Palette;
 
 public class MysticoreCommon {
     public static void init() {
         Constants.LOG.info("Mysticore initializing!");
 
-        CommandRegistry.registerCommands(
-                new BrushCommand(),
-                new ChestCommand(),
-                new HelloCommand(),
-                new MysticoreCommand(),
-                new WandCommand(),
-                new GuiCommand());
+        CommandRegistry.registerCommands(new MysticoreCommand());
 
-        CustomItems.register();
+        if (Services.PLATFORM.isDevelopmentEnvironment()) {
+            Constants.LOG.info("Development environment: registering test commands and items");
+            CommandRegistry.registerCommands(
+                    new BrushCommand(),
+                    new ChestCommand(),
+                    new HelloCommand(),
+                    new WandCommand(),
+                    new GuiCommand());
+            CustomItems.register();
+        }
+
         Palette.reloadColors();
         Icons.reloadConfig();
     }
