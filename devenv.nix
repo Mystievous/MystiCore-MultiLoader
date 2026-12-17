@@ -6,6 +6,12 @@
     jdk.package = pkgs.jdk25;
   };
 
+  # ModDevGradle runs its NeoFormRuntime tool on a Java 21 toolchain (hardcoded in
+  # NeoFormRuntimeTask), separate from the project's Java 25. Gradle can't download
+  # one that runs on NixOS, so expose the nix JDK 21; ~/.gradle/gradle.properties
+  # points toolchain detection at it via org.gradle.java.installations.fromEnv.
+  env.JDK21_HOME = "${pkgs.jdk21}/lib/openjdk";
+
   # Libraries needed for GLFW/OpenGL (Minecraft client)
   env.LD_LIBRARY_PATH = lib.makeLibraryPath (
     with pkgs;
