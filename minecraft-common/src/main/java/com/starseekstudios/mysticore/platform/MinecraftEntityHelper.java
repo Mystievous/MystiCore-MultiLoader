@@ -96,7 +96,6 @@ public class MinecraftEntityHelper implements IEntityHelper {
 
     // --- Base entity ---
 
-    @SuppressWarnings("resource")
     @Override
     public LocationWrapper getLocation(Object nativeEntity) {
         Entity entity = (Entity) nativeEntity;
@@ -201,7 +200,8 @@ public class MinecraftEntityHelper implements IEntityHelper {
     @Override
     public void damage(Object nativeEntity, double amount) {
         LivingEntity living = (LivingEntity) nativeEntity;
-        living.hurt(living.damageSources().generic(), (float) amount);
+        living.hurtServer(
+                (ServerLevel) living.level(), living.damageSources().generic(), (float) amount);
     }
 
     @Override
@@ -266,7 +266,8 @@ public class MinecraftEntityHelper implements IEntityHelper {
     @Override
     public EntityWrapper spawnEntity(LocationWrapper location, Key entityType) {
         ServerLevel level = getLevel(location);
-        Optional<EntityType<?>> typeOpt = EntityType.byString(entityType.asString());
+        Optional<EntityType<?>> typeOpt =
+                BuiltInRegistries.ENTITY_TYPE.getOptional(keyToIdentifier(entityType));
         EntityType<?> type =
                 typeOpt.orElseThrow(
                         () -> new IllegalArgumentException("Unknown entity type: " + entityType));
@@ -440,8 +441,11 @@ public class MinecraftEntityHelper implements IEntityHelper {
     @Override
     public void setBlockDisplayBlock(Object nativeEntity, Key blockType) {
         Display.BlockDisplay blockDisplay = (Display.BlockDisplay) nativeEntity;
-        Identifier blockId = keyToIdentifier(blockType);
-        Block block = BuiltInRegistries.BLOCK.getValue(blockId);
+        Block block =
+                BuiltInRegistries.BLOCK
+                        .getOptional(keyToIdentifier(blockType))
+                        .orElseThrow(() ->
+                                new IllegalArgumentException("Unknown block type: " + blockType));
         blockDisplay.setBlockState(block.defaultBlockState());
     }
 
