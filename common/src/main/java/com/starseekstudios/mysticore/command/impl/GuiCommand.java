@@ -23,16 +23,19 @@ import com.starseekstudios.mysticore.platform.services.item.data.PotionData;
 import com.starseekstudios.mysticore.platform.util.*;
 import com.starseekstudios.mysticore.text.Color;
 import com.starseekstudios.mysticore.text.TextUtil;
+
+import net.kyori.adventure.key.Key;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
+import net.kyori.adventure.text.format.TextColor;
+
+import org.joml.Vector2i;
+
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
-import net.kyori.adventure.key.Key;
-import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.format.NamedTextColor;
-import net.kyori.adventure.text.format.TextColor;
-import org.joml.Vector2i;
 
 public class GuiCommand implements SimpleCommand {
 
@@ -1073,13 +1076,17 @@ public class GuiCommand implements SimpleCommand {
     }
 
     public <S> LiteralArgumentBuilder<S> create() {
-        ItemStackWrapper shortcutItem = ItemStackWrapper.create(Key.key("nether_star"));
-        shortcutItem.setDisplayName(TextUtil.formatText("MystiCore Test GUI"));
-        shortcutItem.setGlowing(true);
-
         UsableItem usableItem =
                 Gui.createShortcutItem(
-                        Key.key("mysticore", "test_gui"), shortcutItem, GuiCommand::createTestGui);
+                        Key.key("mysticore", "test_gui"),
+                        () -> {
+                            ItemStackWrapper shortcutItem =
+                                    ItemStackWrapper.create(Key.key("nether_star"));
+                            shortcutItem.setDisplayName(TextUtil.formatText("MystiCore Test GUI"));
+                            shortcutItem.setGlowing(true);
+                            return shortcutItem;
+                        },
+                        GuiCommand::createTestGui);
 
         return LiteralArgumentBuilder.<S>literal("mystigui")
                 .requires(Services.PLAYER::isCommandFromPlayer)

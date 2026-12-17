@@ -12,13 +12,16 @@ import com.starseekstudios.mysticore.platform.services.inventory.InventoryHandle
 import com.starseekstudios.mysticore.platform.util.InventoryWrapper;
 import com.starseekstudios.mysticore.platform.util.ItemStackWrapper;
 import com.starseekstudios.mysticore.platform.util.PlayerWrapper;
+
+import net.kyori.adventure.key.Key;
+import net.kyori.adventure.text.Component;
+
+import org.jetbrains.annotations.NotNull;
+import org.joml.Vector2i;
+
 import java.util.*;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
-import net.kyori.adventure.key.Key;
-import net.kyori.adventure.text.Component;
-import org.jetbrains.annotations.NotNull;
-import org.joml.Vector2i;
 
 public class Gui extends FrameWidget {
 
@@ -70,7 +73,7 @@ public class Gui extends FrameWidget {
     }
 
     public static UsableItem createShortcutItem(
-            Key tag, ItemStackWrapper item, Supplier<Gui> getGui) {
+            Key tag, Supplier<ItemStackWrapper> item, Supplier<Gui> getGui) {
         return UsableItemManager.createItem(
                 tag, item, player -> player.open(getGui.get().renderInventory()));
     }
