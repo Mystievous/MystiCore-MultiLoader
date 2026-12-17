@@ -1,6 +1,5 @@
 package com.starseekstudios.mysticore.platform;
 
-import com.starseekstudios.mysticore.platform.services.IPermissionHelper;
 import com.starseekstudios.mysticore.platform.util.PlayerWrapper;
 
 import net.luckperms.api.LuckPerms;
@@ -9,7 +8,7 @@ import net.luckperms.api.model.user.User;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.permissions.Permissions;
 
-public class NeoForgePermissionHelper implements IPermissionHelper {
+public class NeoForgePermissionHelper extends MinecraftPermissionHelper {
 
     private boolean isLuckPermsLoaded = false;
 

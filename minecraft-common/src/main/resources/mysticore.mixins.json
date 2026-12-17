@@ -3,7 +3,7 @@
   "minVersion": "0.8",
   "package": "com.starseekstudios.mysticore.mixin",
   "compatibilityLevel": "JAVA_21",
-  "mixins": [],
+  "mixins": ["ServerPlayerMixin"],
   "client": [],
   "server": [],
   "injectors": {
