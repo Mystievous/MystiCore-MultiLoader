@@ -16,6 +16,7 @@ import org.bukkit.Location;
 import org.bukkit.NamespacedKey;
 import org.bukkit.Registry;
 import org.bukkit.World;
+import org.bukkit.attribute.Attribute;
 import org.bukkit.block.data.BlockData;
 import org.bukkit.entity.ArmorStand;
 import org.bukkit.entity.BlockDisplay;
@@ -171,13 +172,13 @@ public class PaperEntityHelper implements IEntityHelper {
 
     @Override
     public double getMaxHealth(Object nativeEntity) {
-        return ((LivingEntity) nativeEntity).getMaxHealth();
+        return ((LivingEntity) nativeEntity).getAttribute(Attribute.MAX_HEALTH).getValue();
     }
 
     @Override
     public void heal(Object nativeEntity, double amount) {
         LivingEntity living = (LivingEntity) nativeEntity;
-        double newHealth = Math.min(living.getHealth() + amount, living.getMaxHealth());
+        double newHealth = Math.min(living.getHealth() + amount, getMaxHealth(living));
         living.setHealth(newHealth);
     }
 

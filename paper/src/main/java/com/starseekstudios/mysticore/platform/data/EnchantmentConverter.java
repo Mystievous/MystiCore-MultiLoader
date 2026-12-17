@@ -3,11 +3,12 @@ package com.starseekstudios.mysticore.platform.data;
 import com.starseekstudios.mysticore.platform.services.item.data.DataConverter;
 
 import io.papermc.paper.datacomponent.item.ItemEnchantments;
+import io.papermc.paper.registry.RegistryAccess;
+import io.papermc.paper.registry.RegistryKey;
 
 import net.kyori.adventure.key.Key;
 
 import org.bukkit.NamespacedKey;
-import org.bukkit.Registry;
 import org.bukkit.enchantments.Enchantment;
 
 import java.util.LinkedHashMap;
@@ -22,8 +23,9 @@ public class EnchantmentConverter implements DataConverter<Map<Key, Integer>, It
     @Override
     public ItemEnchantments encode(Map<Key, Integer> data) {
         var builder = ItemEnchantments.itemEnchantments();
+        var registry = RegistryAccess.registryAccess().getRegistry(RegistryKey.ENCHANTMENT);
         for (var entry : data.entrySet()) {
-            Enchantment enchantment = Registry.ENCHANTMENT.get(keyToNamespacedKey(entry.getKey()));
+            Enchantment enchantment = registry.get(keyToNamespacedKey(entry.getKey()));
             if (enchantment == null) {
                 throw new IllegalArgumentException("Unknown enchantment: " + entry.getKey());
             }

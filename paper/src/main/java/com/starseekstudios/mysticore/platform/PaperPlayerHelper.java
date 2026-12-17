@@ -21,6 +21,7 @@ import org.bukkit.World;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.MenuType;
 
 import java.util.Optional;
 import java.util.UUID;
@@ -69,14 +70,14 @@ public class PaperPlayerHelper implements IPlayerHelper {
     public void openMenu(Object nativePlayer, StockMenu menu) {
         Player player = (Player) nativePlayer;
         switch (menu) {
-            case CRAFTING -> player.openWorkbench(null, true);
-            case ANVIL -> player.openAnvil(null, true);
-            case ENCHANTING -> player.openEnchanting(null, true);
-            case GRINDSTONE -> player.openGrindstone(null, true);
-            case LOOM -> player.openLoom(null, true);
-            case SMITHING -> player.openSmithingTable(null, true);
-            case STONECUTTER -> player.openStonecutter(null, true);
-            case CARTOGRAPHY -> player.openCartographyTable(null, true);
+            case CRAFTING -> player.openInventory(MenuType.CRAFTING.create(player));
+            case ANVIL -> player.openInventory(MenuType.ANVIL.create(player));
+            case ENCHANTING -> player.openInventory(MenuType.ENCHANTMENT.create(player));
+            case GRINDSTONE -> player.openInventory(MenuType.GRINDSTONE.create(player));
+            case LOOM -> player.openInventory(MenuType.LOOM.create(player));
+            case SMITHING -> player.openInventory(MenuType.SMITHING.create(player));
+            case STONECUTTER -> player.openInventory(MenuType.STONECUTTER.create(player));
+            case CARTOGRAPHY -> player.openInventory(MenuType.CARTOGRAPHY_TABLE.create(player));
             case ENDER_CHEST -> player.openInventory(player.getEnderChest());
         }
     }
