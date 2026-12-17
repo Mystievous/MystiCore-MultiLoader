@@ -1,7 +1,8 @@
 package com.starseekstudios.mysticore.platform.services.item.data;
 
-import java.util.List;
 import net.kyori.adventure.key.Key;
+
+import java.util.List;
 
 public sealed interface AllowedEntities {
     record Tag(Key tagKey) implements AllowedEntities {}

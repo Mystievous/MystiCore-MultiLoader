@@ -7,6 +7,7 @@ import com.starseekstudios.mysticore.platform.Services;
 import com.starseekstudios.mysticore.platform.util.ItemStackWrapper;
 import com.starseekstudios.mysticore.platform.util.PlayerWrapper;
 import com.starseekstudios.mysticore.text.TextUtil;
+
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;

@@ -7,8 +7,7 @@ import com.starseekstudios.mysticore.platform.services.inventory.InventoryHandle
 import com.starseekstudios.mysticore.platform.util.ItemStackWrapper;
 import com.starseekstudios.mysticore.platform.util.PlayerWrapper;
 import com.starseekstudios.mysticore.text.Serialize;
-import java.util.ArrayList;
-import java.util.List;
+
 import net.kyori.adventure.text.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
@@ -20,7 +19,11 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.ItemStack;
+
 import org.jspecify.annotations.NonNull;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public class MinecraftInventoryHelper implements IInventoryHelper {
 

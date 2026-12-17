@@ -5,9 +5,7 @@ import com.starseekstudios.mysticore.platform.services.IWorldHelper;
 import com.starseekstudios.mysticore.platform.util.LocationWrapper;
 import com.starseekstudios.mysticore.platform.util.PlayerWrapper;
 import com.starseekstudios.mysticore.platform.util.WorldWrapper;
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.Optional;
+
 import net.kyori.adventure.key.Key;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
@@ -15,6 +13,10 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
+
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Optional;
 
 public class MinecraftWorldHelper implements IWorldHelper {
 

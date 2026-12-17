@@ -1,6 +1,7 @@
 package com.starseekstudios.mysticore.platform.services.item.data;
 
 import net.kyori.adventure.key.Key;
+
 import org.jetbrains.annotations.Nullable;
 
 public record EquippableData(

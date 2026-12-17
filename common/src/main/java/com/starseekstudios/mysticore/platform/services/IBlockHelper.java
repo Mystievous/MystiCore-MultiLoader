@@ -1,6 +1,7 @@
 package com.starseekstudios.mysticore.platform.services;
 
 import com.starseekstudios.mysticore.platform.util.LocationWrapper;
+
 import net.kyori.adventure.key.Key;
 
 public interface IBlockHelper {

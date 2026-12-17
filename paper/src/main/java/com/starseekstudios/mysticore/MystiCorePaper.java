@@ -4,8 +4,10 @@ import com.starseekstudios.mysticore.command.CommandRegistry;
 import com.starseekstudios.mysticore.item.UsableItemListener;
 import com.starseekstudios.mysticore.platform.PaperInventoryHelper;
 import com.starseekstudios.mysticore.platform.PaperSchedulerHelper;
+
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import io.papermc.paper.plugin.lifecycle.event.types.LifecycleEvents;
+
 import org.bukkit.plugin.java.JavaPlugin;
 
 @SuppressWarnings("unused")

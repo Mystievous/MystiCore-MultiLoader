@@ -6,14 +6,18 @@ import com.starseekstudios.mysticore.platform.util.ItemStackWrapper;
 import com.starseekstudios.mysticore.platform.util.PlayerWrapper;
 import com.starseekstudios.mysticore.text.Color;
 import com.starseekstudios.mysticore.util.serializer.KeySerializer;
+
 import de.exlll.configlib.Comment;
 import de.exlll.configlib.Configuration;
 import de.exlll.configlib.YamlConfigurationProperties;
 import de.exlll.configlib.YamlConfigurations;
-import java.nio.file.Path;
+
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
+
 import org.jetbrains.annotations.Nullable;
+
+import java.nio.file.Path;
 
 public class Icons {
 

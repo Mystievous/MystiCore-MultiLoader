@@ -2,8 +2,10 @@ package com.starseekstudios.mysticore.platform.util;
 
 import com.starseekstudios.mysticore.platform.Services;
 import com.starseekstudios.mysticore.platform.services.inventory.InventoryHandler;
-import java.util.List;
+
 import net.kyori.adventure.text.Component;
+
+import java.util.List;
 
 public class InventoryWrapper {
 

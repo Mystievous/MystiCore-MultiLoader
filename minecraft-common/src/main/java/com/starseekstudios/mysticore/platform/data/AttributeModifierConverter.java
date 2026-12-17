@@ -4,7 +4,7 @@ import com.starseekstudios.mysticore.platform.services.item.data.AttributeModifi
 import com.starseekstudios.mysticore.platform.services.item.data.AttributeOperation;
 import com.starseekstudios.mysticore.platform.services.item.data.DataConverter;
 import com.starseekstudios.mysticore.platform.services.item.data.EquipmentSlotGroup;
-import java.util.List;
+
 import net.kyori.adventure.key.Key;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -12,6 +12,8 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
+
+import java.util.List;
 
 public class AttributeModifierConverter
         implements DataConverter<List<AttributeModifierData>, ItemAttributeModifiers> {

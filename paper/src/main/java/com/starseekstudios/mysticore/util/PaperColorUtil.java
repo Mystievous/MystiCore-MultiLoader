@@ -1,6 +1,7 @@
 package com.starseekstudios.mysticore.util;
 
 import com.starseekstudios.mysticore.text.Color;
+
 import io.papermc.paper.datacomponent.item.DyedItemColor;
 
 public class PaperColorUtil {

@@ -3,11 +3,13 @@ package com.starseekstudios.mysticore.platform;
 import com.starseekstudios.mysticore.MysticoreMinecraft;
 import com.starseekstudios.mysticore.platform.services.ISchedulerHelper;
 import com.starseekstudios.mysticore.platform.util.ScheduledTask;
+
+import net.minecraft.server.MinecraftServer;
+
 import java.util.Iterator;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.atomic.AtomicBoolean;
-import net.minecraft.server.MinecraftServer;
 
 public class MinecraftSchedulerHelper implements ISchedulerHelper {
 

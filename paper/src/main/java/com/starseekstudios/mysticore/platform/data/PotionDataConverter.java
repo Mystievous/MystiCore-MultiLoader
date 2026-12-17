@@ -2,14 +2,18 @@ package com.starseekstudios.mysticore.platform.data;
 
 import com.starseekstudios.mysticore.platform.services.item.data.DataConverter;
 import com.starseekstudios.mysticore.platform.services.item.data.PotionData;
+
 import io.papermc.paper.datacomponent.item.PotionContents;
-import java.util.List;
+
 import net.kyori.adventure.key.Key;
+
 import org.bukkit.NamespacedKey;
 import org.bukkit.Registry;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 import org.bukkit.potion.PotionType;
+
+import java.util.List;
 
 public class PotionDataConverter implements DataConverter<PotionData, PotionContents> {
 

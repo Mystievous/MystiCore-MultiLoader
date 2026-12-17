@@ -7,11 +7,10 @@ import com.starseekstudios.mysticore.platform.services.item.data.EquipmentSlot;
 import com.starseekstudios.mysticore.platform.util.EntityWrapper;
 import com.starseekstudios.mysticore.platform.util.ItemStackWrapper;
 import com.starseekstudios.mysticore.platform.util.LocationWrapper;
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.UUID;
+
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
+
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.NamespacedKey;
@@ -34,6 +33,10 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 import org.bukkit.util.EulerAngle;
+
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.UUID;
 
 public class PaperEntityHelper implements IEntityHelper {
 

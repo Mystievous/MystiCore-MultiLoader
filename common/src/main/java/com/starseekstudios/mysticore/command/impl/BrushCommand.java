@@ -7,6 +7,7 @@ import com.starseekstudios.mysticore.platform.Services;
 import com.starseekstudios.mysticore.platform.util.ItemStackWrapper;
 import com.starseekstudios.mysticore.platform.util.PlayerWrapper;
 import com.starseekstudios.mysticore.text.Palette;
+
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
 

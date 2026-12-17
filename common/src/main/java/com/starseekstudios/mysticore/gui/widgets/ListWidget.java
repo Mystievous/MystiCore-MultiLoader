@@ -5,11 +5,14 @@ import com.starseekstudios.mysticore.gui.Icons;
 import com.starseekstudios.mysticore.platform.util.ItemStackWrapper;
 import com.starseekstudios.mysticore.text.Color;
 import com.starseekstudios.mysticore.text.Palette;
-import java.util.*;
-import java.util.function.Function;
+
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
+
 import org.joml.Vector2i;
+
+import java.util.*;
+import java.util.function.Function;
 
 public class ListWidget extends Widget {
     private List<ItemWidget> items = new ArrayList<>();

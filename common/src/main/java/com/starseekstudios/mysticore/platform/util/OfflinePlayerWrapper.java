@@ -1,8 +1,10 @@
 package com.starseekstudios.mysticore.platform.util;
 
 import com.starseekstudios.mysticore.platform.Services;
-import java.util.UUID;
+
 import net.kyori.adventure.text.Component;
+
+import java.util.UUID;
 
 public class OfflinePlayerWrapper implements IPlayerIdentity {
 

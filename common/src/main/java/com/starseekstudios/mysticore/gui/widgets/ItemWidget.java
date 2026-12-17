@@ -3,14 +3,17 @@ package com.starseekstudios.mysticore.gui.widgets;
 import com.starseekstudios.mysticore.Constants;
 import com.starseekstudios.mysticore.platform.services.inventory.ClickContext;
 import com.starseekstudios.mysticore.platform.util.ItemStackWrapper;
+
+import net.kyori.adventure.key.Key;
+
+import org.jetbrains.annotations.Nullable;
+import org.joml.Vector2i;
+
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Consumer;
-import net.kyori.adventure.key.Key;
-import org.jetbrains.annotations.Nullable;
-import org.joml.Vector2i;
 
 public class ItemWidget extends Widget {
 

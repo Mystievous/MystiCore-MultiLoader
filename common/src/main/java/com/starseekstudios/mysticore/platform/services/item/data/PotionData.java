@@ -1,8 +1,10 @@
 package com.starseekstudios.mysticore.platform.services.item.data;
 
-import java.util.List;
 import net.kyori.adventure.key.Key;
+
 import org.jetbrains.annotations.Nullable;
+
+import java.util.List;
 
 public record PotionData(
         @Nullable Key potionType,

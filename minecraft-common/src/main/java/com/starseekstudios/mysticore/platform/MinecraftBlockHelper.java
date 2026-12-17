@@ -2,6 +2,7 @@ package com.starseekstudios.mysticore.platform;
 
 import com.starseekstudios.mysticore.platform.services.IBlockHelper;
 import com.starseekstudios.mysticore.platform.util.LocationWrapper;
+
 import net.kyori.adventure.key.Key;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;

@@ -6,12 +6,15 @@ import com.starseekstudios.mysticore.platform.services.inventory.ClickContext;
 import com.starseekstudios.mysticore.platform.services.item.ItemDataType;
 import com.starseekstudios.mysticore.platform.util.ItemStackWrapper;
 import com.starseekstudios.mysticore.text.Palette;
+
+import net.kyori.adventure.key.Key;
+import net.kyori.adventure.text.Component;
+
+import org.jetbrains.annotations.NotNull;
+
 import java.util.Objects;
 import java.util.function.Consumer;
 import java.util.function.Function;
-import net.kyori.adventure.key.Key;
-import net.kyori.adventure.text.Component;
-import org.jetbrains.annotations.NotNull;
 
 public class ListNavigationWidget extends ItemWidget {
 

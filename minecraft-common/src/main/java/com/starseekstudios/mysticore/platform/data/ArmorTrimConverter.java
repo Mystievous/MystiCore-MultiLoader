@@ -2,7 +2,7 @@ package com.starseekstudios.mysticore.platform.data;
 
 import com.starseekstudios.mysticore.platform.services.item.data.ArmorTrimData;
 import com.starseekstudios.mysticore.platform.services.item.data.DataConverter;
-import java.util.function.Supplier;
+
 import net.kyori.adventure.key.Key;
 import net.minecraft.core.Holder;
 import net.minecraft.core.RegistryAccess;
@@ -12,6 +12,8 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.equipment.trim.ArmorTrim;
 import net.minecraft.world.item.equipment.trim.TrimMaterial;
 import net.minecraft.world.item.equipment.trim.TrimPattern;
+
+import java.util.function.Supplier;
 
 public class ArmorTrimConverter implements DataConverter<ArmorTrimData, ArmorTrim> {
 

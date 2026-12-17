@@ -1,9 +1,7 @@
 package com.starseekstudios.mysticore.platform.data;
 
 import com.starseekstudios.mysticore.platform.services.item.data.DataConverter;
-import java.util.LinkedHashMap;
-import java.util.Map;
-import java.util.function.Supplier;
+
 import net.kyori.adventure.key.Key;
 import net.minecraft.core.Holder;
 import net.minecraft.core.RegistryAccess;
@@ -12,6 +10,10 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.ItemEnchantments;
+
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.function.Supplier;
 
 public class EnchantmentConverter implements DataConverter<Map<Key, Integer>, ItemEnchantments> {
 

@@ -2,10 +2,12 @@ package com.starseekstudios.mysticore.platform.util;
 
 import com.starseekstudios.mysticore.platform.Services;
 import com.starseekstudios.mysticore.platform.services.GameMode;
-import java.util.Optional;
-import java.util.UUID;
+
 import net.kyori.adventure.audience.Audience;
 import net.kyori.adventure.text.Component;
+
+import java.util.Optional;
+import java.util.UUID;
 
 public class PlayerWrapper extends LivingEntityWrapper implements IPlayerIdentity {
 

@@ -2,6 +2,7 @@ package com.starseekstudios.mysticore.platform;
 
 import com.starseekstudios.mysticore.platform.services.IPermissionHelper;
 import com.starseekstudios.mysticore.platform.util.PlayerWrapper;
+
 import org.bukkit.entity.Player;
 
 public class PaperPermissionHelper implements IPermissionHelper {

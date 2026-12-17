@@ -1,6 +1,7 @@
 package com.starseekstudios.mysticore.util.serializer;
 
 import de.exlll.configlib.Serializer;
+
 import net.kyori.adventure.key.Key;
 
 public final class KeySerializer implements Serializer<Key, String> {

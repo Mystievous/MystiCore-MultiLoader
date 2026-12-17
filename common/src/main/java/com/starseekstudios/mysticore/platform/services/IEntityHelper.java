@@ -4,10 +4,12 @@ import com.starseekstudios.mysticore.platform.services.item.data.EquipmentSlot;
 import com.starseekstudios.mysticore.platform.util.EntityWrapper;
 import com.starseekstudios.mysticore.platform.util.ItemStackWrapper;
 import com.starseekstudios.mysticore.platform.util.LocationWrapper;
-import java.util.Collection;
-import java.util.UUID;
+
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
+
+import java.util.Collection;
+import java.util.UUID;
 
 public interface IEntityHelper {
 

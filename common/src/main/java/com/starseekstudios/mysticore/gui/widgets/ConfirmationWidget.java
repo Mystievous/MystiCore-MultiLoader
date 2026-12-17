@@ -4,9 +4,11 @@ import com.starseekstudios.mysticore.gui.Icons;
 import com.starseekstudios.mysticore.platform.services.inventory.ClickContext;
 import com.starseekstudios.mysticore.platform.util.ItemStackWrapper;
 import com.starseekstudios.mysticore.text.TextUtil;
+
+import org.joml.Vector2i;
+
 import java.util.Optional;
 import java.util.function.Consumer;
-import org.joml.Vector2i;
 
 public class ConfirmationWidget extends FrameWidget {
 

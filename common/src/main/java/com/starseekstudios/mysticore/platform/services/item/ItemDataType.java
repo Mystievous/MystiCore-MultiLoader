@@ -5,10 +5,12 @@ import com.starseekstudios.mysticore.platform.services.item.data.AttributeModifi
 import com.starseekstudios.mysticore.platform.services.item.data.EquippableData;
 import com.starseekstudios.mysticore.platform.services.item.data.PotionData;
 import com.starseekstudios.mysticore.text.Color;
-import java.util.List;
-import java.util.Map;
+
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
+
+import java.util.List;
+import java.util.Map;
 
 public final class ItemDataType<T> {
 

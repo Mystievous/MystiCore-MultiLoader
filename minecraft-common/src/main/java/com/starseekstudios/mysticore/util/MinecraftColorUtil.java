@@ -1,6 +1,7 @@
 package com.starseekstudios.mysticore.util;
 
 import com.starseekstudios.mysticore.text.Color;
+
 import net.minecraft.world.item.component.DyedItemColor;
 
 public class MinecraftColorUtil {

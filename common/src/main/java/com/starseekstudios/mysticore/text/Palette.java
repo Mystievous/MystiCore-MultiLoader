@@ -1,11 +1,14 @@
 package com.starseekstudios.mysticore.text;
 
 import com.starseekstudios.mysticore.platform.Services;
+
 import de.exlll.configlib.Comment;
 import de.exlll.configlib.Configuration;
 import de.exlll.configlib.YamlConfigurations;
-import java.nio.file.Path;
+
 import net.kyori.adventure.text.format.NamedTextColor;
+
+import java.nio.file.Path;
 
 public class Palette {
 

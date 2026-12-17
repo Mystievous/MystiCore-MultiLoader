@@ -12,9 +12,7 @@ import com.starseekstudios.mysticore.platform.services.item.data.DataConverter;
 import com.starseekstudios.mysticore.platform.util.PlayerWrapper;
 import com.starseekstudios.mysticore.text.Serialize;
 import com.starseekstudios.mysticore.util.MinecraftColorUtil;
-import java.util.*;
-import java.util.function.Consumer;
-import java.util.function.Function;
+
 import net.kyori.adventure.key.Key;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.component.DataComponentType;
@@ -26,6 +24,10 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.Unit;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.*;
+
+import java.util.*;
+import java.util.function.Consumer;
+import java.util.function.Function;
 
 public class MinecraftItemStackHelper implements IItemStackHelper {
 

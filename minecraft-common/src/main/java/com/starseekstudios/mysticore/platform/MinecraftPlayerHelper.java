@@ -9,8 +9,7 @@ import com.starseekstudios.mysticore.platform.util.EntityWrapper;
 import com.starseekstudios.mysticore.platform.util.ItemStackWrapper;
 import com.starseekstudios.mysticore.platform.util.LocationWrapper;
 import com.starseekstudios.mysticore.platform.util.StockMenu;
-import java.util.Optional;
-import java.util.UUID;
+
 import net.kyori.adventure.audience.Audience;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
@@ -25,6 +24,9 @@ import net.minecraft.world.inventory.*;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.storage.LevelData;
+
+import java.util.Optional;
+import java.util.UUID;
 
 public class MinecraftPlayerHelper implements IPlayerHelper {
 

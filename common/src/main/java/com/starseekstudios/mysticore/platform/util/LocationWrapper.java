@@ -1,9 +1,11 @@
 package com.starseekstudios.mysticore.platform.util;
 
 import com.starseekstudios.mysticore.platform.Services;
+
+import net.kyori.adventure.key.Key;
+
 import java.util.Objects;
 import java.util.Optional;
-import net.kyori.adventure.key.Key;
 
 public final class LocationWrapper {
 

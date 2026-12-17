@@ -3,9 +3,9 @@ package com.starseekstudios.mysticore.platform;
 import com.starseekstudios.mysticore.platform.services.inventory.*;
 import com.starseekstudios.mysticore.platform.util.ItemStackWrapper;
 import com.starseekstudios.mysticore.platform.util.PlayerWrapper;
-import java.util.ArrayList;
-import java.util.List;
+
 import net.kyori.adventure.text.Component;
+
 import org.bukkit.Bukkit;
 import org.bukkit.entity.HumanEntity;
 import org.bukkit.entity.Player;
@@ -19,6 +19,9 @@ import org.bukkit.inventory.InventoryHolder;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.Plugin;
 import org.jspecify.annotations.NonNull;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public class PaperInventoryHelper implements IInventoryHelper {
 

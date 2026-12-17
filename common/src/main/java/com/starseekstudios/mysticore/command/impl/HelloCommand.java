@@ -8,6 +8,7 @@ import com.starseekstudios.mysticore.platform.Services;
 import com.starseekstudios.mysticore.platform.util.PlayerWrapper;
 import com.starseekstudios.mysticore.text.Palette;
 import com.starseekstudios.mysticore.text.TextUtil;
+
 import net.kyori.adventure.text.Component;
 
 public class HelloCommand implements SimpleCommand {

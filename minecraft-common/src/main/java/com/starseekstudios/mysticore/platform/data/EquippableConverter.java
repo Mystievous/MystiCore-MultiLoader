@@ -3,8 +3,7 @@ package com.starseekstudios.mysticore.platform.data;
 import com.starseekstudios.mysticore.platform.services.item.data.AllowedEntities;
 import com.starseekstudios.mysticore.platform.services.item.data.DataConverter;
 import com.starseekstudios.mysticore.platform.services.item.data.EquippableData;
-import java.util.List;
-import java.util.Optional;
+
 import net.kyori.adventure.key.Key;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;
@@ -18,6 +17,9 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.equipment.EquipmentAsset;
 import net.minecraft.world.item.equipment.EquipmentAssets;
 import net.minecraft.world.item.equipment.Equippable;
+
+import java.util.List;
+import java.util.Optional;
 
 public class EquippableConverter implements DataConverter<EquippableData, Equippable> {
 

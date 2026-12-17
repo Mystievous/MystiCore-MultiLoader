@@ -4,10 +4,12 @@ import com.starseekstudios.mysticore.platform.util.EntityWrapper;
 import com.starseekstudios.mysticore.platform.util.ItemStackWrapper;
 import com.starseekstudios.mysticore.platform.util.LocationWrapper;
 import com.starseekstudios.mysticore.platform.util.StockMenu;
-import java.util.Optional;
-import java.util.UUID;
+
 import net.kyori.adventure.audience.Audience;
 import net.kyori.adventure.text.Component;
+
+import java.util.Optional;
+import java.util.UUID;
 
 public interface IPlayerHelper {
 

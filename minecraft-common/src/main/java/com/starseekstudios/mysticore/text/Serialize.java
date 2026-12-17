@@ -3,6 +3,7 @@ package com.starseekstudios.mysticore.text;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonParser;
 import com.mojang.serialization.JsonOps;
+
 import net.kyori.adventure.text.serializer.gson.GsonComponentSerializer;
 import net.minecraft.network.chat.ComponentSerialization;
 

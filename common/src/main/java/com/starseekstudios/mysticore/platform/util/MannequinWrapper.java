@@ -1,8 +1,10 @@
 package com.starseekstudios.mysticore.platform.util;
 
 import com.starseekstudios.mysticore.platform.Services;
-import java.util.UUID;
+
 import net.kyori.adventure.key.Key;
+
+import java.util.UUID;
 
 public class MannequinWrapper extends LivingEntityWrapper {
 

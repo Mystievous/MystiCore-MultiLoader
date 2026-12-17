@@ -10,9 +10,11 @@ import com.starseekstudios.mysticore.platform.services.inventory.InventoryHandle
 import com.starseekstudios.mysticore.platform.util.InventoryWrapper;
 import com.starseekstudios.mysticore.platform.util.ItemStackWrapper;
 import com.starseekstudios.mysticore.platform.util.PlayerWrapper;
-import java.util.UUID;
+
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
+
+import java.util.UUID;
 
 public class ChestCommand implements SimpleCommand {
 

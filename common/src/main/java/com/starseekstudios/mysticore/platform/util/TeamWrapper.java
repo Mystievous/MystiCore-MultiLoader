@@ -3,11 +3,13 @@ package com.starseekstudios.mysticore.platform.util;
 import com.starseekstudios.mysticore.platform.Services;
 import com.starseekstudios.mysticore.platform.services.CollisionRule;
 import com.starseekstudios.mysticore.platform.services.Visibility;
+
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
+
 import java.util.Collection;
 import java.util.Optional;
 import java.util.Set;
-import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.format.NamedTextColor;
 
 public class TeamWrapper {
 

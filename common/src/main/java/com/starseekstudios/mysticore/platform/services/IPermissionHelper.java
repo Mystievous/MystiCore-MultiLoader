@@ -2,6 +2,7 @@ package com.starseekstudios.mysticore.platform.services;
 
 import com.starseekstudios.mysticore.platform.Services;
 import com.starseekstudios.mysticore.platform.util.PlayerWrapper;
+
 import java.util.function.Predicate;
 
 public interface IPermissionHelper {

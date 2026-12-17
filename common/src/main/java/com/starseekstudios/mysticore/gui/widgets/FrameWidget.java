@@ -3,9 +3,12 @@ package com.starseekstudios.mysticore.gui.widgets;
 import com.starseekstudios.mysticore.Constants;
 import com.starseekstudios.mysticore.gui.Gui;
 import com.starseekstudios.mysticore.gui.Icons;
-import java.util.*;
+
 import net.kyori.adventure.key.Key;
+
 import org.joml.Vector2i;
+
+import java.util.*;
 
 public class FrameWidget extends Widget {
 

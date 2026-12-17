@@ -1,11 +1,14 @@
 package com.starseekstudios.mysticore.gui.widgets;
 
 import com.starseekstudios.mysticore.gui.Gui;
-import java.util.*;
-import java.util.function.Consumer;
+
 import net.kyori.adventure.key.Key;
+
 import org.jetbrains.annotations.Nullable;
 import org.joml.Vector2i;
+
+import java.util.*;
+import java.util.function.Consumer;
 
 public abstract class Widget implements Cloneable {
 

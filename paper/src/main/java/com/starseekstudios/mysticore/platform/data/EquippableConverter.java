@@ -3,14 +3,18 @@ package com.starseekstudios.mysticore.platform.data;
 import com.starseekstudios.mysticore.platform.services.item.data.AllowedEntities;
 import com.starseekstudios.mysticore.platform.services.item.data.DataConverter;
 import com.starseekstudios.mysticore.platform.services.item.data.EquippableData;
+
 import io.papermc.paper.datacomponent.item.Equippable;
 import io.papermc.paper.registry.RegistryKey;
 import io.papermc.paper.registry.TypedKey;
 import io.papermc.paper.registry.set.RegistryKeySet;
 import io.papermc.paper.registry.set.RegistrySet;
-import java.util.List;
+
 import net.kyori.adventure.key.Key;
+
 import org.bukkit.entity.EntityType;
+
+import java.util.List;
 
 public class EquippableConverter implements DataConverter<EquippableData, Equippable> {
 

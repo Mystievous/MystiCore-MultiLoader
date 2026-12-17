@@ -4,13 +4,17 @@ import com.starseekstudios.mysticore.platform.services.item.data.AttributeModifi
 import com.starseekstudios.mysticore.platform.services.item.data.AttributeOperation;
 import com.starseekstudios.mysticore.platform.services.item.data.DataConverter;
 import com.starseekstudios.mysticore.platform.services.item.data.EquipmentSlotGroup;
+
 import io.papermc.paper.datacomponent.item.ItemAttributeModifiers;
-import java.util.List;
+
 import net.kyori.adventure.key.Key;
+
 import org.bukkit.NamespacedKey;
 import org.bukkit.Registry;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.attribute.AttributeModifier;
+
+import java.util.List;
 
 public class AttributeModifierConverter
         implements DataConverter<List<AttributeModifierData>, ItemAttributeModifiers> {

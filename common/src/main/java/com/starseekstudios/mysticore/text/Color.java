@@ -2,6 +2,7 @@ package com.starseekstudios.mysticore.text;
 
 import net.kyori.adventure.text.format.TextColor;
 import net.kyori.adventure.util.RGBLike;
+
 import org.jetbrains.annotations.Range;
 
 public class Color extends Number implements RGBLike {
