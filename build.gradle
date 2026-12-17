@@ -16,7 +16,7 @@ subprojects {
     spotless {
         java {
             target 'src/*/java/**/*.java'
-            googleJavaFormat('2.0.0').aosp().reflowLongStrings(false)
+            googleJavaFormat('2.0.0').aosp().reflowLongStrings(false).reorderImports(true)
         }
     }
 }
