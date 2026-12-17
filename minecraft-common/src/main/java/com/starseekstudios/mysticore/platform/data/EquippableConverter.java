@@ -46,13 +46,12 @@ public class EquippableConverter implements DataConverter<EquippableData, Equipp
     public Equippable encode(EquippableData data) {
         var builder = Equippable.builder(toMcSlot(data.slot()));
 
+        var id = keyToIdentifier(data.equipSound());
         Holder<SoundEvent> sound =
                 BuiltInRegistries.SOUND_EVENT
-                        .getOptional(keyToIdentifier(data.equipSound()))
+                        .getOptional(id)
                         .map(BuiltInRegistries.SOUND_EVENT::wrapAsHolder)
-                        .orElseThrow(() ->
-                                new IllegalArgumentException(
-                                        "Unknown sound event: " + data.equipSound()));
+                        .orElseGet(() -> Holder.direct(SoundEvent.createVariableRangeEvent(id)));
         builder.setEquipSound(sound);
 
         if (data.assetId() != null) {
