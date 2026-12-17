@@ -213,9 +213,7 @@ public class MinecraftItemStackHelper implements IItemStackHelper {
         DataComponentType<?> mcType = resolveNativeType(type);
         if (mcType == null) return;
         var tooltip =
-                itemStack.getOrDefault(
-                        DataComponents.TOOLTIP_DISPLAY,
-                        new TooltipDisplay(false, new LinkedHashSet<>()));
+                itemStack.getOrDefault(DataComponents.TOOLTIP_DISPLAY, TooltipDisplay.DEFAULT);
         itemStack.set(DataComponents.TOOLTIP_DISPLAY, tooltip.withHidden(mcType, true));
     }
 
