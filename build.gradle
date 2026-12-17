@@ -4,9 +4,9 @@ plugins {
     // see https://projects.neoforged.net/neoforged/moddevgradle for new versions
     id 'net.neoforged.moddev' version '2.0.150' apply false
     // Shadow for Paper fat JAR
-    id 'com.gradleup.shadow' version '9.0.0-beta4' apply false
+    id 'com.gradleup.shadow' version '9.6.1' apply false
     // Dev server for Paper
-    id 'xyz.jpenilla.run-paper' version '3.0.2' apply false
+    id 'xyz.jpenilla.run-paper' version '3.1.0' apply false
     // Formatting using google-java-format
     id 'com.diffplug.spotless' version '8.12.0' apply false
 }
