@@ -7,4 +7,16 @@ plugins {
     id 'com.gradleup.shadow' version '9.0.0-beta4' apply false
     // Dev server for Paper
     id 'xyz.jpenilla.run-paper' version '3.0.2' apply false
+    // Formatting using google-java-format
+    id 'com.diffplug.spotless' version '8.12.0' apply false
+}
+
+subprojects {
+    apply plugin: 'com.diffplug.spotless'
+    spotless {
+        java {
+            target 'src/*/java/**/*.java'
+            googleJavaFormat('2.0.0').aosp().reflowLongStrings(false)
+        }
+    }
 }
