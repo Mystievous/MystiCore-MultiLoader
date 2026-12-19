@@ -20,7 +20,8 @@ public class MysticoreCommon {
                     new ChestCommand(),
                     new HelloCommand(),
                     new WandCommand(),
-                    new GuiCommand());
+                    new GuiCommand(),
+                    new ArgTestCommand());
             CustomItems.register();
         }
 
