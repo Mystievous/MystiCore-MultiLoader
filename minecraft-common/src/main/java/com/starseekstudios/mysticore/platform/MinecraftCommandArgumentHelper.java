@@ -1,10 +1,6 @@
 package com.starseekstudios.mysticore.platform;
 
 import com.mojang.brigadier.arguments.ArgumentType;
-import com.mojang.brigadier.arguments.BoolArgumentType;
-import com.mojang.brigadier.arguments.DoubleArgumentType;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.starseekstudios.mysticore.platform.services.GameMode;
@@ -17,10 +13,14 @@ import com.starseekstudios.mysticore.util.MinecraftConversions;
 
 import net.kyori.adventure.key.Key;
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.arguments.BooleanArgument;
 import net.minecraft.commands.arguments.DimensionArgument;
+import net.minecraft.commands.arguments.DoubleArgument;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.commands.arguments.GameModeArgument;
 import net.minecraft.commands.arguments.IdentifierArgument;
+import net.minecraft.commands.arguments.IntegerArgument;
+import net.minecraft.commands.arguments.StringArgument;
 import net.minecraft.commands.arguments.UuidArgument;
 import net.minecraft.commands.arguments.coordinates.BlockPosArgument;
 import net.minecraft.core.BlockPos;
@@ -38,52 +38,52 @@ public class MinecraftCommandArgumentHelper implements ICommandArgumentHelper {
 
     @Override
     public ArgumentType<String> word() {
-        return StringArgumentType.word();
+        return StringArgument.word();
     }
 
     @Override
     public ArgumentType<String> string() {
-        return StringArgumentType.string();
+        return StringArgument.string();
     }
 
     @Override
     public ArgumentType<String> greedyString() {
-        return StringArgumentType.greedyString();
+        return StringArgument.greedyString();
     }
 
     @Override
     public ArgumentType<Integer> integer() {
-        return IntegerArgumentType.integer();
+        return IntegerArgument.integer();
     }
 
     @Override
     public ArgumentType<Integer> integer(int min) {
-        return IntegerArgumentType.integer(min);
+        return IntegerArgument.integer(min);
     }
 
     @Override
     public ArgumentType<Integer> integer(int min, int max) {
-        return IntegerArgumentType.integer(min, max);
+        return IntegerArgument.integer(min, max);
     }
 
     @Override
     public ArgumentType<Double> decimal() {
-        return DoubleArgumentType.doubleArg();
+        return DoubleArgument.doubleArg();
     }
 
     @Override
     public ArgumentType<Double> decimal(double min) {
-        return DoubleArgumentType.doubleArg(min);
+        return DoubleArgument.doubleArg(min);
     }
 
     @Override
     public ArgumentType<Double> decimal(double min, double max) {
-        return DoubleArgumentType.doubleArg(min, max);
+        return DoubleArgument.doubleArg(min, max);
     }
 
     @Override
     public ArgumentType<Boolean> bool() {
-        return BoolArgumentType.bool();
+        return BooleanArgument.bool();
     }
 
     @Override
