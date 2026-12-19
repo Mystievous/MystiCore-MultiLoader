@@ -9,6 +9,7 @@ import com.starseekstudios.mysticore.platform.util.EntityWrapper;
 import com.starseekstudios.mysticore.platform.util.ItemStackWrapper;
 import com.starseekstudios.mysticore.platform.util.LocationWrapper;
 import com.starseekstudios.mysticore.platform.util.StockMenu;
+import com.starseekstudios.mysticore.util.MinecraftConversions;
 
 import net.kyori.adventure.audience.Audience;
 import net.kyori.adventure.key.Key;
@@ -21,7 +22,6 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.inventory.*;
-import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.storage.LevelData;
 
@@ -137,13 +137,13 @@ public class MinecraftPlayerHelper implements IPlayerHelper {
     @Override
     public GameMode getGameMode(Object nativePlayer) {
         ServerPlayer player = (ServerPlayer) nativePlayer;
-        return fromGameType(player.gameMode.getGameModeForPlayer());
+        return MinecraftConversions.fromGameType(player.gameMode.getGameModeForPlayer());
     }
 
     @Override
     public void setGameMode(Object nativePlayer, GameMode mode) {
         ServerPlayer player = (ServerPlayer) nativePlayer;
-        player.setGameMode(toGameType(mode));
+        player.setGameMode(MinecraftConversions.toGameType(mode));
     }
 
     @Override
@@ -155,7 +155,7 @@ public class MinecraftPlayerHelper implements IPlayerHelper {
         }
         var respawnData = config.respawnData();
         BlockPos pos = respawnData.pos();
-        Key worldKey = identifierToKey(respawnData.dimension().identifier());
+        Key worldKey = MinecraftConversions.identifierToKey(respawnData.dimension().identifier());
         return Optional.of(
                 new LocationWrapper(
                         worldKey,
@@ -173,7 +173,7 @@ public class MinecraftPlayerHelper implements IPlayerHelper {
             player.setRespawnPosition(null, false);
             return;
         }
-        Identifier id = keyToIdentifier(location.worldKey());
+        Identifier id = MinecraftConversions.keyToIdentifier(location.worldKey());
         ResourceKey<Level> dimensionKey = ResourceKey.create(Registries.DIMENSION, id);
         BlockPos pos =
                 new BlockPos(location.getBlockX(), location.getBlockY(), location.getBlockZ());
@@ -206,33 +206,5 @@ public class MinecraftPlayerHelper implements IPlayerHelper {
         }
         ServerPlayer player = (ServerPlayer) nativePlayer;
         return player.getGameProfile().name();
-    }
-
-    // --- Utility ---
-
-    private static Identifier keyToIdentifier(Key key) {
-        return Identifier.fromNamespaceAndPath(key.namespace(), key.value());
-    }
-
-    private static Key identifierToKey(Identifier id) {
-        return Key.key(id.getNamespace(), id.getPath());
-    }
-
-    private static GameType toGameType(GameMode mode) {
-        return switch (mode) {
-            case SURVIVAL -> GameType.SURVIVAL;
-            case CREATIVE -> GameType.CREATIVE;
-            case ADVENTURE -> GameType.ADVENTURE;
-            case SPECTATOR -> GameType.SPECTATOR;
-        };
-    }
-
-    private static GameMode fromGameType(GameType type) {
-        return switch (type) {
-            case SURVIVAL -> GameMode.SURVIVAL;
-            case CREATIVE -> GameMode.CREATIVE;
-            case ADVENTURE -> GameMode.ADVENTURE;
-            case SPECTATOR -> GameMode.SPECTATOR;
-        };
     }
 }

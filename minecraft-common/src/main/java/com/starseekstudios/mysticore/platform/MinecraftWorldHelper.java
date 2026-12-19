@@ -5,6 +5,7 @@ import com.starseekstudios.mysticore.platform.services.IWorldHelper;
 import com.starseekstudios.mysticore.platform.util.LocationWrapper;
 import com.starseekstudios.mysticore.platform.util.PlayerWrapper;
 import com.starseekstudios.mysticore.platform.util.WorldWrapper;
+import com.starseekstudios.mysticore.util.MinecraftConversions;
 
 import net.kyori.adventure.key.Key;
 import net.minecraft.core.registries.Registries;
@@ -20,14 +21,6 @@ import java.util.Optional;
 
 public class MinecraftWorldHelper implements IWorldHelper {
 
-    private static Identifier keyToIdentifier(Key key) {
-        return Identifier.fromNamespaceAndPath(key.namespace(), key.value());
-    }
-
-    private static Key identifierToKey(Identifier id) {
-        return Key.key(id.getNamespace(), id.getPath());
-    }
-
     @Override
     public Collection<WorldWrapper> getWorlds() {
         MinecraftServer server = MysticoreMinecraft.getServer();
@@ -41,7 +34,7 @@ public class MinecraftWorldHelper implements IWorldHelper {
     @Override
     public Optional<WorldWrapper> getWorld(Key key) {
         MinecraftServer server = MysticoreMinecraft.getServer();
-        Identifier id = keyToIdentifier(key);
+        Identifier id = MinecraftConversions.keyToIdentifier(key);
         ResourceKey<Level> dimensionKey = ResourceKey.create(Registries.DIMENSION, id);
         ServerLevel level = server.getLevel(dimensionKey);
         return Optional.ofNullable(level).map(WorldWrapper::of);
@@ -50,7 +43,7 @@ public class MinecraftWorldHelper implements IWorldHelper {
     @Override
     public Key getKey(Object nativeWorld) {
         ServerLevel level = (ServerLevel) nativeWorld;
-        return identifierToKey(level.dimension().identifier());
+        return MinecraftConversions.identifierToKey(level.dimension().identifier());
     }
 
     @Override
@@ -75,7 +68,7 @@ public class MinecraftWorldHelper implements IWorldHelper {
     public LocationWrapper getSpawnLocation(Object nativeWorld) {
         ServerLevel level = (ServerLevel) nativeWorld;
         var respawnData = level.getLevelData().getRespawnData();
-        Key worldKey = identifierToKey(level.dimension().identifier());
+        Key worldKey = MinecraftConversions.identifierToKey(level.dimension().identifier());
         var pos = respawnData.pos();
         return new LocationWrapper(
                 worldKey,

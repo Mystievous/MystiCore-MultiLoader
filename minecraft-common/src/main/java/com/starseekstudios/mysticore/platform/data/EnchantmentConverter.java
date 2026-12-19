@@ -1,6 +1,7 @@
 package com.starseekstudios.mysticore.platform.data;
 
 import com.starseekstudios.mysticore.platform.services.item.data.DataConverter;
+import com.starseekstudios.mysticore.util.MinecraftConversions;
 
 import net.kyori.adventure.key.Key;
 import net.minecraft.core.Holder;
@@ -21,10 +22,6 @@ public class EnchantmentConverter implements DataConverter<Map<Key, Integer>, It
 
     public EnchantmentConverter(Supplier<RegistryAccess> registryAccessSupplier) {
         this.registryAccessSupplier = registryAccessSupplier;
-    }
-
-    private static Key identifierToKey(Identifier id) {
-        return Key.key(id.getNamespace(), id.getPath());
     }
 
     @Override
@@ -50,7 +47,7 @@ public class EnchantmentConverter implements DataConverter<Map<Key, Integer>, It
             Holder<Enchantment> holder = entry.getKey();
             holder.unwrapKey()
                     .ifPresent(resourceKey -> {
-                        Key key = identifierToKey(resourceKey.identifier());
+                        Key key = MinecraftConversions.identifierToKey(resourceKey.identifier());
                         result.put(key, entry.getIntValue());
                     });
         }

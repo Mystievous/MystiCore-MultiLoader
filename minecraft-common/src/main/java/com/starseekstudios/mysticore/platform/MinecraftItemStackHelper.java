@@ -12,6 +12,7 @@ import com.starseekstudios.mysticore.platform.services.item.data.DataConverter;
 import com.starseekstudios.mysticore.platform.util.PlayerWrapper;
 import com.starseekstudios.mysticore.text.Serialize;
 import com.starseekstudios.mysticore.util.MinecraftColorUtil;
+import com.starseekstudios.mysticore.util.MinecraftConversions;
 
 import net.kyori.adventure.key.Key;
 import net.minecraft.core.RegistryAccess;
@@ -41,14 +42,6 @@ public class MinecraftItemStackHelper implements IItemStackHelper {
         RegistryAccess ra = registryAccess;
         if (ra == null) throw new IllegalStateException("Server not available yet");
         return ra;
-    }
-
-    private static Identifier keyToIdentifier(Key key) {
-        return Identifier.fromNamespaceAndPath(key.namespace(), key.value());
-    }
-
-    private static Key identifierToKey(Identifier id) {
-        return Key.key(id.getNamespace(), id.getPath());
     }
 
     private static CompoundTag getCustomTag(ItemStack stack) {
@@ -113,8 +106,8 @@ public class MinecraftItemStackHelper implements IItemStackHelper {
         bind(
                 ItemDataType.ITEM_MODEL,
                 DataComponents.ITEM_MODEL,
-                MinecraftItemStackHelper::keyToIdentifier,
-                MinecraftItemStackHelper::identifierToKey);
+                MinecraftConversions::keyToIdentifier,
+                MinecraftConversions::identifierToKey);
         direct(ItemDataType.MAX_STACK_SIZE, DataComponents.MAX_STACK_SIZE);
         direct(ItemDataType.ENCHANTMENT_GLINT_OVERRIDE, DataComponents.ENCHANTMENT_GLINT_OVERRIDE);
 
@@ -157,7 +150,7 @@ public class MinecraftItemStackHelper implements IItemStackHelper {
 
     @Override
     public Object create(Key itemId, int count) {
-        var item = BuiltInRegistries.ITEM.getOptional(keyToIdentifier(itemId));
+        var item = BuiltInRegistries.ITEM.getOptional(MinecraftConversions.keyToIdentifier(itemId));
         if (item.isEmpty()) {
             throw new IllegalArgumentException(itemId + " is not a valid item type.");
         }

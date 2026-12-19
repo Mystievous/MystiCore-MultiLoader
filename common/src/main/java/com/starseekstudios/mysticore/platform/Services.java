@@ -32,6 +32,7 @@ public class Services {
     public static final IBlockHelper BLOCK = load(IBlockHelper.class);
     public static final ISchedulerHelper SCHEDULER = load(ISchedulerHelper.class);
     public static final ITeamHelper TEAM = load(ITeamHelper.class);
+    public static final ICommandArgumentHelper COMMAND_ARGS = load(ICommandArgumentHelper.class);
 
     // This code is used to load a service for the current environment. Your implementation of the
     // service must be defined

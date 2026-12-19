@@ -4,6 +4,7 @@ import com.starseekstudios.mysticore.platform.services.item.data.AttributeModifi
 import com.starseekstudios.mysticore.platform.services.item.data.AttributeOperation;
 import com.starseekstudios.mysticore.platform.services.item.data.DataConverter;
 import com.starseekstudios.mysticore.platform.services.item.data.EquipmentSlotGroup;
+import com.starseekstudios.mysticore.util.MinecraftConversions;
 
 import net.kyori.adventure.key.Key;
 import net.minecraft.core.Holder;
@@ -18,21 +19,13 @@ import java.util.List;
 public class AttributeModifierConverter
         implements DataConverter<List<AttributeModifierData>, ItemAttributeModifiers> {
 
-    private static Identifier keyToIdentifier(Key key) {
-        return Identifier.fromNamespaceAndPath(key.namespace(), key.value());
-    }
-
-    private static Key identifierToKey(Identifier id) {
-        return Key.key(id.getNamespace(), id.getPath());
-    }
-
     @Override
     public ItemAttributeModifiers encode(List<AttributeModifierData> data) {
         var builder = ItemAttributeModifiers.builder();
         for (AttributeModifierData entry : data) {
             Holder<Attribute> attribute =
                     BuiltInRegistries.ATTRIBUTE
-                            .getOptional(keyToIdentifier(entry.attribute()))
+                            .getOptional(MinecraftConversions.keyToIdentifier(entry.attribute()))
                             .map(BuiltInRegistries.ATTRIBUTE::wrapAsHolder)
                             .orElseThrow(() ->
                                     new IllegalArgumentException(
@@ -40,7 +33,7 @@ public class AttributeModifierConverter
 
             AttributeModifier modifier =
                     new AttributeModifier(
-                            keyToIdentifier(entry.id()),
+                            MinecraftConversions.keyToIdentifier(entry.id()),
                             entry.amount(),
                             AttributeModifier.Operation.values()[entry.operation().ordinal()]);
 
@@ -58,10 +51,10 @@ public class AttributeModifierConverter
                 .map(entry -> {
                     Identifier attrId =
                             BuiltInRegistries.ATTRIBUTE.getKey(entry.attribute().value());
-                    Key attribute = identifierToKey(attrId);
+                    Key attribute = MinecraftConversions.identifierToKey(attrId);
 
                     AttributeModifier modifier = entry.modifier();
-                    Key id = identifierToKey(modifier.id());
+                    Key id = MinecraftConversions.identifierToKey(modifier.id());
                     AttributeOperation operation =
                             AttributeOperation.values()[modifier.operation().ordinal()];
                     EquipmentSlotGroup slot =

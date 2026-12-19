@@ -4,7 +4,9 @@ import com.starseekstudios.mysticore.text.Color;
 
 import io.papermc.paper.datacomponent.item.DyedItemColor;
 
-public class PaperColorUtil {
+public final class PaperColorUtil {
+
+    private PaperColorUtil() {}
 
     public static org.bukkit.Color toBukkitColor(Color color) {
         return org.bukkit.Color.fromRGB(color.intValue());
