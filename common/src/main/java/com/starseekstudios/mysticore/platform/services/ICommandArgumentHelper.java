@@ -7,7 +7,6 @@ import com.starseekstudios.mysticore.platform.util.EntityWrapper;
 import com.starseekstudios.mysticore.platform.util.LocationWrapper;
 import com.starseekstudios.mysticore.platform.util.PlayerWrapper;
 import com.starseekstudios.mysticore.platform.util.WorldWrapper;
-
 import net.kyori.adventure.key.Key;
 
 import java.util.Collection;
@@ -51,8 +50,7 @@ public interface ICommandArgumentHelper {
      */
     ArgumentType<?> entities();
 
-    Collection<EntityWrapper> getEntities(CommandContext<?> ctx, String name)
-            throws CommandSyntaxException;
+    Collection<EntityWrapper> getEntities(CommandContext<?> ctx, String name) throws CommandSyntaxException;
 
     /**
      * Argument type depends on platform. Use {@link #getPlayer(CommandContext, String)} to get the
@@ -68,8 +66,7 @@ public interface ICommandArgumentHelper {
      */
     ArgumentType<?> players();
 
-    Collection<PlayerWrapper> getPlayers(CommandContext<?> ctx, String name)
-            throws CommandSyntaxException;
+    Collection<PlayerWrapper> getPlayers(CommandContext<?> ctx, String name) throws CommandSyntaxException;
 
     /**
      * Argument type depends on platform. Use {@link #getGameMode(CommandContext, String)} to get
@@ -101,6 +98,5 @@ public interface ICommandArgumentHelper {
      */
     ArgumentType<?> blockPosition();
 
-    LocationWrapper getBlockPosition(CommandContext<?> ctx, String name)
-            throws CommandSyntaxException;
+    LocationWrapper getBlockPosition(CommandContext<?> ctx, String name) throws CommandSyntaxException;
 }

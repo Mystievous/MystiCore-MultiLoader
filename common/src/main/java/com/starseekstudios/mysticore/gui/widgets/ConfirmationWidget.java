@@ -4,7 +4,6 @@ import com.starseekstudios.mysticore.gui.Icons;
 import com.starseekstudios.mysticore.platform.services.inventory.ClickContext;
 import com.starseekstudios.mysticore.platform.util.ItemStackWrapper;
 import com.starseekstudios.mysticore.text.TextUtil;
-
 import org.joml.Vector2i;
 
 import java.util.Optional;
@@ -28,14 +27,12 @@ public class ConfirmationWidget extends FrameWidget {
 
         ItemStackWrapper confirmItem = Icons.confirmPart(TextUtil.formatText("Confirm"));
         ButtonWidget confirmButton = new ButtonWidget(buttonSize, confirmItem);
-        confirmButton.setClickAction(
-                context -> getConfirmClick().ifPresent(consumer -> consumer.accept(context)));
+        confirmButton.setClickAction(context -> getConfirmClick().ifPresent(consumer -> consumer.accept(context)));
         putWidget(new Vector2i(0, 0), confirmButton);
 
         ItemStackWrapper denyItem = Icons.denyPart(TextUtil.errorMessage("Deny"));
         ButtonWidget denyButton = new ButtonWidget(buttonSize, denyItem);
-        denyButton.setClickAction(
-                context -> getDenyClick().ifPresent(consumer -> consumer.accept(context)));
+        denyButton.setClickAction(context -> getDenyClick().ifPresent(consumer -> consumer.accept(context)));
         putWidget(new Vector2i(denyButtonX, 0), denyButton);
     }
 

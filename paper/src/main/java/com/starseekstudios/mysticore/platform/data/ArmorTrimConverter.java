@@ -19,13 +19,11 @@ public class ArmorTrimConverter implements DataConverter<ArmorTrimData, ItemArmo
     @Override
     public ItemArmorTrim encode(ArmorTrimData data) {
         var registryAccess = RegistryAccess.registryAccess();
-        TrimMaterial material =
-                registryAccess.getRegistry(RegistryKey.TRIM_MATERIAL).get(data.material());
+        TrimMaterial material = registryAccess.getRegistry(RegistryKey.TRIM_MATERIAL).get(data.material());
         if (material == null) {
             throw new IllegalArgumentException("Unknown trim material: " + data.material());
         }
-        TrimPattern pattern =
-                registryAccess.getRegistry(RegistryKey.TRIM_PATTERN).get(data.pattern());
+        TrimPattern pattern = registryAccess.getRegistry(RegistryKey.TRIM_PATTERN).get(data.pattern());
         if (pattern == null) {
             throw new IllegalArgumentException("Unknown trim pattern: " + data.pattern());
         }
@@ -36,10 +34,8 @@ public class ArmorTrimConverter implements DataConverter<ArmorTrimData, ItemArmo
     public ArmorTrimData decode(ItemArmorTrim nativeValue) {
         ArmorTrim trim = nativeValue.armorTrim();
         var registryAccess = RegistryAccess.registryAccess();
-        Key material =
-                registryAccess.getRegistry(RegistryKey.TRIM_MATERIAL).getKey(trim.getMaterial());
-        Key pattern =
-                registryAccess.getRegistry(RegistryKey.TRIM_PATTERN).getKey(trim.getPattern());
+        Key material = registryAccess.getRegistry(RegistryKey.TRIM_MATERIAL).getKey(trim.getMaterial());
+        Key pattern = registryAccess.getRegistry(RegistryKey.TRIM_PATTERN).getKey(trim.getPattern());
         return new ArmorTrimData(material, pattern);
     }
 }

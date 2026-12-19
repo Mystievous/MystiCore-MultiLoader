@@ -6,10 +6,8 @@ import com.starseekstudios.mysticore.platform.services.inventory.ClickContext;
 import com.starseekstudios.mysticore.platform.services.item.ItemDataType;
 import com.starseekstudios.mysticore.platform.util.ItemStackWrapper;
 import com.starseekstudios.mysticore.text.Palette;
-
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
-
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Objects;
@@ -27,8 +25,7 @@ public class ListNavigationWidget extends ItemWidget {
     }
 
     public static ListNavigationWidget nextPageWidget(Key listWidgetKey) {
-        ItemStackWrapper itemStack =
-                Icons.rightArrow(Component.text("Next Page"), Palette.DISABLED);
+        ItemStackWrapper itemStack = Icons.rightArrow(Component.text("Next Page"), Palette.DISABLED);
         Consumer<ClickContext> onClick = getOnClick(ListWidget::goToNextPage, listWidgetKey);
         ListNavigationWidget widget = new ListNavigationWidget(itemStack, listWidgetKey, false);
         widget.setClickAction(onClick);
@@ -37,48 +34,42 @@ public class ListNavigationWidget extends ItemWidget {
 
     private boolean isPrevious;
 
-    private ListNavigationWidget(
-            ItemStackWrapper itemStack, Key listWidgetKey, boolean isPrevious) {
+    private ListNavigationWidget(ItemStackWrapper itemStack, Key listWidgetKey, boolean isPrevious) {
         super(itemStack);
         this.isPrevious = isPrevious;
         addReloadCallback(widget -> {
             if (!(widget instanceof ItemWidget itemWidget)) {
                 return;
             }
-            itemWidget
-                    .getGuiHandler()
+            itemWidget.getGuiHandler()
                     .flatMap(g -> g.getLabeledWidget(listWidgetKey))
                     .filter(ListWidget.class::isInstance)
                     .map(ListWidget.class::cast)
                     .ifPresent(listWidget -> {
                         boolean enabled = isEnabled(listWidget);
-                        itemWidget.modifyItem(modItem ->
-                                modItem.set(
-                                        ItemDataType.DYED_COLOR,
-                                        enabled ? Palette.PRIMARY : Palette.DISABLED));
+                        itemWidget.modifyItem(
+                                modItem -> modItem
+                                        .set(ItemDataType.DYED_COLOR, enabled ? Palette.PRIMARY : Palette.DISABLED)
+                        );
                     });
         });
     }
 
     private boolean isEnabled(ListWidget listWidget) {
-        return (isPrevious && listWidget.hasPreviousPage())
-                || (!isPrevious && listWidget.hasNextPage());
+        return (isPrevious && listWidget.hasPreviousPage()) || (!isPrevious && listWidget.hasNextPage());
     }
 
     @NotNull
-    private static Consumer<ClickContext> getOnClick(
-            Function<ListWidget, Boolean> onListClick, Key listWidgetKey) {
+    private static Consumer<ClickContext> getOnClick(Function<ListWidget, Boolean> onListClick, Key listWidgetKey) {
         return event -> {
             if (event.getInventoryHandler() instanceof Gui.GuiHandler guiHandler) {
-                guiHandler
-                        .getLabeledWidget(listWidgetKey)
-                        .ifPresent(widget -> {
-                            if (widget instanceof ListWidget listWidget) {
-                                if (onListClick.apply(listWidget)) {
-                                    listWidget.reloadInventory();
-                                }
-                            }
-                        });
+                guiHandler.getLabeledWidget(listWidgetKey).ifPresent(widget -> {
+                    if (widget instanceof ListWidget listWidget) {
+                        if (onListClick.apply(listWidget)) {
+                            listWidget.reloadInventory();
+                        }
+                    }
+                });
             }
         };
     }

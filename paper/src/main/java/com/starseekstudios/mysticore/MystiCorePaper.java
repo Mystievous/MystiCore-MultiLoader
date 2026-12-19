@@ -22,16 +22,10 @@ public class MystiCorePaper extends JavaPlugin {
         UsableItemListener usableItemListener = new UsableItemListener();
         getServer().getPluginManager().registerEvents(usableItemListener, this);
 
-        getLifecycleManager()
-                .registerEventHandler(
-                        LifecycleEvents.COMMANDS,
-                        event -> {
-                            for (var command : CommandRegistry.getCommands()) {
-                                event.registrar()
-                                        .register(
-                                                command.<CommandSourceStack>create().build(),
-                                                command.description());
-                            }
-                        });
+        getLifecycleManager().registerEventHandler(LifecycleEvents.COMMANDS, event -> {
+            for (var command : CommandRegistry.getCommands()) {
+                event.registrar().register(command.<CommandSourceStack>create().build(), command.description());
+            }
+        });
     }
 }

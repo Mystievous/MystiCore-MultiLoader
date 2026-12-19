@@ -5,7 +5,6 @@ import com.starseekstudios.mysticore.platform.services.IPlatformHelper;
 import com.starseekstudios.mysticore.platform.util.IPlayerIdentity;
 import com.starseekstudios.mysticore.platform.util.OfflinePlayerWrapper;
 import com.starseekstudios.mysticore.platform.util.PlayerWrapper;
-
 import org.bukkit.Bukkit;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.entity.Player;
@@ -35,14 +34,12 @@ public class PaperPlatformHelper implements IPlatformHelper {
 
     @Override
     public Collection<IPlayerIdentity> getAllPlayers() {
-        return Arrays.stream(Bukkit.getOfflinePlayers())
-                .<IPlayerIdentity>map(offlinePlayer -> {
-                    if (offlinePlayer instanceof Player online) {
-                        return PlayerWrapper.of(online);
-                    }
-                    return OfflinePlayerWrapper.of(offlinePlayer);
-                })
-                .toList();
+        return Arrays.stream(Bukkit.getOfflinePlayers()).<IPlayerIdentity>map(offlinePlayer -> {
+            if (offlinePlayer instanceof Player online) {
+                return PlayerWrapper.of(online);
+            }
+            return OfflinePlayerWrapper.of(offlinePlayer);
+        }).toList();
     }
 
     @Override

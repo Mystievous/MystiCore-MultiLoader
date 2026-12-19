@@ -1,9 +1,7 @@
 package com.starseekstudios.mysticore.gui.widgets;
 
 import com.starseekstudios.mysticore.gui.Gui;
-
 import net.kyori.adventure.key.Key;
-
 import org.joml.Vector2i;
 
 import java.util.HashMap;

@@ -19,7 +19,8 @@ public class ClickContext {
             PlayerWrapper player,
             @Nullable ItemStackWrapper currentItem,
             ClickType clickType,
-            InventoryHandler inventoryHandler) {
+            InventoryHandler inventoryHandler
+    ) {
         this.slot = slot;
         this.player = player;
         this.currentItem = currentItem;

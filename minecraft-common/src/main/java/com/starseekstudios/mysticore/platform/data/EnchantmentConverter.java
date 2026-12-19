@@ -2,7 +2,6 @@ package com.starseekstudios.mysticore.platform.data;
 
 import com.starseekstudios.mysticore.platform.services.item.data.DataConverter;
 import com.starseekstudios.mysticore.util.MinecraftConversions;
-
 import net.kyori.adventure.key.Key;
 import net.minecraft.core.Holder;
 import net.minecraft.core.RegistryAccess;
@@ -30,10 +29,10 @@ public class EnchantmentConverter implements DataConverter<Map<Key, Integer>, It
         var mutable = new ItemEnchantments.Mutable(ItemEnchantments.EMPTY);
         for (var entry : data.entrySet()) {
             Key key = entry.getKey();
-            ResourceKey<Enchantment> resourceKey =
-                    ResourceKey.create(
-                            Registries.ENCHANTMENT,
-                            Identifier.fromNamespaceAndPath(key.namespace(), key.value()));
+            ResourceKey<Enchantment> resourceKey = ResourceKey.create(
+                    Registries.ENCHANTMENT,
+                    Identifier.fromNamespaceAndPath(key.namespace(), key.value())
+            );
             Holder.Reference<Enchantment> holder = registry.getOrThrow(resourceKey);
             mutable.set(holder, entry.getValue());
         }
@@ -45,11 +44,10 @@ public class EnchantmentConverter implements DataConverter<Map<Key, Integer>, It
         Map<Key, Integer> result = new LinkedHashMap<>();
         for (var entry : nativeValue.entrySet()) {
             Holder<Enchantment> holder = entry.getKey();
-            holder.unwrapKey()
-                    .ifPresent(resourceKey -> {
-                        Key key = MinecraftConversions.identifierToKey(resourceKey.identifier());
-                        result.put(key, entry.getIntValue());
-                    });
+            holder.unwrapKey().ifPresent(resourceKey -> {
+                Key key = MinecraftConversions.identifierToKey(resourceKey.identifier());
+                result.put(key, entry.getIntValue());
+            });
         }
         return result;
     }

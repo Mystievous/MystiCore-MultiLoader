@@ -6,7 +6,6 @@ import com.starseekstudios.mysticore.platform.util.LocationWrapper;
 import com.starseekstudios.mysticore.platform.util.PlayerWrapper;
 import com.starseekstudios.mysticore.platform.util.WorldWrapper;
 import com.starseekstudios.mysticore.util.MinecraftConversions;
-
 import net.kyori.adventure.key.Key;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
@@ -76,7 +75,8 @@ public class MinecraftWorldHelper implements IWorldHelper {
                 pos.getY(),
                 pos.getZ() + 0.5,
                 respawnData.yaw(),
-                respawnData.pitch());
+                respawnData.pitch()
+        );
     }
 
     @Override

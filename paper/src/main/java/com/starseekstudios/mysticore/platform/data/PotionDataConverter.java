@@ -2,11 +2,8 @@ package com.starseekstudios.mysticore.platform.data;
 
 import com.starseekstudios.mysticore.platform.services.item.data.DataConverter;
 import com.starseekstudios.mysticore.platform.services.item.data.PotionData;
-
 import io.papermc.paper.datacomponent.item.PotionContents;
-
 import net.kyori.adventure.key.Key;
-
 import org.bukkit.NamespacedKey;
 import org.bukkit.Registry;
 import org.bukkit.potion.PotionEffect;
@@ -37,8 +34,7 @@ public class PotionDataConverter implements DataConverter<PotionData, PotionCont
         }
 
         for (PotionData.PotionEffectData effect : data.customEffects()) {
-            PotionEffectType effectType =
-                    Registry.EFFECT.get(keyToNamespacedKey(effect.effectType()));
+            PotionEffectType effectType = Registry.EFFECT.get(keyToNamespacedKey(effect.effectType()));
             if (effectType != null) {
                 builder.addCustomEffect(
                         new PotionEffect(
@@ -47,7 +43,9 @@ public class PotionDataConverter implements DataConverter<PotionData, PotionCont
                                 effect.amplifier(),
                                 effect.ambient(),
                                 effect.visible(),
-                                effect.showIcon()));
+                                effect.showIcon()
+                        )
+                );
             }
         }
 
@@ -62,20 +60,21 @@ public class PotionDataConverter implements DataConverter<PotionData, PotionCont
             potionType = potion.getKey();
         }
 
-        Integer customColor =
-                contents.customColor() != null ? contents.customColor().asRGB() : null;
+        Integer customColor = contents.customColor() != null ? contents.customColor().asRGB() : null;
 
-        List<PotionData.PotionEffectData> effects =
-                contents.customEffects().stream()
-                        .map(effect ->
-                                new PotionData.PotionEffectData(
-                                        effect.getType().getKey(),
-                                        effect.getDuration(),
-                                        effect.getAmplifier(),
-                                        effect.isAmbient(),
-                                        effect.hasParticles(),
-                                        effect.hasIcon()))
-                        .toList();
+        List<PotionData.PotionEffectData> effects = contents.customEffects()
+                .stream()
+                .map(
+                        effect -> new PotionData.PotionEffectData(
+                                effect.getType().getKey(),
+                                effect.getDuration(),
+                                effect.getAmplifier(),
+                                effect.isAmbient(),
+                                effect.hasParticles(),
+                                effect.hasIcon()
+                        )
+                )
+                .toList();
 
         return new PotionData(potionType, customColor, effects);
     }

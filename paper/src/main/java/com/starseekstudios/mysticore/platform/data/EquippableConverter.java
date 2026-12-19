@@ -3,15 +3,12 @@ package com.starseekstudios.mysticore.platform.data;
 import com.starseekstudios.mysticore.platform.services.item.data.AllowedEntities;
 import com.starseekstudios.mysticore.platform.services.item.data.DataConverter;
 import com.starseekstudios.mysticore.platform.services.item.data.EquippableData;
-
 import io.papermc.paper.datacomponent.item.Equippable;
 import io.papermc.paper.registry.RegistryKey;
 import io.papermc.paper.registry.TypedKey;
 import io.papermc.paper.registry.set.RegistryKeySet;
 import io.papermc.paper.registry.set.RegistrySet;
-
 import net.kyori.adventure.key.Key;
-
 import org.bukkit.entity.EntityType;
 
 import java.util.List;
@@ -19,7 +16,8 @@ import java.util.List;
 public class EquippableConverter implements DataConverter<EquippableData, Equippable> {
 
     private static org.bukkit.inventory.EquipmentSlot toPaperSlot(
-            com.starseekstudios.mysticore.platform.services.item.data.EquipmentSlot slot) {
+            com.starseekstudios.mysticore.platform.services.item.data.EquipmentSlot slot
+    ) {
         return switch (slot) {
             case MAINHAND -> org.bukkit.inventory.EquipmentSlot.HAND;
             case OFFHAND -> org.bukkit.inventory.EquipmentSlot.OFF_HAND;
@@ -32,26 +30,18 @@ public class EquippableConverter implements DataConverter<EquippableData, Equipp
         };
     }
 
-    private static com.starseekstudios.mysticore.platform.services.item.data.EquipmentSlot
-            fromPaperSlot(org.bukkit.inventory.EquipmentSlot slot) {
+    private static com.starseekstudios.mysticore.platform.services.item.data.EquipmentSlot fromPaperSlot(
+            org.bukkit.inventory.EquipmentSlot slot
+    ) {
         return switch (slot) {
-            case HAND ->
-                    com.starseekstudios.mysticore.platform.services.item.data.EquipmentSlot
-                            .MAINHAND;
-            case OFF_HAND ->
-                    com.starseekstudios.mysticore.platform.services.item.data.EquipmentSlot.OFFHAND;
-            case FEET ->
-                    com.starseekstudios.mysticore.platform.services.item.data.EquipmentSlot.FEET;
-            case LEGS ->
-                    com.starseekstudios.mysticore.platform.services.item.data.EquipmentSlot.LEGS;
-            case CHEST ->
-                    com.starseekstudios.mysticore.platform.services.item.data.EquipmentSlot.CHEST;
-            case HEAD ->
-                    com.starseekstudios.mysticore.platform.services.item.data.EquipmentSlot.HEAD;
-            case BODY ->
-                    com.starseekstudios.mysticore.platform.services.item.data.EquipmentSlot.BODY;
-            case SADDLE ->
-                    com.starseekstudios.mysticore.platform.services.item.data.EquipmentSlot.SADDLE;
+            case HAND -> com.starseekstudios.mysticore.platform.services.item.data.EquipmentSlot.MAINHAND;
+            case OFF_HAND -> com.starseekstudios.mysticore.platform.services.item.data.EquipmentSlot.OFFHAND;
+            case FEET -> com.starseekstudios.mysticore.platform.services.item.data.EquipmentSlot.FEET;
+            case LEGS -> com.starseekstudios.mysticore.platform.services.item.data.EquipmentSlot.LEGS;
+            case CHEST -> com.starseekstudios.mysticore.platform.services.item.data.EquipmentSlot.CHEST;
+            case HEAD -> com.starseekstudios.mysticore.platform.services.item.data.EquipmentSlot.HEAD;
+            case BODY -> com.starseekstudios.mysticore.platform.services.item.data.EquipmentSlot.BODY;
+            case SADDLE -> com.starseekstudios.mysticore.platform.services.item.data.EquipmentSlot.SADDLE;
         };
     }
 
@@ -72,16 +62,15 @@ public class EquippableConverter implements DataConverter<EquippableData, Equipp
         if (data.allowedEntities() != null) {
             switch (data.allowedEntities()) {
                 case AllowedEntities.Tag tag -> {
-                    TypedKey<EntityType> tagKey =
-                            TypedKey.create(RegistryKey.ENTITY_TYPE, tag.tagKey());
+                    TypedKey<EntityType> tagKey = TypedKey.create(RegistryKey.ENTITY_TYPE, tag.tagKey());
                     builder.allowedEntities(RegistrySet.keySet(RegistryKey.ENTITY_TYPE, tagKey));
                 }
                 case AllowedEntities.EntityList entityList -> {
                     @SuppressWarnings("unchecked")
-                    TypedKey<EntityType>[] keys =
-                            entityList.entityTypes().stream()
-                                    .map(key -> TypedKey.create(RegistryKey.ENTITY_TYPE, key))
-                                    .toArray(TypedKey[]::new);
+                    TypedKey<EntityType>[] keys = entityList.entityTypes()
+                            .stream()
+                            .map(key -> TypedKey.create(RegistryKey.ENTITY_TYPE, key))
+                            .toArray(TypedKey[]::new);
                     builder.allowedEntities(RegistrySet.keySet(RegistryKey.ENTITY_TYPE, keys));
                 }
             }
@@ -96,8 +85,9 @@ public class EquippableConverter implements DataConverter<EquippableData, Equipp
 
     @Override
     public EquippableData decode(Equippable nativeValue) {
-        com.starseekstudios.mysticore.platform.services.item.data.EquipmentSlot slot =
-                fromPaperSlot(nativeValue.slot());
+        com.starseekstudios.mysticore.platform.services.item.data.EquipmentSlot slot = fromPaperSlot(
+                nativeValue.slot()
+        );
 
         Key equipSound = nativeValue.equipSound();
         Key assetId = nativeValue.assetId();
@@ -118,6 +108,7 @@ public class EquippableConverter implements DataConverter<EquippableData, Equipp
                 allowedEntities,
                 nativeValue.dispensable(),
                 nativeValue.swappable(),
-                nativeValue.damageOnHurt());
+                nativeValue.damageOnHurt()
+        );
     }
 }

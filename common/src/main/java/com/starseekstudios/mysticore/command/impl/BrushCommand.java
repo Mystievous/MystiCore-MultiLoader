@@ -12,24 +12,18 @@ import net.kyori.adventure.text.Component;
 
 public class BrushCommand implements SimpleCommand {
     public <S> LiteralArgumentBuilder<S> create() {
-        return LiteralArgumentBuilder.<S>literal("brush")
-                .executes(ctx -> {
-                    ItemStackWrapper brush =
-                            ItemStackWrapper.create(Key.key("brush"))
-                                    .setItemModel(Key.key("mctc", "jun2023/rainbow_brush"))
-                                    .setItemName(Component.text("Rainbow Brush"))
-                                    .setLore(
-                                            Component.text(
-                                                    "This is an eviiilll brush >:D",
-                                                    Palette.SECONDARY.toAdventureColor()),
-                                            Component.text(
-                                                    "It is going to kill everyone.",
-                                                    Palette.SECONDARY.toAdventureColor()));
-                    PlayerWrapper playerWrapper =
-                            PlayerWrapper.requireFromCommandSource(ctx.getSource());
-                    playerWrapper.giveItemStack(brush);
-                    return Command.SINGLE_SUCCESS;
-                });
+        return LiteralArgumentBuilder.<S>literal("brush").executes(ctx -> {
+            ItemStackWrapper brush = ItemStackWrapper.create(Key.key("brush"))
+                    .setItemModel(Key.key("mctc", "jun2023/rainbow_brush"))
+                    .setItemName(Component.text("Rainbow Brush"))
+                    .setLore(
+                            Component.text("This is an eviiilll brush >:D", Palette.SECONDARY.toAdventureColor()),
+                            Component.text("It is going to kill everyone.", Palette.SECONDARY.toAdventureColor())
+                    );
+            PlayerWrapper playerWrapper = PlayerWrapper.requireFromCommandSource(ctx.getSource());
+            playerWrapper.giveItemStack(brush);
+            return Command.SINGLE_SUCCESS;
+        });
     }
 
     @Override

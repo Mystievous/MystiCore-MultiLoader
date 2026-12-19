@@ -3,7 +3,6 @@ package com.starseekstudios.mysticore.platform.services;
 import com.starseekstudios.mysticore.platform.util.LocationWrapper;
 import com.starseekstudios.mysticore.platform.util.PlayerWrapper;
 import com.starseekstudios.mysticore.platform.util.WorldWrapper;
-
 import net.kyori.adventure.key.Key;
 
 import java.util.Collection;

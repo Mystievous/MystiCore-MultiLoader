@@ -1,7 +1,5 @@
 package com.starseekstudios.mysticore.platform;
 
-import static com.starseekstudios.mysticore.text.Serialize.toAdventure;
-
 import com.mojang.authlib.GameProfile;
 import com.starseekstudios.mysticore.platform.services.GameMode;
 import com.starseekstudios.mysticore.platform.services.IPlayerHelper;
@@ -10,7 +8,6 @@ import com.starseekstudios.mysticore.platform.util.ItemStackWrapper;
 import com.starseekstudios.mysticore.platform.util.LocationWrapper;
 import com.starseekstudios.mysticore.platform.util.StockMenu;
 import com.starseekstudios.mysticore.util.MinecraftConversions;
-
 import net.kyori.adventure.audience.Audience;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
@@ -27,6 +24,8 @@ import net.minecraft.world.level.storage.LevelData;
 
 import java.util.Optional;
 import java.util.UUID;
+
+import static com.starseekstudios.mysticore.text.Serialize.toAdventure;
 
 public class MinecraftPlayerHelper implements IPlayerHelper {
 
@@ -75,61 +74,62 @@ public class MinecraftPlayerHelper implements IPlayerHelper {
     public void openMenu(Object nativePlayer, StockMenu menu) {
         ServerPlayer player = (ServerPlayer) nativePlayer;
         switch (menu) {
-            case CRAFTING ->
-                    player.openMenu(
-                            new SimpleMenuProvider(
-                                    (id, inv, p) -> new CraftingMenu(id, inv),
-                                    net.minecraft.network.chat.Component.translatable(
-                                            "container.crafting")));
-            case ANVIL ->
-                    player.openMenu(
-                            new SimpleMenuProvider(
-                                    (id, inv, p) -> new AnvilMenu(id, inv),
-                                    net.minecraft.network.chat.Component.translatable(
-                                            "container.repair")));
-            case ENCHANTING ->
-                    player.openMenu(
-                            new SimpleMenuProvider(
-                                    (id, inv, p) -> new EnchantmentMenu(id, inv),
-                                    net.minecraft.network.chat.Component.translatable(
-                                            "container.enchant")));
-            case GRINDSTONE ->
-                    player.openMenu(
-                            new SimpleMenuProvider(
-                                    (id, inv, p) -> new GrindstoneMenu(id, inv),
-                                    net.minecraft.network.chat.Component.translatable(
-                                            "container.grindstone_title")));
-            case LOOM ->
-                    player.openMenu(
-                            new SimpleMenuProvider(
-                                    (id, inv, p) -> new LoomMenu(id, inv),
-                                    net.minecraft.network.chat.Component.translatable(
-                                            "container.loom")));
-            case SMITHING ->
-                    player.openMenu(
-                            new SimpleMenuProvider(
-                                    (id, inv, p) -> new SmithingMenu(id, inv),
-                                    net.minecraft.network.chat.Component.translatable(
-                                            "container.upgrade")));
-            case STONECUTTER ->
-                    player.openMenu(
-                            new SimpleMenuProvider(
-                                    (id, inv, p) -> new StonecutterMenu(id, inv),
-                                    net.minecraft.network.chat.Component.translatable(
-                                            "container.stonecutter")));
-            case CARTOGRAPHY ->
-                    player.openMenu(
-                            new SimpleMenuProvider(
-                                    (id, inv, p) -> new CartographyTableMenu(id, inv),
-                                    net.minecraft.network.chat.Component.translatable(
-                                            "container.cartography_table")));
+            case CRAFTING -> player.openMenu(
+                    new SimpleMenuProvider(
+                            (id, inv, p) -> new CraftingMenu(id, inv),
+                            net.minecraft.network.chat.Component.translatable("container.crafting")
+                    )
+            );
+            case ANVIL -> player.openMenu(
+                    new SimpleMenuProvider(
+                            (id, inv, p) -> new AnvilMenu(id, inv),
+                            net.minecraft.network.chat.Component.translatable("container.repair")
+                    )
+            );
+            case ENCHANTING -> player.openMenu(
+                    new SimpleMenuProvider(
+                            (id, inv, p) -> new EnchantmentMenu(id, inv),
+                            net.minecraft.network.chat.Component.translatable("container.enchant")
+                    )
+            );
+            case GRINDSTONE -> player.openMenu(
+                    new SimpleMenuProvider(
+                            (id, inv, p) -> new GrindstoneMenu(id, inv),
+                            net.minecraft.network.chat.Component.translatable("container.grindstone_title")
+                    )
+            );
+            case LOOM -> player.openMenu(
+                    new SimpleMenuProvider(
+                            (id, inv, p) -> new LoomMenu(id, inv),
+                            net.minecraft.network.chat.Component.translatable("container.loom")
+                    )
+            );
+            case SMITHING -> player.openMenu(
+                    new SimpleMenuProvider(
+                            (id, inv, p) -> new SmithingMenu(id, inv),
+                            net.minecraft.network.chat.Component.translatable("container.upgrade")
+                    )
+            );
+            case STONECUTTER -> player.openMenu(
+                    new SimpleMenuProvider(
+                            (id, inv, p) -> new StonecutterMenu(id, inv),
+                            net.minecraft.network.chat.Component.translatable("container.stonecutter")
+                    )
+            );
+            case CARTOGRAPHY -> player.openMenu(
+                    new SimpleMenuProvider(
+                            (id, inv, p) -> new CartographyTableMenu(id, inv),
+                            net.minecraft.network.chat.Component.translatable("container.cartography_table")
+                    )
+            );
             case ENDER_CHEST -> {
                 var enderChest = player.getEnderChestInventory();
                 player.openMenu(
                         new SimpleMenuProvider(
                                 (id, inv, p) -> ChestMenu.threeRows(id, inv, enderChest),
-                                net.minecraft.network.chat.Component.translatable(
-                                        "container.enderchest")));
+                                net.minecraft.network.chat.Component.translatable("container.enderchest")
+                        )
+                );
             }
         }
     }
@@ -163,7 +163,9 @@ public class MinecraftPlayerHelper implements IPlayerHelper {
                         pos.getY(),
                         pos.getZ() + 0.5,
                         respawnData.yaw(),
-                        respawnData.pitch()));
+                        respawnData.pitch()
+                )
+        );
     }
 
     @Override
@@ -175,10 +177,8 @@ public class MinecraftPlayerHelper implements IPlayerHelper {
         }
         Identifier id = MinecraftConversions.keyToIdentifier(location.worldKey());
         ResourceKey<Level> dimensionKey = ResourceKey.create(Registries.DIMENSION, id);
-        BlockPos pos =
-                new BlockPos(location.getBlockX(), location.getBlockY(), location.getBlockZ());
-        var respawnData =
-                LevelData.RespawnData.of(dimensionKey, pos, location.yaw(), location.pitch());
+        BlockPos pos = new BlockPos(location.getBlockX(), location.getBlockY(), location.getBlockZ());
+        var respawnData = LevelData.RespawnData.of(dimensionKey, pos, location.yaw(), location.pitch());
         player.setRespawnPosition(new ServerPlayer.RespawnConfig(respawnData, force), false);
     }
 

@@ -3,7 +3,6 @@ package com.starseekstudios.mysticore;
 import com.starseekstudios.mysticore.platform.util.IPlayerIdentity;
 import com.starseekstudios.mysticore.platform.util.OfflinePlayerWrapper;
 import com.starseekstudios.mysticore.platform.util.PlayerWrapper;
-
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.players.ProfileResolver;
@@ -42,24 +41,21 @@ public class MysticoreMinecraft {
         ProfileResolver profileResolver = srv.services().profileResolver();
 
         try (Stream<Path> files = Files.list(playerDataDir)) {
-            files.filter(p -> p.toString().endsWith(".dat"))
-                    .forEach(path -> {
-                        String fileName = path.getFileName().toString();
-                        String uuidStr = fileName.substring(0, fileName.length() - 4);
-                        try {
-                            UUID uuid = UUID.fromString(uuidStr);
-                            ServerPlayer onlinePlayer = srv.getPlayerList().getPlayer(uuid);
-                            if (onlinePlayer != null) {
-                                players.add(PlayerWrapper.of(onlinePlayer));
-                            } else {
-                                profileResolver
-                                        .fetchById(uuid)
-                                        .ifPresent(profile ->
-                                                players.add(OfflinePlayerWrapper.of(profile)));
-                            }
-                        } catch (IllegalArgumentException ignored) {
-                        }
-                    });
+            files.filter(p -> p.toString().endsWith(".dat")).forEach(path -> {
+                String fileName = path.getFileName().toString();
+                String uuidStr = fileName.substring(0, fileName.length() - 4);
+                try {
+                    UUID uuid = UUID.fromString(uuidStr);
+                    ServerPlayer onlinePlayer = srv.getPlayerList().getPlayer(uuid);
+                    if (onlinePlayer != null) {
+                        players.add(PlayerWrapper.of(onlinePlayer));
+                    } else {
+                        profileResolver.fetchById(uuid)
+                                .ifPresent(profile -> players.add(OfflinePlayerWrapper.of(profile)));
+                    }
+                } catch (IllegalArgumentException ignored) {
+                }
+            });
         } catch (IOException e) {
             Constants.LOG.error("Failed to read player data directory", e);
         }
@@ -92,16 +88,12 @@ public class MysticoreMinecraft {
     public static Optional<PlayerWrapper> getOnlinePlayerByUUID(UUID uuid) {
         MinecraftServer srv = getServer();
         ServerPlayer onlinePlayer = srv.getPlayerList().getPlayer(uuid);
-        return onlinePlayer != null
-                ? Optional.of(PlayerWrapper.of(onlinePlayer))
-                : Optional.empty();
+        return onlinePlayer != null ? Optional.of(PlayerWrapper.of(onlinePlayer)) : Optional.empty();
     }
 
     public static Optional<PlayerWrapper> getOnlinePlayerByName(String name) {
         MinecraftServer srv = getServer();
         ServerPlayer onlinePlayer = srv.getPlayerList().getPlayerByName(name);
-        return onlinePlayer != null
-                ? Optional.of(PlayerWrapper.of(onlinePlayer))
-                : Optional.empty();
+        return onlinePlayer != null ? Optional.of(PlayerWrapper.of(onlinePlayer)) : Optional.empty();
     }
 }

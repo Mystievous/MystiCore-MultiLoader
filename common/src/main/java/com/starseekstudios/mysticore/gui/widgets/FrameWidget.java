@@ -3,9 +3,7 @@ package com.starseekstudios.mysticore.gui.widgets;
 import com.starseekstudios.mysticore.Constants;
 import com.starseekstudios.mysticore.gui.Gui;
 import com.starseekstudios.mysticore.gui.Icons;
-
 import net.kyori.adventure.key.Key;
-
 import org.joml.Vector2i;
 
 import java.util.*;
@@ -42,15 +40,17 @@ public class FrameWidget extends Widget {
             if (layerSlots.containsKey(position)) {
                 Widget widget = layerSlots.get(position);
                 var layerWidgets = widgets.get(layer);
-                var selectedWidget =
-                        layerWidgets.entrySet().stream()
-                                .filter(layerWidget -> layerWidget.getValue().equals(widget))
-                                .findFirst();
+                var selectedWidget = layerWidgets.entrySet()
+                        .stream()
+                        .filter(layerWidget -> layerWidget.getValue().equals(widget))
+                        .findFirst();
                 if (selectedWidget.isPresent()) {
-                    return selectedWidget.map(widgetEntry ->
-                            new WidgetSlot(
+                    return selectedWidget.map(
+                            widgetEntry -> new WidgetSlot(
                                     widgetEntry.getValue(),
-                                    new Vector2i(position).sub(widgetEntry.getKey())));
+                                    new Vector2i(position).sub(widgetEntry.getKey())
+                            )
+                    );
                 }
             }
         }
@@ -65,16 +65,11 @@ public class FrameWidget extends Widget {
     @Override
     public void setGuiHandler(Gui.GuiHandler guiHolder) {
         super.setGuiHandler(guiHolder);
-        widgets.values()
-                .forEach(layers ->
-                        layers.values().forEach(widget -> widget.setGuiHandler(guiHolder)));
+        widgets.values().forEach(layers -> layers.values().forEach(widget -> widget.setGuiHandler(guiHolder)));
     }
 
     public void fillBackground(int layer) {
-        putWidget(
-                layer,
-                new Vector2i(),
-                ListWidget.filled(getSize(), new ItemWidget(Icons.blankSlot())));
+        putWidget(layer, new Vector2i(), ListWidget.filled(getSize(), new ItemWidget(Icons.blankSlot())));
     }
 
     public void putWidget(int layer, Vector2i position, Widget widget) {
@@ -84,29 +79,21 @@ public class FrameWidget extends Widget {
         for (int x = position.x(); x < widgetSize.x() + position.x(); x++) {
             for (int y = position.y(); y < widgetSize.y() + position.y(); y++) {
                 if (x < 0 || x >= getSize().x() || y < 0 || y >= getSize().y()) {
-                    Constants.LOG.warn(
-                            """
+                    Constants.LOG.warn("""
                                 Tried to place a widget outside of frame bounds.
                                 Widget: {}
                                 Position: {}
                                 Label: {}
-                            """,
-                            widget.getClass().getName(),
-                            new Vector2i(x, y),
-                            widget.getLabel().orElse(null));
+                            """, widget.getClass().getName(), new Vector2i(x, y), widget.getLabel().orElse(null));
                     return;
                 }
                 if (layerWidgetSlots.containsKey(new Vector2i(x, y))) {
-                    Constants.LOG.warn(
-                            """
+                    Constants.LOG.warn("""
                             Tried to place widget overlapping an already occupied slot in the layer.
                             Widget: {}
                             Position: {}
                             Label: {}
-                            """,
-                            widget,
-                            new Vector2i(x, y),
-                            widget.getLabel().orElse(null));
+                            """, widget, new Vector2i(x, y), widget.getLabel().orElse(null));
                     return;
                 }
                 addSlots.put(new Vector2i(x, y), widget);
@@ -192,8 +179,7 @@ public class FrameWidget extends Widget {
         if (o == null || getClass() != o.getClass()) return false;
         if (!super.equals(o)) return false;
         FrameWidget that = (FrameWidget) o;
-        return Objects.equals(widgets, that.widgets)
-                && Objects.equals(labeledWidgets, that.labeledWidgets)
+        return Objects.equals(widgets, that.widgets) && Objects.equals(labeledWidgets, that.labeledWidgets)
                 && Objects.equals(widgetSlots, that.widgetSlots);
     }
 

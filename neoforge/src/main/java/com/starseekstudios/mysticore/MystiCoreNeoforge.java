@@ -25,8 +25,7 @@ public class MystiCoreNeoforge {
         Constants.LOG.info("Hello NeoForge world!");
         MysticoreMinecraft.init();
 
-        NeoForgePermissionHelper neoForgePermissionHelper =
-                (NeoForgePermissionHelper) Services.PERMISSION;
+        NeoForgePermissionHelper neoForgePermissionHelper = (NeoForgePermissionHelper) Services.PERMISSION;
 
         if (Services.PLATFORM.isModLoaded("luckperms")) {
             neoForgePermissionHelper.setLuckPermsLoaded();
@@ -53,13 +52,9 @@ public class MystiCoreNeoforge {
             event.setCanceled(true);
 
             var permission = UsableItemManager.getPermission(itemWrapper);
-            if (permission.isPresent()
-                    && !Services.PERMISSION.hasPermission(playerWrapper, permission.get())) {
-                playerWrapper
-                        .toAudience()
-                        .sendMessage(
-                                TextUtil.errorMessage(
-                                        "You do not have permission to use this item!"));
+            if (permission.isPresent() && !Services.PERMISSION.hasPermission(playerWrapper, permission.get())) {
+                playerWrapper.toAudience()
+                        .sendMessage(TextUtil.errorMessage("You do not have permission to use this item!"));
                 return;
             }
 
@@ -67,16 +62,13 @@ public class MystiCoreNeoforge {
         });
 
         NeoForge.EVENT_BUS.addListener((ServerTickEvent.Post e) -> {
-            ((com.starseekstudios.mysticore.platform.MinecraftSchedulerHelper) Services.SCHEDULER)
-                    .tick();
+            ((com.starseekstudios.mysticore.platform.MinecraftSchedulerHelper) Services.SCHEDULER).tick();
         });
 
         NeoForge.EVENT_BUS.addListener((ServerStartingEvent e) -> {
             MysticoreMinecraft.server = e.getServer();
-            com.starseekstudios.mysticore.platform.MinecraftItemStackHelper.setServer(
-                    e.getServer());
-            com.starseekstudios.mysticore.platform.MinecraftInventoryHelper.setServer(
-                    e.getServer());
+            com.starseekstudios.mysticore.platform.MinecraftItemStackHelper.setServer(e.getServer());
+            com.starseekstudios.mysticore.platform.MinecraftInventoryHelper.setServer(e.getServer());
         });
         NeoForge.EVENT_BUS.addListener((ServerStoppedEvent e) -> {
             MysticoreMinecraft.server = null;
