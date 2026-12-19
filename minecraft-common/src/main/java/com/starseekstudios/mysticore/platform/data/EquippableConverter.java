@@ -3,6 +3,7 @@ package com.starseekstudios.mysticore.platform.data;
 import com.starseekstudios.mysticore.platform.services.item.data.AllowedEntities;
 import com.starseekstudios.mysticore.platform.services.item.data.DataConverter;
 import com.starseekstudios.mysticore.platform.services.item.data.EquippableData;
+import com.starseekstudios.mysticore.util.MinecraftConversions;
 
 import net.kyori.adventure.key.Key;
 import net.minecraft.core.Holder;
@@ -23,14 +24,6 @@ import java.util.Optional;
 
 public class EquippableConverter implements DataConverter<EquippableData, Equippable> {
 
-    private static Identifier keyToIdentifier(Key key) {
-        return Identifier.fromNamespaceAndPath(key.namespace(), key.value());
-    }
-
-    private static Key identifierToKey(Identifier id) {
-        return Key.key(id.getNamespace(), id.getPath());
-    }
-
     private static net.minecraft.world.entity.EquipmentSlot toMcSlot(
             com.starseekstudios.mysticore.platform.services.item.data.EquipmentSlot slot) {
         return net.minecraft.world.entity.EquipmentSlot.byName(slot.name().toLowerCase());
@@ -46,7 +39,7 @@ public class EquippableConverter implements DataConverter<EquippableData, Equipp
     public Equippable encode(EquippableData data) {
         var builder = Equippable.builder(toMcSlot(data.slot()));
 
-        var id = keyToIdentifier(data.equipSound());
+        var id = MinecraftConversions.keyToIdentifier(data.equipSound());
         Holder<SoundEvent> sound =
                 BuiltInRegistries.SOUND_EVENT
                         .getOptional(id)
@@ -56,19 +49,23 @@ public class EquippableConverter implements DataConverter<EquippableData, Equipp
 
         if (data.assetId() != null) {
             ResourceKey<EquipmentAsset> assetKey =
-                    ResourceKey.create(EquipmentAssets.ROOT_ID, keyToIdentifier(data.assetId()));
+                    ResourceKey.create(
+                            EquipmentAssets.ROOT_ID,
+                            MinecraftConversions.keyToIdentifier(data.assetId()));
             builder.setAsset(assetKey);
         }
 
         if (data.cameraOverlay() != null) {
-            builder.setCameraOverlay(keyToIdentifier(data.cameraOverlay()));
+            builder.setCameraOverlay(MinecraftConversions.keyToIdentifier(data.cameraOverlay()));
         }
 
         if (data.allowedEntities() != null) {
             switch (data.allowedEntities()) {
                 case AllowedEntities.Tag tag -> {
                     TagKey<EntityType<?>> tagKey =
-                            TagKey.create(Registries.ENTITY_TYPE, keyToIdentifier(tag.tagKey()));
+                            TagKey.create(
+                                    Registries.ENTITY_TYPE,
+                                    MinecraftConversions.keyToIdentifier(tag.tagKey()));
                     builder.setAllowedEntities(BuiltInRegistries.ENTITY_TYPE.getOrThrow(tagKey));
                 }
                 case AllowedEntities.EntityList entityList -> {
@@ -77,7 +74,9 @@ public class EquippableConverter implements DataConverter<EquippableData, Equipp
                                     .map(key -> {
                                         EntityType<?> entityType =
                                                 BuiltInRegistries.ENTITY_TYPE
-                                                        .getOptional(keyToIdentifier(key))
+                                                        .getOptional(
+                                                                MinecraftConversions
+                                                                        .keyToIdentifier(key))
                                                         .orElseThrow(() ->
                                                                 new IllegalArgumentException(
                                                                         "Unknown entity type: "
@@ -105,16 +104,17 @@ public class EquippableConverter implements DataConverter<EquippableData, Equipp
                 fromMcSlot(nativeValue.slot());
 
         Identifier soundId = BuiltInRegistries.SOUND_EVENT.getKey(nativeValue.equipSound().value());
-        Key equipSound = identifierToKey(soundId);
+        Key equipSound = MinecraftConversions.identifierToKey(soundId);
 
         Key assetId =
                 nativeValue
                         .assetId()
-                        .<Key>map(resourceKey -> identifierToKey(resourceKey.identifier()))
+                        .<Key>map(resourceKey ->
+                                MinecraftConversions.identifierToKey(resourceKey.identifier()))
                         .orElse(null);
 
         Key cameraOverlay =
-                nativeValue.cameraOverlay().map(EquippableConverter::identifierToKey).orElse(null);
+                nativeValue.cameraOverlay().map(MinecraftConversions::identifierToKey).orElse(null);
 
         AllowedEntities allowedEntities =
                 nativeValue
@@ -124,7 +124,8 @@ public class EquippableConverter implements DataConverter<EquippableData, Equipp
                             if (tagKey.isPresent()) {
                                 return (AllowedEntities)
                                         new AllowedEntities.Tag(
-                                                identifierToKey(tagKey.get().location()));
+                                                MinecraftConversions.identifierToKey(
+                                                        tagKey.get().location()));
                             } else {
                                 List<Key> entityTypes =
                                         holderSet.stream()
@@ -132,7 +133,7 @@ public class EquippableConverter implements DataConverter<EquippableData, Equipp
                                                     Identifier id =
                                                             BuiltInRegistries.ENTITY_TYPE.getKey(
                                                                     holder.value());
-                                                    return identifierToKey(id);
+                                                    return MinecraftConversions.identifierToKey(id);
                                                 })
                                                 .toList();
                                 return (AllowedEntities)

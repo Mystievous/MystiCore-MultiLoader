@@ -2,6 +2,7 @@ package com.starseekstudios.mysticore.platform.data;
 
 import com.starseekstudios.mysticore.platform.services.item.data.DataConverter;
 import com.starseekstudios.mysticore.platform.services.item.data.PotionData;
+import com.starseekstudios.mysticore.util.MinecraftConversions;
 
 import net.kyori.adventure.key.Key;
 import net.minecraft.core.Holder;
@@ -17,19 +18,13 @@ import java.util.Optional;
 
 public class PotionDataConverter implements DataConverter<PotionData, PotionContents> {
 
-    private static Identifier keyToIdentifier(Key key) {
-        return Identifier.fromNamespaceAndPath(key.namespace(), key.value());
-    }
-
-    private static Key identifierToKey(Identifier id) {
-        return Key.key(id.getNamespace(), id.getPath());
-    }
-
     @Override
     public PotionContents encode(PotionData data) {
         Optional<Holder<Potion>> potion =
                 Optional.ofNullable(data.potionType())
-                        .flatMap(key -> BuiltInRegistries.POTION.getOptional(keyToIdentifier(key)))
+                        .flatMap(key ->
+                                BuiltInRegistries.POTION.getOptional(
+                                        MinecraftConversions.keyToIdentifier(key)))
                         .map(p -> BuiltInRegistries.POTION.wrapAsHolder(p));
 
         Optional<Integer> customColor = Optional.ofNullable(data.customColor());
@@ -39,7 +34,9 @@ public class PotionDataConverter implements DataConverter<PotionData, PotionCont
                         .map(effect -> {
                             MobEffect mobEffect =
                                     BuiltInRegistries.MOB_EFFECT
-                                            .getOptional(keyToIdentifier(effect.effectType()))
+                                            .getOptional(
+                                                    MinecraftConversions.keyToIdentifier(
+                                                            effect.effectType()))
                                             .orElseThrow(() ->
                                                     new IllegalArgumentException(
                                                             "Unknown effect type: "
@@ -62,7 +59,8 @@ public class PotionDataConverter implements DataConverter<PotionData, PotionCont
         Key potionType =
                 contents.potion()
                         .map(holder ->
-                                identifierToKey(BuiltInRegistries.POTION.getKey(holder.value())))
+                                MinecraftConversions.identifierToKey(
+                                        BuiltInRegistries.POTION.getKey(holder.value())))
                         .orElse(null);
 
         Integer customColor = contents.customColor().orElse(null);
@@ -73,7 +71,7 @@ public class PotionDataConverter implements DataConverter<PotionData, PotionCont
                             Identifier id =
                                     BuiltInRegistries.MOB_EFFECT.getKey(effect.getEffect().value());
                             return new PotionData.PotionEffectData(
-                                    identifierToKey(id),
+                                    MinecraftConversions.identifierToKey(id),
                                     effect.getDuration(),
                                     effect.getAmplifier(),
                                     effect.isAmbient(),

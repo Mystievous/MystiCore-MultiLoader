@@ -2,12 +2,12 @@ package com.starseekstudios.mysticore.platform.data;
 
 import com.starseekstudios.mysticore.platform.services.item.data.ArmorTrimData;
 import com.starseekstudios.mysticore.platform.services.item.data.DataConverter;
+import com.starseekstudios.mysticore.util.MinecraftConversions;
 
 import net.kyori.adventure.key.Key;
 import net.minecraft.core.Holder;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.equipment.trim.ArmorTrim;
 import net.minecraft.world.item.equipment.trim.TrimMaterial;
@@ -23,14 +23,6 @@ public class ArmorTrimConverter implements DataConverter<ArmorTrimData, ArmorTri
         this.registryAccessSupplier = registryAccessSupplier;
     }
 
-    private static Identifier keyToIdentifier(Key key) {
-        return Identifier.fromNamespaceAndPath(key.namespace(), key.value());
-    }
-
-    private static Key identifierToKey(Identifier id) {
-        return Key.key(id.getNamespace(), id.getPath());
-    }
-
     @Override
     public ArmorTrim encode(ArmorTrimData data) {
         var registryAccess = registryAccessSupplier.get();
@@ -38,9 +30,13 @@ public class ArmorTrimConverter implements DataConverter<ArmorTrimData, ArmorTri
         var patternRegistry = registryAccess.lookupOrThrow(Registries.TRIM_PATTERN);
 
         ResourceKey<TrimMaterial> materialKey =
-                ResourceKey.create(Registries.TRIM_MATERIAL, keyToIdentifier(data.material()));
+                ResourceKey.create(
+                        Registries.TRIM_MATERIAL,
+                        MinecraftConversions.keyToIdentifier(data.material()));
         ResourceKey<TrimPattern> patternKey =
-                ResourceKey.create(Registries.TRIM_PATTERN, keyToIdentifier(data.pattern()));
+                ResourceKey.create(
+                        Registries.TRIM_PATTERN,
+                        MinecraftConversions.keyToIdentifier(data.pattern()));
 
         Holder.Reference<TrimMaterial> materialHolder = materialRegistry.getOrThrow(materialKey);
         Holder.Reference<TrimPattern> patternHolder = patternRegistry.getOrThrow(patternKey);
@@ -54,14 +50,14 @@ public class ArmorTrimConverter implements DataConverter<ArmorTrimData, ArmorTri
                 nativeValue
                         .material()
                         .unwrapKey()
-                        .map(key -> identifierToKey(key.identifier()))
+                        .map(key -> MinecraftConversions.identifierToKey(key.identifier()))
                         .orElseThrow(() ->
                                 new IllegalStateException("TrimMaterial has no registry key"));
         Key pattern =
                 nativeValue
                         .pattern()
                         .unwrapKey()
-                        .map(key -> identifierToKey(key.identifier()))
+                        .map(key -> MinecraftConversions.identifierToKey(key.identifier()))
                         .orElseThrow(
                                 () -> new IllegalStateException("TrimPattern has no registry key"));
         return new ArmorTrimData(material, pattern);

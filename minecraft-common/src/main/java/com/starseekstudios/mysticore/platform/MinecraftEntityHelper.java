@@ -12,6 +12,7 @@ import com.starseekstudios.mysticore.platform.services.item.data.EquipmentSlot;
 import com.starseekstudios.mysticore.platform.util.EntityWrapper;
 import com.starseekstudios.mysticore.platform.util.ItemStackWrapper;
 import com.starseekstudios.mysticore.platform.util.LocationWrapper;
+import com.starseekstudios.mysticore.util.MinecraftConversions;
 
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
@@ -51,16 +52,8 @@ import java.util.UUID;
 
 public class MinecraftEntityHelper implements IEntityHelper {
 
-    private static Identifier keyToIdentifier(Key key) {
-        return Identifier.fromNamespaceAndPath(key.namespace(), key.value());
-    }
-
-    private static Key identifierToKey(Identifier id) {
-        return Key.key(id.getNamespace(), id.getPath());
-    }
-
     private ServerLevel getLevel(LocationWrapper location) {
-        Identifier id = keyToIdentifier(location.worldKey());
+        Identifier id = MinecraftConversions.keyToIdentifier(location.worldKey());
         ResourceKey<Level> dimensionKey = ResourceKey.create(Registries.DIMENSION, id);
         ServerLevel level = MysticoreMinecraft.getServer().getLevel(dimensionKey);
         if (level == null) {
@@ -100,7 +93,7 @@ public class MinecraftEntityHelper implements IEntityHelper {
     public LocationWrapper getLocation(Object nativeEntity) {
         Entity entity = (Entity) nativeEntity;
         ServerLevel level = (ServerLevel) entity.level();
-        Key worldKey = identifierToKey(level.dimension().identifier());
+        Key worldKey = MinecraftConversions.identifierToKey(level.dimension().identifier());
         return new LocationWrapper(
                 worldKey,
                 entity.getX(),
@@ -134,7 +127,7 @@ public class MinecraftEntityHelper implements IEntityHelper {
     public Key getEntityType(Object nativeEntity) {
         Entity entity = (Entity) nativeEntity;
         Identifier id = BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType());
-        return identifierToKey(id);
+        return MinecraftConversions.identifierToKey(id);
     }
 
     @Override
@@ -226,7 +219,7 @@ public class MinecraftEntityHelper implements IEntityHelper {
             boolean showParticles,
             boolean showIcon) {
         LivingEntity living = (LivingEntity) nativeEntity;
-        Identifier effectId = keyToIdentifier(effectType);
+        Identifier effectId = MinecraftConversions.keyToIdentifier(effectType);
         ResourceKey<MobEffect> effectKey = ResourceKey.create(Registries.MOB_EFFECT, effectId);
         Optional<Holder.Reference<MobEffect>> holderOpt =
                 BuiltInRegistries.MOB_EFFECT.get(effectKey);
@@ -241,7 +234,7 @@ public class MinecraftEntityHelper implements IEntityHelper {
     @Override
     public boolean hasEffect(Object nativeEntity, Key effectType) {
         LivingEntity living = (LivingEntity) nativeEntity;
-        Identifier effectId = keyToIdentifier(effectType);
+        Identifier effectId = MinecraftConversions.keyToIdentifier(effectType);
         ResourceKey<MobEffect> effectKey = ResourceKey.create(Registries.MOB_EFFECT, effectId);
         Optional<Holder.Reference<MobEffect>> holderOpt =
                 BuiltInRegistries.MOB_EFFECT.get(effectKey);
@@ -251,7 +244,7 @@ public class MinecraftEntityHelper implements IEntityHelper {
     @Override
     public void removeEffect(Object nativeEntity, Key effectType) {
         LivingEntity living = (LivingEntity) nativeEntity;
-        Identifier effectId = keyToIdentifier(effectType);
+        Identifier effectId = MinecraftConversions.keyToIdentifier(effectType);
         ResourceKey<MobEffect> effectKey = ResourceKey.create(Registries.MOB_EFFECT, effectId);
         BuiltInRegistries.MOB_EFFECT.get(effectKey).ifPresent(living::removeEffect);
     }
@@ -267,7 +260,8 @@ public class MinecraftEntityHelper implements IEntityHelper {
     public EntityWrapper spawnEntity(LocationWrapper location, Key entityType) {
         ServerLevel level = getLevel(location);
         Optional<EntityType<?>> typeOpt =
-                BuiltInRegistries.ENTITY_TYPE.getOptional(keyToIdentifier(entityType));
+                BuiltInRegistries.ENTITY_TYPE.getOptional(
+                        MinecraftConversions.keyToIdentifier(entityType));
         EntityType<?> type =
                 typeOpt.orElseThrow(
                         () -> new IllegalArgumentException("Unknown entity type: " + entityType));
@@ -443,7 +437,7 @@ public class MinecraftEntityHelper implements IEntityHelper {
         Display.BlockDisplay blockDisplay = (Display.BlockDisplay) nativeEntity;
         Block block =
                 BuiltInRegistries.BLOCK
-                        .getOptional(keyToIdentifier(blockType))
+                        .getOptional(MinecraftConversions.keyToIdentifier(blockType))
                         .orElseThrow(() ->
                                 new IllegalArgumentException("Unknown block type: " + blockType));
         blockDisplay.setBlockState(block.defaultBlockState());
@@ -454,7 +448,7 @@ public class MinecraftEntityHelper implements IEntityHelper {
         Display.BlockDisplay blockDisplay = (Display.BlockDisplay) nativeEntity;
         Block block = blockDisplay.getBlockState().getBlock();
         Identifier id = BuiltInRegistries.BLOCK.getKey(block);
-        return identifierToKey(id);
+        return MinecraftConversions.identifierToKey(id);
     }
 
     // --- Item display ---

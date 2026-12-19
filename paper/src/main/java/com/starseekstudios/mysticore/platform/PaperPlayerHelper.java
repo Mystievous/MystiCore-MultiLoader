@@ -6,6 +6,7 @@ import com.starseekstudios.mysticore.platform.util.EntityWrapper;
 import com.starseekstudios.mysticore.platform.util.ItemStackWrapper;
 import com.starseekstudios.mysticore.platform.util.LocationWrapper;
 import com.starseekstudios.mysticore.platform.util.StockMenu;
+import com.starseekstudios.mysticore.util.PaperConversions;
 
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 
@@ -85,13 +86,13 @@ public class PaperPlayerHelper implements IPlayerHelper {
     @Override
     public GameMode getGameMode(Object nativePlayer) {
         Player player = (Player) nativePlayer;
-        return fromBukkitGameMode(player.getGameMode());
+        return PaperConversions.fromBukkitGameMode(player.getGameMode());
     }
 
     @Override
     public void setGameMode(Object nativePlayer, GameMode mode) {
         Player player = (Player) nativePlayer;
-        player.setGameMode(toBukkitGameMode(mode));
+        player.setGameMode(PaperConversions.toBukkitGameMode(mode));
     }
 
     @Override
@@ -162,25 +163,5 @@ public class PaperPlayerHelper implements IPlayerHelper {
         OfflinePlayer offlinePlayer = (OfflinePlayer) nativePlayer;
         String name = offlinePlayer.getName();
         return name != null ? name : "Unknown";
-    }
-
-    // --- Utility ---
-
-    private static org.bukkit.GameMode toBukkitGameMode(GameMode mode) {
-        return switch (mode) {
-            case SURVIVAL -> org.bukkit.GameMode.SURVIVAL;
-            case CREATIVE -> org.bukkit.GameMode.CREATIVE;
-            case ADVENTURE -> org.bukkit.GameMode.ADVENTURE;
-            case SPECTATOR -> org.bukkit.GameMode.SPECTATOR;
-        };
-    }
-
-    private static GameMode fromBukkitGameMode(org.bukkit.GameMode mode) {
-        return switch (mode) {
-            case SURVIVAL -> GameMode.SURVIVAL;
-            case CREATIVE -> GameMode.CREATIVE;
-            case ADVENTURE -> GameMode.ADVENTURE;
-            case SPECTATOR -> GameMode.SPECTATOR;
-        };
     }
 }
