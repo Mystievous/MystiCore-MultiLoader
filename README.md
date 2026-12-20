@@ -1,7 +1,7 @@
 # MystiCore
 
 MystiCore is a core library mod used for most of my (Mystievous) minecraft mods and plugins. It provides a
-platform-agnostic API that runs server-side on Fabric, NeoForge, and Paper.   
+platform-agnostic API that runs server-side on Fabric, NeoForge, and Paper.
 I was most familiar with making Paper plugins, but wanted to be able to run them on modded servers too, which made me
 create this project.
 
@@ -21,7 +21,7 @@ See [Minecraft Versions and Branches](#minecraft-versions-and-branches) for othe
 ## Project Structure
 
 | Module             | Purpose                                                                                                                                                                                                                                                               |
-|--------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `common`           | The public API that runs on any platform. Pure Java with no access to direct minecraft/platform code. Holds the generic wrappers (entities, players, world, etc.), the interfaces that the specific loader modules implement, the GUI system, and the command system. |
 | `minecraft-common` | The vanilla Minecraft implementation of the `common` services, shared by Fabric and NeoForge.                                                                                                                                                                         |
 | `fabric`           | The Fabric entrypoint and anything that needs Fabric-specific code.                                                                                                                                                                                                   |
@@ -57,11 +57,11 @@ Permission nodes (for example `mysticore.reload`) are checked through `Services.
 `Services.PERMISSION.hasPermission(player, node)` in code, or `Services.PERMISSION.commandPredicate(node)` in a
 Brigadier `.requires(...)`. Each platform resolves nodes differently:
 
-| Platform | How nodes are checked                                                                                       | Without a permissions mod                     |
-|----------|-------------------------------------------------------------------------------------------------------------|-----------------------------------------------|
-| Paper    | Bukkit permissions, so any Bukkit permissions plugin works.                                                 | Bukkit defaults apply.                        |
+| Platform | How nodes are checked                                                                                                                                              | Without a permissions mod              |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------- |
+| Paper    | Bukkit permissions, so any Bukkit permissions plugin works.                                                                                                        | Bukkit defaults apply.                 |
 | Fabric   | [fabric-permissions-api](https://github.com/lucko/fabric-permissions-api), bundled in the MystiCore jar. Works with any mod that implements it, such as LuckPerms. | Falls back to op level 2 (gamemaster). |
-| NeoForge | LuckPerms, as an optional dependency.                                                                       | Falls back to op level 2 (gamemaster).        |
+| NeoForge | LuckPerms, as an optional dependency.                                                                                                                              | Falls back to op level 2 (gamemaster). |
 
 On NeoForge, LuckPerms is required for real per-node permissions. Without it, the node is ignored: every check passes
 for players with op level 2 or higher, and fails for everyone else. With LuckPerms installed, a check fails for a
@@ -102,7 +102,7 @@ Each platform's jar is written to that module's `build/libs` folder.
 ### Running
 
 | Platform | Command                                                            |
-|----------|--------------------------------------------------------------------|
+| -------- | ------------------------------------------------------------------ |
 | Fabric   | `./gradlew :fabric:runServer` or `./gradlew :fabric:runClient`     |
 | NeoForge | `./gradlew :neoforge:runServer` or `./gradlew :neoforge:runClient` |
 | Paper    | `./gradlew :paper:runServer`                                       |
@@ -150,17 +150,17 @@ git checkout -b <new-version> <newest-version>
 
 1. Create the branch from the oldest existing branch, then downgrade and fix the compile errors against the older API:
 
-   ```
-   git checkout -b <old-version> <oldest-version>
-   ```
+    ```
+    git checkout -b <old-version> <oldest-version>
+    ```
 
 2. Before any shared work is merged forward from it, mark the downgrade commits as already merged into the next branch
    up:
 
-   ```
-   git checkout <oldest-version>
-   git merge -s ours <old-version>
-   ```
+    ```
+    git checkout <oldest-version>
+    git merge -s ours <old-version>
+    ```
 
-   Without this step, the first forward merge would apply the downgrade commits to the newer branch and revert it to the
-   older APIs. Once this is done, the new branch is the start of the chain and shared work begins there.
+    Without this step, the first forward merge would apply the downgrade commits to the newer branch and revert it to the
+    older APIs. Once this is done, the new branch is the start of the chain and shared work begins there.
