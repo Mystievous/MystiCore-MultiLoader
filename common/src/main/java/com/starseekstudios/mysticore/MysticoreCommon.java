@@ -13,6 +13,7 @@ import com.starseekstudios.mysticore.gui.Icons;
 import com.starseekstudios.mysticore.item.CustomItems;
 import com.starseekstudios.mysticore.platform.Services;
 import com.starseekstudios.mysticore.resourcepack.ResourcePackConfig;
+import com.starseekstudios.mysticore.resourcepack.ResourcePackSender;
 import com.starseekstudios.mysticore.resourcepack.ResourcePackServer;
 import com.starseekstudios.mysticore.resourcepack.ResourcePacks;
 import com.starseekstudios.mysticore.text.Palette;
@@ -28,6 +29,7 @@ public class MysticoreCommon {
         ResourcePacks.register(Constants.MOD_ID, MysticoreCommon.class, Constants.MOD_ID + "-resourcepack.zip");
         MystiEvents.SERVER_STARTED.register(event -> ResourcePackServer.start());
         MystiEvents.SERVER_STOPPING.register(event -> ResourcePackServer.stop());
+        MystiEvents.PLAYER_JOINED.register(ResourcePackSender::onJoin);
 
         CommandRegistry.registerCommands(new MysticoreCommand());
 
