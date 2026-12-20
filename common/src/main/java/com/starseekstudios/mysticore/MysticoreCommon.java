@@ -11,6 +11,7 @@ import com.starseekstudios.mysticore.command.impl.WandCommand;
 import com.starseekstudios.mysticore.gui.Icons;
 import com.starseekstudios.mysticore.item.CustomItems;
 import com.starseekstudios.mysticore.platform.Services;
+import com.starseekstudios.mysticore.resourcepack.ResourcePackConfig;
 import com.starseekstudios.mysticore.resourcepack.ResourcePacks;
 import com.starseekstudios.mysticore.text.Palette;
 
@@ -18,6 +19,10 @@ public class MysticoreCommon {
     public static void init() {
         Constants.LOG.info("Mysticore initializing!");
 
+        Palette.reloadColors();
+        Icons.reloadConfig();
+
+        ResourcePackConfig.reloadConfig();
         ResourcePacks.register(Constants.MOD_ID, MysticoreCommon.class, Constants.MOD_ID + "-resourcepack.zip");
 
         CommandRegistry.registerCommands(new MysticoreCommand());
@@ -35,7 +40,5 @@ public class MysticoreCommon {
             CustomItems.register();
         }
 
-        Palette.reloadColors();
-        Icons.reloadConfig();
     }
 }
