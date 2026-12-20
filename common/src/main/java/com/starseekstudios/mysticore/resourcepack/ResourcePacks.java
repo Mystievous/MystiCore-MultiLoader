@@ -16,7 +16,7 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 
 /**
- * Resource packs served to any players that join, in order of registration (late packs take priority)
+ * Resource packs served to any players that join, in order of registration after MystiCore's pack (late packs take priority)
  */
 public final class ResourcePacks {
 
@@ -54,7 +54,12 @@ public final class ResourcePacks {
         UUID uuid = UUID.nameUUIDFromBytes(("mysticore:resourcepack:" + id).getBytes(StandardCharsets.UTF_8));
         RegisteredPack pack = new RegisteredPack(id, uuid, sha1(data), data);
         PACKS.removeIf(p -> p.id().equals(id));
-        PACKS.add(pack);
+        if (id.equals(Constants.MOD_ID)) {
+            // Always add MystiCore's pack to the front, so any mod overrides it
+            PACKS.add(0, pack);
+        } else {
+            PACKS.add(pack);
+        }
         Constants.LOG.info("Registered resource pack {} ({} bytes, sha1 {})", id, data.length, pack.sha1());
     }
 
