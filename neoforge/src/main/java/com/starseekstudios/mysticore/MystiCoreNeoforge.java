@@ -1,21 +1,26 @@
 package com.starseekstudios.mysticore;
 
-import com.starseekstudios.mysticore.command.*;
+import com.starseekstudios.mysticore.command.CommandRegistry;
+import com.starseekstudios.mysticore.event.MystiEvents;
+import com.starseekstudios.mysticore.event.player.PlayerJoinedEvent;
+import com.starseekstudios.mysticore.event.player.PlayerLeavingEvent;
 import com.starseekstudios.mysticore.item.UsableItemManager;
 import com.starseekstudios.mysticore.platform.NeoForgePermissionHelper;
 import com.starseekstudios.mysticore.platform.Services;
 import com.starseekstudios.mysticore.platform.util.ItemStackWrapper;
 import com.starseekstudios.mysticore.platform.util.PlayerWrapper;
 import com.starseekstudios.mysticore.text.TextUtil;
-
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+import net.neoforged.neoforge.event.server.ServerStartedEvent;
 import net.neoforged.neoforge.event.server.ServerStartingEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
+import net.neoforged.neoforge.event.server.ServerStoppingEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 @Mod(Constants.MOD_ID)
@@ -70,10 +75,28 @@ public class MystiCoreNeoforge {
             com.starseekstudios.mysticore.platform.MinecraftItemStackHelper.setServer(e.getServer());
             com.starseekstudios.mysticore.platform.MinecraftInventoryHelper.setServer(e.getServer());
         });
+        NeoForge.EVENT_BUS.addListener((ServerStartedEvent e) -> {
+            MystiEvents.SERVER_STARTED.fire(new com.starseekstudios.mysticore.event.server.ServerStartedEvent());
+        });
+        NeoForge.EVENT_BUS.addListener((ServerStoppingEvent e) -> {
+            MystiEvents.SERVER_STOPPING.fire(new com.starseekstudios.mysticore.event.server.ServerStoppingEvent());
+        });
         NeoForge.EVENT_BUS.addListener((ServerStoppedEvent e) -> {
             MysticoreMinecraft.server = null;
             com.starseekstudios.mysticore.platform.MinecraftItemStackHelper.setServer(null);
             com.starseekstudios.mysticore.platform.MinecraftInventoryHelper.setServer(null);
+        });
+
+        NeoForge.EVENT_BUS.addListener((PlayerEvent.PlayerLoggedInEvent event) -> {
+            if (!(event.getEntity() instanceof ServerPlayer player)) return;
+            var playerWrapper = PlayerWrapper.of(player);
+            MystiEvents.PLAYER_JOINED.fire(new PlayerJoinedEvent(playerWrapper));
+        });
+
+        NeoForge.EVENT_BUS.addListener((PlayerEvent.PlayerLoggedOutEvent event) -> {
+            if (!(event.getEntity() instanceof ServerPlayer player)) return;
+            var playerWrapper = PlayerWrapper.of(player);
+            MystiEvents.PLAYER_LEAVING.fire(new PlayerLeavingEvent(playerWrapper));
         });
     }
 }
