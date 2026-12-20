@@ -1,7 +1,13 @@
 package com.starseekstudios.mysticore;
 
 import com.starseekstudios.mysticore.command.CommandRegistry;
-import com.starseekstudios.mysticore.command.impl.*;
+import com.starseekstudios.mysticore.command.impl.ArgTestCommand;
+import com.starseekstudios.mysticore.command.impl.BrushCommand;
+import com.starseekstudios.mysticore.command.impl.ChestCommand;
+import com.starseekstudios.mysticore.command.impl.GuiCommand;
+import com.starseekstudios.mysticore.command.impl.HelloCommand;
+import com.starseekstudios.mysticore.command.impl.MysticoreCommand;
+import com.starseekstudios.mysticore.command.impl.WandCommand;
 import com.starseekstudios.mysticore.gui.Icons;
 import com.starseekstudios.mysticore.item.CustomItems;
 import com.starseekstudios.mysticore.platform.Services;
