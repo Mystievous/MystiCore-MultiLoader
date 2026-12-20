@@ -13,7 +13,7 @@ import java.util.concurrent.Executors;
 
 /**
  * Minimal read-only web server purely for hosting resource packs.
- * Serves each pack at /<sha1>.zip from memory, and nothing else.
+ * Serves each pack at /[sha1].zip from memory, and nothing else.
  */
 public final class ResourcePackServer {
 

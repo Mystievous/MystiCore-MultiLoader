@@ -19,6 +19,10 @@ dependencies {
     compileOnly 'org.slf4j:slf4j-api:2.0.16'
     // Adventure API for text components (provided by all platforms at runtime)
     compileOnly "net.kyori:adventure-api:${adventure_version}"
+    // MiniMessage for formatted text in config files (provided by all platforms at runtime)
+    compileOnly "net.kyori:adventure-text-minimessage:${adventure_version}"
+    // Plain text serializer, for turning components into normal strings (provided by all platforms at runtime)
+    compileOnly "net.kyori:adventure-text-serializer-plain:${adventure_version}"
     // Brigadier for command tree definitions (provided by all platforms at runtime)
     compileOnly "com.mojang:brigadier:${brigadier_version}"
 
