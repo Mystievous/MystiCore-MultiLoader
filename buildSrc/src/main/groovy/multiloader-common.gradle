@@ -1,7 +1,23 @@
 plugins {
     id 'java-library'
     id 'maven-publish'
+    id 'eclipse'
 }
+
+// Eclipse-based editors (jdtls in nvim, VS Code) import projects through Gradle's Eclipse model.
+// A fixed, unique project name keeps it the same whether MystiCore is opened on its own or included in another
+// project's build (a composite build), where the default names would clash with that project's 'common', etc.
+eclipse.project.name = "${mod_id}-${project.name}"
+// The Eclipse model leaves out compileOnly dependencies on other projects, such as minecraft-common.
+// Adding a configuration that holds the compileOnly dependencies brings them back. Command-line builds are unaffected.
+configurations {
+    eclipseCompileOnly {
+        canBeResolved = true
+        canBeConsumed = false
+        extendsFrom configurations.compileOnly
+    }
+}
+eclipse.classpath.plusConfigurations += [configurations.eclipseCompileOnly]
 
 base {
     archivesName = "${mod_id}-${project.name}-${minecraft_version}"
