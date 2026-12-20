@@ -164,3 +164,8 @@ git checkout -b <new-version> <newest-version>
 
     Without this step, the first forward merge would apply the downgrade commits to the newer branch and revert it to the
     older APIs. Once this is done, the new branch is the start of the chain and shared work begins there.
+
+## License
+
+MystiCore is licensed under the [Mozilla Public License 2.0](LICENSE). Projects that use MystiCore can use any license.
+Changes to MystiCore's own files must be shared under the same license when distributed.
