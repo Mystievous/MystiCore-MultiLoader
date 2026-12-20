@@ -8,6 +8,7 @@ import com.starseekstudios.mysticore.command.impl.GuiCommand;
 import com.starseekstudios.mysticore.command.impl.HelloCommand;
 import com.starseekstudios.mysticore.command.impl.MysticoreCommand;
 import com.starseekstudios.mysticore.command.impl.WandCommand;
+import com.starseekstudios.mysticore.event.MystiEvents;
 import com.starseekstudios.mysticore.gui.Icons;
 import com.starseekstudios.mysticore.item.CustomItems;
 import com.starseekstudios.mysticore.platform.Services;
@@ -25,7 +26,8 @@ public class MysticoreCommon {
 
         ResourcePackConfig.reloadConfig();
         ResourcePacks.register(Constants.MOD_ID, MysticoreCommon.class, Constants.MOD_ID + "-resourcepack.zip");
-        ResourcePackServer.start();
+        MystiEvents.SERVER_STARTED.register(event -> ResourcePackServer.start());
+        MystiEvents.SERVER_STOPPING.register(event -> ResourcePackServer.stop());
 
         CommandRegistry.registerCommands(new MysticoreCommand());
 

@@ -1,17 +1,22 @@
 package com.starseekstudios.mysticore;
 
-import com.starseekstudios.mysticore.command.*;
+import com.starseekstudios.mysticore.command.CommandRegistry;
+import com.starseekstudios.mysticore.event.MystiEvents;
+import com.starseekstudios.mysticore.event.player.PlayerJoinedEvent;
+import com.starseekstudios.mysticore.event.player.PlayerLeavingEvent;
+import com.starseekstudios.mysticore.event.server.ServerStartedEvent;
+import com.starseekstudios.mysticore.event.server.ServerStoppingEvent;
 import com.starseekstudios.mysticore.item.UsableItemManager;
 import com.starseekstudios.mysticore.platform.Services;
 import com.starseekstudios.mysticore.platform.util.ItemStackWrapper;
 import com.starseekstudios.mysticore.platform.util.PlayerWrapper;
 import com.starseekstudios.mysticore.text.TextUtil;
-
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.UseItemCallback;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
 
@@ -65,10 +70,26 @@ public class MysticoreFabric implements ModInitializer {
             com.starseekstudios.mysticore.platform.MinecraftItemStackHelper.setServer(server);
             com.starseekstudios.mysticore.platform.MinecraftInventoryHelper.setServer(server);
         });
+        ServerLifecycleEvents.SERVER_STARTED.register(server -> {
+            MystiEvents.SERVER_STARTED.fire(new ServerStartedEvent());
+        });
+        ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
+            MystiEvents.SERVER_STOPPING.fire(new ServerStoppingEvent());
+        });
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
             MysticoreMinecraft.server = null;
             com.starseekstudios.mysticore.platform.MinecraftItemStackHelper.setServer(null);
             com.starseekstudios.mysticore.platform.MinecraftInventoryHelper.setServer(null);
         });
+
+        ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
+            var playerWrapper = PlayerWrapper.of(handler.player);
+            MystiEvents.PLAYER_JOINED.fire(new PlayerJoinedEvent(playerWrapper));
+        });
+        ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
+            var playerWrapper = PlayerWrapper.of(handler.player);
+            MystiEvents.PLAYER_LEAVING.fire(new PlayerLeavingEvent(playerWrapper));
+        });
+
     }
 }

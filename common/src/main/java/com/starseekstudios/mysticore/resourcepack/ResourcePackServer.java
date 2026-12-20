@@ -58,6 +58,7 @@ public final class ResourcePackServer {
 
     public static synchronized void stop() {
         if (server != null) {
+            Constants.LOG.info("Stopping resource pack server");
             server.stop(0);
             server = null;
         }
