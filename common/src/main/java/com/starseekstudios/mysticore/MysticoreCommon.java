@@ -5,11 +5,14 @@ import com.starseekstudios.mysticore.command.impl.*;
 import com.starseekstudios.mysticore.gui.Icons;
 import com.starseekstudios.mysticore.item.CustomItems;
 import com.starseekstudios.mysticore.platform.Services;
+import com.starseekstudios.mysticore.resourcepack.ResourcePacks;
 import com.starseekstudios.mysticore.text.Palette;
 
 public class MysticoreCommon {
     public static void init() {
         Constants.LOG.info("Mysticore initializing!");
+
+        ResourcePacks.register(Constants.MOD_ID, MysticoreCommon.class, Constants.MOD_ID + "-resourcepack.zip");
 
         CommandRegistry.registerCommands(new MysticoreCommand());
 
