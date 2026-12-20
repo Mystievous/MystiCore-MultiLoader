@@ -2,6 +2,7 @@ package com.starseekstudios.mysticore.resourcepack;
 
 import com.starseekstudios.mysticore.Constants;
 
+import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
@@ -11,6 +12,8 @@ import java.util.HexFormat;
 import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipInputStream;
 
 /**
  * Resource packs served to any players that join, in order of registration (late packs take priority)
@@ -43,11 +46,29 @@ public final class ResourcePacks {
             return;
         }
 
+        if (!hasAssets(data)) {
+            Constants.LOG.debug("Resource pack {} has no assets, skipping...", id);
+            return;
+        }
+
         UUID uuid = UUID.nameUUIDFromBytes(("mysticore:resourcepack:" + id).getBytes(StandardCharsets.UTF_8));
         RegisteredPack pack = new RegisteredPack(id, uuid, sha1(data), data);
         PACKS.removeIf(p -> p.id().equals(id));
         PACKS.add(pack);
         Constants.LOG.info("Registered resource pack {} ({} bytes, sha1 {})", id, data.length, pack.sha1());
+    }
+
+    private static boolean hasAssets(byte[] zip) {
+        try (ZipInputStream in = new ZipInputStream(new ByteArrayInputStream(zip))) {
+            for (ZipEntry entry = in.getNextEntry(); entry != null; entry = in.getNextEntry()) {
+                if (!entry.isDirectory() && entry.getName().startsWith("assets/")) {
+                    return true;
+                }
+            }
+        } catch (IOException e) {
+            Constants.LOG.error("Could not read resource pack zip", e);
+        }
+        return false;
     }
 
     public static List<RegisteredPack> all() {
