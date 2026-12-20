@@ -28,3 +28,20 @@ dependencies {
     // joml for Vector2i (provided by minecraft)
     compileOnly "org.joml:joml:${joml_version}"
 }
+
+// The resource pack (../resourcepack) gets zipped into the jar so it can be served to players
+def resourcePackZip = tasks.register('resourcePackZip', Zip) {
+    from(rootProject.file('resourcepack')) {
+        exclude '.gitkeep'
+    }
+    archiveFileName = "${mod_id}-resourcepack.zip"
+    destinationDirectory = layout.buildDirectory.dir('resourcepack')
+    // Stable zip generation so the hash only changes when the pack does,
+    // so players don't re-download unnecessarily
+    preserveFileTimestamps = false
+    reproducibleFileOrder = true
+}
+
+processResources {
+    from(resourcePackZip)
+}
