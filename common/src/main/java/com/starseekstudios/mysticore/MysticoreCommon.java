@@ -12,6 +12,7 @@ import com.starseekstudios.mysticore.gui.Icons;
 import com.starseekstudios.mysticore.item.CustomItems;
 import com.starseekstudios.mysticore.platform.Services;
 import com.starseekstudios.mysticore.resourcepack.ResourcePackConfig;
+import com.starseekstudios.mysticore.resourcepack.ResourcePackServer;
 import com.starseekstudios.mysticore.resourcepack.ResourcePacks;
 import com.starseekstudios.mysticore.text.Palette;
 
@@ -24,6 +25,7 @@ public class MysticoreCommon {
 
         ResourcePackConfig.reloadConfig();
         ResourcePacks.register(Constants.MOD_ID, MysticoreCommon.class, Constants.MOD_ID + "-resourcepack.zip");
+        ResourcePackServer.start();
 
         CommandRegistry.registerCommands(new MysticoreCommand());
 
