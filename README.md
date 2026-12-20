@@ -15,7 +15,7 @@ This is the evolution of my previous core plugins which were built only for Pape
 
 Code that is written against the `common` API works (as far as I can tell) identically on all three platforms.
 
-The current branch targets Minecraft `1.21.11` with Java 21.
+The current branch targets Minecraft `26.4` with Java 25.
 See [Minecraft Versions and Branches](#minecraft-versions-and-branches) for other versions.
 
 ## Project Structure
@@ -82,7 +82,7 @@ Everything else is reached through the `common` API, for example `Services.PLAYE
 
 ### Requirements
 
-- Java 21
+- Java 25
 - Gradle (the wrapper is included)
 
 ### Nix / devenv
