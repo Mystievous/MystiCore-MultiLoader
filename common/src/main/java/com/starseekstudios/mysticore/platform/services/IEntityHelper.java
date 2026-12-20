@@ -4,7 +4,6 @@ import com.starseekstudios.mysticore.platform.services.item.data.EquipmentSlot;
 import com.starseekstudios.mysticore.platform.util.EntityWrapper;
 import com.starseekstudios.mysticore.platform.util.ItemStackWrapper;
 import com.starseekstudios.mysticore.platform.util.LocationWrapper;
-
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
 
@@ -65,7 +64,8 @@ public interface IEntityHelper {
             int durationTicks,
             int amplifier,
             boolean showParticles,
-            boolean showIcon);
+            boolean showIcon
+    );
 
     boolean hasEffect(Object nativeEntity, Key effectType);
 
@@ -165,7 +165,8 @@ public interface IEntityHelper {
             boolean leftSleeve,
             boolean rightSleeve,
             boolean leftPants,
-            boolean rightPants);
+            boolean rightPants
+    );
 
     void setMannequinImmovable(Object nativeEntity, boolean immovable);
 

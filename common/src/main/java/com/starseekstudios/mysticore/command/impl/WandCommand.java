@@ -12,8 +12,7 @@ public class WandCommand implements SimpleCommand {
         return LiteralArgumentBuilder.<S>literal("wand")
                 .requires(Services.PERMISSION.commandPredicate(CustomItems.wand.getPermission()))
                 .executes(ctx -> {
-                    PlayerWrapper playerWrapper =
-                            PlayerWrapper.requireFromCommandSource(ctx.getSource());
+                    PlayerWrapper playerWrapper = PlayerWrapper.requireFromCommandSource(ctx.getSource());
                     playerWrapper.giveItemStack(CustomItems.wand.getItem());
                     return Command.SINGLE_SUCCESS;
                 });

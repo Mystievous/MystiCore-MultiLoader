@@ -46,11 +46,8 @@ public class MysticoreFabric implements ModInitializer {
                 hasPermission = Services.PERMISSION.hasPermission(playerWrapper, permission.get());
             }
             if (!hasPermission) {
-                playerWrapper
-                        .toAudience()
-                        .sendMessage(
-                                TextUtil.errorMessage(
-                                        "You do not have permission to use this item!"));
+                playerWrapper.toAudience()
+                        .sendMessage(TextUtil.errorMessage("You do not have permission to use this item!"));
                 return InteractionResult.CONSUME;
             }
 
@@ -60,8 +57,7 @@ public class MysticoreFabric implements ModInitializer {
         });
 
         ServerTickEvents.END_SERVER_TICK.register(server -> {
-            ((com.starseekstudios.mysticore.platform.MinecraftSchedulerHelper) Services.SCHEDULER)
-                    .tick();
+            ((com.starseekstudios.mysticore.platform.MinecraftSchedulerHelper) Services.SCHEDULER).tick();
         });
 
         ServerLifecycleEvents.SERVER_STARTING.register(server -> {

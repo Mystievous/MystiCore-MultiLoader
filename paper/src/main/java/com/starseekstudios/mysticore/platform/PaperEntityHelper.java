@@ -7,10 +7,8 @@ import com.starseekstudios.mysticore.platform.services.item.data.EquipmentSlot;
 import com.starseekstudios.mysticore.platform.util.EntityWrapper;
 import com.starseekstudios.mysticore.platform.util.ItemStackWrapper;
 import com.starseekstudios.mysticore.platform.util.LocationWrapper;
-
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
-
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.NamespacedKey;
@@ -58,9 +56,7 @@ public class PaperEntityHelper implements IEntityHelper {
             case CHEST -> org.bukkit.inventory.EquipmentSlot.CHEST;
             case HEAD -> org.bukkit.inventory.EquipmentSlot.HEAD;
             case BODY -> org.bukkit.inventory.EquipmentSlot.BODY;
-            case SADDLE ->
-                    throw new UnsupportedOperationException(
-                            "SADDLE equipment slot is not supported on Paper");
+            case SADDLE -> throw new UnsupportedOperationException("SADDLE equipment slot is not supported on Paper");
         };
     }
 
@@ -70,8 +66,7 @@ public class PaperEntityHelper implements IEntityHelper {
         if (world == null) {
             throw new IllegalArgumentException("Unknown world: " + location.worldKey());
         }
-        return new Location(
-                world, location.x(), location.y(), location.z(), location.yaw(), location.pitch());
+        return new Location(world, location.x(), location.y(), location.z(), location.yaw(), location.pitch());
     }
 
     // --- Type checking ---
@@ -94,8 +89,7 @@ public class PaperEntityHelper implements IEntityHelper {
         Location loc = entity.getLocation();
         World world = loc.getWorld();
         Key worldKey = Key.key(world.key().namespace(), world.key().value());
-        return new LocationWrapper(
-                worldKey, loc.getX(), loc.getY(), loc.getZ(), loc.getYaw(), loc.getPitch());
+        return new LocationWrapper(worldKey, loc.getX(), loc.getY(), loc.getZ(), loc.getYaw(), loc.getPitch());
     }
 
     @Override
@@ -213,15 +207,15 @@ public class PaperEntityHelper implements IEntityHelper {
             int durationTicks,
             int amplifier,
             boolean showParticles,
-            boolean showIcon) {
+            boolean showIcon
+    ) {
         LivingEntity living = (LivingEntity) nativeEntity;
         NamespacedKey effectKey = toNamespacedKey(effectType);
         PotionEffectType type = Registry.EFFECT.get(effectKey);
         if (type == null) {
             throw new IllegalArgumentException("Unknown effect: " + effectType);
         }
-        living.addPotionEffect(
-                new PotionEffect(type, durationTicks, amplifier, false, showParticles, showIcon));
+        living.addPotionEffect(new PotionEffect(type, durationTicks, amplifier, false, showParticles, showIcon));
     }
 
     @Override
@@ -279,21 +273,17 @@ public class PaperEntityHelper implements IEntityHelper {
     @Override
     public float[] getArmorStandPose(Object nativeEntity, String part) {
         ArmorStand stand = (ArmorStand) nativeEntity;
-        EulerAngle angle =
-                switch (part) {
-                    case "head" -> stand.getHeadPose();
-                    case "body" -> stand.getBodyPose();
-                    case "left_arm" -> stand.getLeftArmPose();
-                    case "right_arm" -> stand.getRightArmPose();
-                    case "left_leg" -> stand.getLeftLegPose();
-                    case "right_leg" -> stand.getRightLegPose();
-                    default -> throw new IllegalArgumentException("Unknown pose part: " + part);
-                };
-        return new float[] {
-            (float) Math.toDegrees(angle.getX()),
-            (float) Math.toDegrees(angle.getY()),
-            (float) Math.toDegrees(angle.getZ())
+        EulerAngle angle = switch (part) {
+            case "head" -> stand.getHeadPose();
+            case "body" -> stand.getBodyPose();
+            case "left_arm" -> stand.getLeftArmPose();
+            case "right_arm" -> stand.getRightArmPose();
+            case "left_leg" -> stand.getLeftLegPose();
+            case "right_leg" -> stand.getRightLegPose();
+            default -> throw new IllegalArgumentException("Unknown pose part: " + part);
         };
+        return new float[]{(float) Math.toDegrees(angle.getX()), (float) Math.toDegrees(angle.getY()),
+                (float) Math.toDegrees(angle.getZ())};
     }
 
     @Override
@@ -372,13 +362,12 @@ public class PaperEntityHelper implements IEntityHelper {
     @Override
     public void setDisplayBillboard(Object nativeEntity, Billboard billboard) {
         Display display = (Display) nativeEntity;
-        Display.Billboard bukkitBillboard =
-                switch (billboard) {
-                    case FIXED -> Display.Billboard.FIXED;
-                    case VERTICAL -> Display.Billboard.VERTICAL;
-                    case HORIZONTAL -> Display.Billboard.HORIZONTAL;
-                    case CENTER -> Display.Billboard.CENTER;
-                };
+        Display.Billboard bukkitBillboard = switch (billboard) {
+            case FIXED -> Display.Billboard.FIXED;
+            case VERTICAL -> Display.Billboard.VERTICAL;
+            case HORIZONTAL -> Display.Billboard.HORIZONTAL;
+            case CENTER -> Display.Billboard.CENTER;
+        };
         display.setBillboard(bukkitBillboard);
     }
 
@@ -432,7 +421,8 @@ public class PaperEntityHelper implements IEntityHelper {
         BlockDisplay blockDisplay = (BlockDisplay) nativeEntity;
         return Key.key(
                 blockDisplay.getBlock().getMaterial().key().namespace(),
-                blockDisplay.getBlock().getMaterial().key().value());
+                blockDisplay.getBlock().getMaterial().key().value()
+        );
     }
 
     // --- Item display ---
@@ -447,9 +437,7 @@ public class PaperEntityHelper implements IEntityHelper {
     public ItemStackWrapper getItemDisplayStack(Object nativeEntity) {
         ItemDisplay itemDisplay = (ItemDisplay) nativeEntity;
         ItemStack stack = itemDisplay.getItemStack();
-        return stack != null
-                ? ItemStackWrapper.of(stack)
-                : ItemStackWrapper.create(Key.key("minecraft:air"));
+        return stack != null ? ItemStackWrapper.of(stack) : ItemStackWrapper.create(Key.key("minecraft:air"));
     }
 
     // --- Text display ---
@@ -500,12 +488,11 @@ public class PaperEntityHelper implements IEntityHelper {
     @Override
     public void setTextDisplayAlignment(Object nativeEntity, TextAlignment alignment) {
         TextDisplay textDisplay = (TextDisplay) nativeEntity;
-        TextDisplay.TextAlignment bukkitAlignment =
-                switch (alignment) {
-                    case CENTER -> TextDisplay.TextAlignment.CENTER;
-                    case LEFT -> TextDisplay.TextAlignment.LEFT;
-                    case RIGHT -> TextDisplay.TextAlignment.RIGHT;
-                };
+        TextDisplay.TextAlignment bukkitAlignment = switch (alignment) {
+            case CENTER -> TextDisplay.TextAlignment.CENTER;
+            case LEFT -> TextDisplay.TextAlignment.LEFT;
+            case RIGHT -> TextDisplay.TextAlignment.RIGHT;
+        };
         textDisplay.setAlignment(bukkitAlignment);
     }
 
@@ -516,8 +503,7 @@ public class PaperEntityHelper implements IEntityHelper {
         Mannequin mannequin = (Mannequin) nativeEntity;
         var profile = Bukkit.createProfile(uuid, name);
         profile.complete();
-        mannequin.setProfile(
-                io.papermc.paper.datacomponent.item.ResolvableProfile.resolvableProfile(profile));
+        mannequin.setProfile(io.papermc.paper.datacomponent.item.ResolvableProfile.resolvableProfile(profile));
     }
 
     @Override
@@ -529,10 +515,10 @@ public class PaperEntityHelper implements IEntityHelper {
             boolean leftSleeve,
             boolean rightSleeve,
             boolean leftPants,
-            boolean rightPants) {
+            boolean rightPants
+    ) {
         Mannequin mannequin = (Mannequin) nativeEntity;
-        com.destroystokyo.paper.SkinParts.Mutable parts =
-                com.destroystokyo.paper.SkinParts.allParts();
+        com.destroystokyo.paper.SkinParts.Mutable parts = com.destroystokyo.paper.SkinParts.allParts();
         parts.setCapeEnabled(cape);
         parts.setHatsEnabled(hat);
         parts.setJacketEnabled(jacket);
@@ -552,9 +538,6 @@ public class PaperEntityHelper implements IEntityHelper {
     @Override
     public void setMannequinMainHand(Object nativeEntity, boolean rightHand) {
         Mannequin mannequin = (Mannequin) nativeEntity;
-        mannequin.setMainHand(
-                rightHand
-                        ? org.bukkit.inventory.MainHand.RIGHT
-                        : org.bukkit.inventory.MainHand.LEFT);
+        mannequin.setMainHand(rightHand ? org.bukkit.inventory.MainHand.RIGHT : org.bukkit.inventory.MainHand.LEFT);
     }
 }

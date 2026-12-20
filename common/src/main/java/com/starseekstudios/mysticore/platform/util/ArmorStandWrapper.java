@@ -15,8 +15,7 @@ public class ArmorStandWrapper extends LivingEntityWrapper {
     }
 
     public static ArmorStandWrapper spawn(LocationWrapper location) {
-        EntityWrapper entity =
-                Services.ENTITY.spawnEntity(location, Key.key("minecraft:armor_stand"));
+        EntityWrapper entity = Services.ENTITY.spawnEntity(location, Key.key("minecraft:armor_stand"));
         return new ArmorStandWrapper(entity.getNative());
     }
 

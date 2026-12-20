@@ -5,7 +5,6 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import com.starseekstudios.mysticore.platform.Services;
 import com.starseekstudios.mysticore.platform.services.GameMode;
-
 import net.kyori.adventure.audience.Audience;
 import net.kyori.adventure.text.Component;
 
@@ -22,16 +21,15 @@ public class PlayerWrapper extends LivingEntityWrapper implements IPlayerIdentit
         return new PlayerWrapper(nativePlayer);
     }
 
-    public static final SimpleCommandExceptionType NOT_A_PLAYER =
-            new SimpleCommandExceptionType(
-                    new LiteralMessage("This command can only be used by a player."));
+    public static final SimpleCommandExceptionType NOT_A_PLAYER = new SimpleCommandExceptionType(
+            new LiteralMessage("This command can only be used by a player.")
+    );
 
     public static PlayerWrapper fromCommandSource(Object commandSourceStack) {
         return new PlayerWrapper(Services.PLAYER.playerFromCommandSource(commandSourceStack));
     }
 
-    public static PlayerWrapper requireFromCommandSource(Object commandSourceStack)
-            throws CommandSyntaxException {
+    public static PlayerWrapper requireFromCommandSource(Object commandSourceStack) throws CommandSyntaxException {
         if (!Services.PLAYER.isCommandFromPlayer(commandSourceStack)) {
             throw NOT_A_PLAYER.create();
         }
@@ -75,13 +73,11 @@ public class PlayerWrapper extends LivingEntityWrapper implements IPlayerIdentit
 
     public void closeGui() {
         Object openMenu = Services.INVENTORY.getOpenMenu(this);
-        Services.SCHEDULER.runLater(
-                () -> {
-                    if (Services.INVENTORY.getOpenMenu(this).equals(openMenu)) {
-                        Services.INVENTORY.closeInventory(this);
-                    }
-                },
-                1);
+        Services.SCHEDULER.runLater(() -> {
+            if (Services.INVENTORY.getOpenMenu(this).equals(openMenu)) {
+                Services.INVENTORY.closeInventory(this);
+            }
+        }, 1);
     }
 
     // --- Game mode ---

@@ -9,7 +9,6 @@ import com.starseekstudios.mysticore.platform.services.inventory.InventoryHandle
 import com.starseekstudios.mysticore.platform.util.InventoryWrapper;
 import com.starseekstudios.mysticore.platform.util.ItemStackWrapper;
 import com.starseekstudios.mysticore.platform.util.PlayerWrapper;
-
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
 
@@ -20,68 +19,49 @@ public class ChestCommand implements SimpleCommand {
     private static final Key uuidKey = Key.key(Constants.MOD_ID, "gui_uuid");
 
     public <S> LiteralArgumentBuilder<S> create() {
-        return LiteralArgumentBuilder.<S>literal("chest")
-                .executes(ctx -> {
-                    PlayerWrapper playerWrapper =
-                            PlayerWrapper.requireFromCommandSource(ctx.getSource());
-                    InventoryWrapper inventory =
-                            InventoryWrapper.create(
-                                            6,
-                                            Component.text("Woah it's an inventory!"),
-                                            new InventoryHandler() {
-                                                @Override
-                                                public void onClick(ClickContext context) {
-                                                    var item = context.currentItem();
-                                                    if (item == null) {
-                                                        return;
-                                                    }
-                                                    context.player()
-                                                            .toAudience()
-                                                            .sendMessage(
-                                                                    item.getDisplayName()
-                                                                            .orElse(
-                                                                                    item
-                                                                                            .getItemName())
-                                                                            .appendSpace()
-                                                                            .append(
-                                                                                    Component.text(
-                                                                                            item.getString(
-                                                                                                            uuidKey)
-                                                                                                    .orElse(
-                                                                                                            "No UUID."))));
-                                                }
+        return LiteralArgumentBuilder.<S>literal("chest").executes(ctx -> {
+            PlayerWrapper playerWrapper = PlayerWrapper.requireFromCommandSource(ctx.getSource());
+            InventoryWrapper inventory = InventoryWrapper.create(
+                    6,
+                    Component.text("Woah it's an inventory!"),
+                    new InventoryHandler() {
+                        @Override
+                        public void onClick(ClickContext context) {
+                            var item = context.currentItem();
+                            if (item == null) {
+                                return;
+                            }
+                            context.player()
+                                    .toAudience()
+                                    .sendMessage(
+                                            item.getDisplayName()
+                                                    .orElse(item.getItemName())
+                                                    .appendSpace()
+                                                    .append(Component.text(item.getString(uuidKey).orElse("No UUID.")))
+                                    );
+                        }
 
-                                                @Override
-                                                public void onClose(PlayerWrapper player) {
-                                                    player.toAudience()
-                                                            .sendMessage(
-                                                                    Component.text(
-                                                                            "You closed the inventory!"));
-                                                }
-                                            })
-                                    .setContents(
-                                            new ItemStackWrapper[] {
-                                                ItemStackWrapper.create(Key.key("stick"))
-                                                        .setString(
-                                                                uuidKey,
-                                                                UUID.randomUUID().toString()),
-                                                ItemStackWrapper.create(Key.key("diamond"))
-                                                        .setString(
-                                                                uuidKey,
-                                                                UUID.randomUUID().toString()),
-                                                ItemStackWrapper.create(Key.key("glass"))
-                                                        .setString(
-                                                                uuidKey,
-                                                                UUID.randomUUID().toString()),
-                                                null,
-                                                ItemStackWrapper.create(Key.key("pumpkin"))
-                                                        .setString(
-                                                                uuidKey,
-                                                                UUID.randomUUID().toString()),
-                                            });
-                    inventory.open(playerWrapper);
-                    return Command.SINGLE_SUCCESS;
-                });
+                        @Override
+                        public void onClose(PlayerWrapper player) {
+                            player.toAudience().sendMessage(Component.text("You closed the inventory!"));
+                        }
+                    }
+            );
+            inventory.setContents(
+                    new ItemStackWrapper[]{
+                            ItemStackWrapper.create(Key.key("stick"))
+                                    .setString(uuidKey, UUID.randomUUID().toString()),
+                            ItemStackWrapper.create(Key.key("diamond"))
+                                    .setString(uuidKey, UUID.randomUUID().toString()),
+                            ItemStackWrapper.create(Key.key("glass"))
+                                    .setString(uuidKey, UUID.randomUUID().toString()),
+                            null,
+                            ItemStackWrapper.create(Key.key("pumpkin"))
+                                    .setString(uuidKey, UUID.randomUUID().toString()),}
+            );
+            inventory.open(playerWrapper);
+            return Command.SINGLE_SUCCESS;
+        });
     }
 
     @Override

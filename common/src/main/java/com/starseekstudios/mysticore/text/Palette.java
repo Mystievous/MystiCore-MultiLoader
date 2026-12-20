@@ -1,11 +1,9 @@
 package com.starseekstudios.mysticore.text;
 
 import com.starseekstudios.mysticore.platform.Services;
-
 import de.exlll.configlib.Comment;
 import de.exlll.configlib.Configuration;
 import de.exlll.configlib.YamlConfigurations;
-
 import net.kyori.adventure.text.format.NamedTextColor;
 
 import java.nio.file.Path;
@@ -20,8 +18,7 @@ public class Palette {
     public static void reloadColors() {
 
         Path configPath = Services.PLATFORM.getConfigPath().resolve("palette.yml");
-        PaletteConfiguration config =
-                YamlConfigurations.update(configPath, PaletteConfiguration.class);
+        PaletteConfiguration config = YamlConfigurations.update(configPath, PaletteConfiguration.class);
 
         PRIMARY = new Color(config.primary);
         SECONDARY = new Color(config.secondary);

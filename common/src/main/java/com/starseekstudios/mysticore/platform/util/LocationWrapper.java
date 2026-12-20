@@ -1,7 +1,6 @@
 package com.starseekstudios.mysticore.platform.util;
 
 import com.starseekstudios.mysticore.platform.Services;
-
 import net.kyori.adventure.key.Key;
 
 import java.util.Objects;
@@ -108,11 +107,8 @@ public final class LocationWrapper {
     public boolean equals(Object o) {
         if (this == o) return true;
         if (!(o instanceof LocationWrapper that)) return false;
-        return Double.compare(x, that.x) == 0
-                && Double.compare(y, that.y) == 0
-                && Double.compare(z, that.z) == 0
-                && Float.compare(yaw, that.yaw) == 0
-                && Float.compare(pitch, that.pitch) == 0
+        return Double.compare(x, that.x) == 0 && Double.compare(y, that.y) == 0 && Double.compare(z, that.z) == 0
+                && Float.compare(yaw, that.yaw) == 0 && Float.compare(pitch, that.pitch) == 0
                 && Objects.equals(worldKey, that.worldKey);
     }
 
@@ -123,18 +119,7 @@ public final class LocationWrapper {
 
     @Override
     public String toString() {
-        return "LocationWrapper{world="
-                + worldKey
-                + ", x="
-                + x
-                + ", y="
-                + y
-                + ", z="
-                + z
-                + ", yaw="
-                + yaw
-                + ", pitch="
-                + pitch
-                + "}";
+        return "LocationWrapper{world=" + worldKey + ", x=" + x + ", y=" + y + ", z=" + z + ", yaw=" + yaw + ", pitch="
+                + pitch + "}";
     }
 }

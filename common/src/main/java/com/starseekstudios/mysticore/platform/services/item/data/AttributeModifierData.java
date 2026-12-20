@@ -7,4 +7,5 @@ public record AttributeModifierData(
         Key attribute,
         double amount,
         AttributeOperation operation,
-        EquipmentSlotGroup slot) {}
+        EquipmentSlotGroup slot
+) {}

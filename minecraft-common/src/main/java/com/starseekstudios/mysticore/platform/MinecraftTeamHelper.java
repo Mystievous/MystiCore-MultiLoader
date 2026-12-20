@@ -6,7 +6,6 @@ import com.starseekstudios.mysticore.platform.services.ITeamHelper;
 import com.starseekstudios.mysticore.platform.services.Visibility;
 import com.starseekstudios.mysticore.platform.util.TeamWrapper;
 import com.starseekstudios.mysticore.text.Serialize;
-
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.minecraft.world.scores.PlayerTeam;
@@ -48,7 +47,8 @@ public class MinecraftTeamHelper implements ITeamHelper {
 
     @Override
     public Collection<TeamWrapper> getTeams() {
-        return getScoreboard().getPlayerTeams().stream()
+        return getScoreboard().getPlayerTeams()
+                .stream()
                 .map(team -> TeamWrapper.of((Object) team))
                 .collect(Collectors.toList());
     }

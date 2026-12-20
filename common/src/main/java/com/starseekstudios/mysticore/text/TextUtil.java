@@ -2,7 +2,6 @@ package com.starseekstudios.mysticore.text;
 
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.TextDecoration;
-
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Arrays;
@@ -23,8 +22,7 @@ public class TextUtil {
     }
 
     public static Component formatText(Component text) {
-        return text.decoration(TextDecoration.ITALIC, false)
-                .color(Palette.PRIMARY.toAdventureColor());
+        return text.decoration(TextDecoration.ITALIC, false).color(Palette.PRIMARY.toAdventureColor());
     }
 
     public static Component formatText(String text) {

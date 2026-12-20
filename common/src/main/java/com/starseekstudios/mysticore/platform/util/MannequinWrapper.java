@@ -1,7 +1,6 @@
 package com.starseekstudios.mysticore.platform.util;
 
 import com.starseekstudios.mysticore.platform.Services;
-
 import net.kyori.adventure.key.Key;
 
 import java.util.UUID;
@@ -17,8 +16,7 @@ public class MannequinWrapper extends LivingEntityWrapper {
     }
 
     public static MannequinWrapper spawn(LocationWrapper location) {
-        EntityWrapper entity =
-                Services.ENTITY.spawnEntity(location, Key.key("minecraft:mannequin"));
+        EntityWrapper entity = Services.ENTITY.spawnEntity(location, Key.key("minecraft:mannequin"));
         return new MannequinWrapper(entity.getNative());
     }
 
@@ -33,9 +31,18 @@ public class MannequinWrapper extends LivingEntityWrapper {
             boolean leftSleeve,
             boolean rightSleeve,
             boolean leftPants,
-            boolean rightPants) {
+            boolean rightPants
+    ) {
         Services.ENTITY.setMannequinSkinParts(
-                nativeEntity, cape, hat, jacket, leftSleeve, rightSleeve, leftPants, rightPants);
+                nativeEntity,
+                cape,
+                hat,
+                jacket,
+                leftSleeve,
+                rightSleeve,
+                leftPants,
+                rightPants
+        );
     }
 
     public void setImmovable(boolean immovable) {

@@ -3,9 +3,7 @@ package com.starseekstudios.mysticore.platform;
 import com.starseekstudios.mysticore.platform.services.inventory.*;
 import com.starseekstudios.mysticore.platform.util.ItemStackWrapper;
 import com.starseekstudios.mysticore.platform.util.PlayerWrapper;
-
 import net.kyori.adventure.text.Component;
-
 import org.bukkit.Bukkit;
 import org.bukkit.entity.HumanEntity;
 import org.bukkit.entity.Player;
@@ -64,16 +62,15 @@ public class PaperInventoryHelper implements IInventoryHelper {
             if (!(event.getWhoClicked() instanceof Player player)) return;
 
             ItemStack clickedItem = event.getCurrentItem();
-            ItemStackWrapper itemWrapper =
-                    clickedItem != null ? ItemStackWrapper.of(clickedItem) : null;
+            ItemStackWrapper itemWrapper = clickedItem != null ? ItemStackWrapper.of(clickedItem) : null;
 
-            ClickContext context =
-                    new ClickContext(
-                            event.getRawSlot(),
-                            PlayerWrapper.of(player),
-                            itemWrapper,
-                            convertClickType(event.getClick()),
-                            guiHolder.getHandler());
+            ClickContext context = new ClickContext(
+                    event.getRawSlot(),
+                    PlayerWrapper.of(player),
+                    itemWrapper,
+                    convertClickType(event.getClick()),
+                    guiHolder.getHandler()
+            );
 
             guiHolder.getHandler().onClick(context);
             event.setCancelled(context.isCancelled());

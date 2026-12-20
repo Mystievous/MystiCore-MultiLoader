@@ -7,7 +7,6 @@ import com.starseekstudios.mysticore.platform.services.inventory.InventoryHandle
 import com.starseekstudios.mysticore.platform.util.ItemStackWrapper;
 import com.starseekstudios.mysticore.platform.util.PlayerWrapper;
 import com.starseekstudios.mysticore.text.Serialize;
-
 import net.kyori.adventure.text.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
@@ -20,7 +19,6 @@ import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.ItemStack;
-
 import org.jspecify.annotations.NonNull;
 
 import java.util.ArrayList;
@@ -52,26 +50,20 @@ public class MinecraftInventoryHelper implements IInventoryHelper {
                 Inventory playerInventory,
                 Container container,
                 int rows,
-                InventoryHandler handler) {
+                InventoryHandler handler
+        ) {
             super(menuType, syncId, playerInventory, container, rows);
             this.handler = handler;
         }
 
         @Override
-        public void clicked(
-                int slotId, int button, ContainerInput containerInput, @NonNull Player player) {
+        public void clicked(int slotId, int button, ContainerInput containerInput, @NonNull Player player) {
             ClickType clickType = convertClickType(containerInput, button);
 
-            ItemStack nativeItem =
-                    slotId >= 0 && slotId < slots.size()
-                            ? slots.get(slotId).getItem()
-                            : ItemStack.EMPTY;
-            ItemStackWrapper itemWrapper =
-                    nativeItem.isEmpty() ? null : ItemStackWrapper.of(nativeItem);
+            ItemStack nativeItem = slotId >= 0 && slotId < slots.size() ? slots.get(slotId).getItem() : ItemStack.EMPTY;
+            ItemStackWrapper itemWrapper = nativeItem.isEmpty() ? null : ItemStackWrapper.of(nativeItem);
 
-            ClickContext context =
-                    new ClickContext(
-                            slotId, PlayerWrapper.of(player), itemWrapper, clickType, handler);
+            ClickContext context = new ClickContext(slotId, PlayerWrapper.of(player), itemWrapper, clickType, handler);
 
             handler.onClick(context);
 
@@ -116,8 +108,7 @@ public class MinecraftInventoryHelper implements IInventoryHelper {
         }
     }
 
-    private record InventoryData(
-            SimpleContainer container, int rows, Component title, InventoryHandler handler) {}
+    private record InventoryData(SimpleContainer container, int rows, Component title, InventoryHandler handler) {}
 
     // -- IInventoryHelper implementation --
 
@@ -135,15 +126,17 @@ public class MinecraftInventoryHelper implements IInventoryHelper {
 
         serverPlayer.openMenu(
                 new SimpleMenuProvider(
-                        (syncId, playerInventory, p) ->
-                                new GuiChestMenu(
-                                        GuiChestMenu.menuTypeForRows(data.rows()),
-                                        syncId,
-                                        playerInventory,
-                                        data.container(),
-                                        data.rows(),
-                                        data.handler()),
-                        mcTitle));
+                        (syncId, playerInventory, p) -> new GuiChestMenu(
+                                GuiChestMenu.menuTypeForRows(data.rows()),
+                                syncId,
+                                playerInventory,
+                                data.container(),
+                                data.rows(),
+                                data.handler()
+                        ),
+                        mcTitle
+                )
+        );
     }
 
     @Override
@@ -202,8 +195,7 @@ public class MinecraftInventoryHelper implements IInventoryHelper {
     @Override
     public Object updateTitle(Object inventory, Component newTitle) {
         InventoryData data = (InventoryData) inventory;
-        InventoryData newData =
-                new InventoryData(data.container(), data.rows(), newTitle, data.handler());
+        InventoryData newData = new InventoryData(data.container(), data.rows(), newTitle, data.handler());
 
         // Reopen for all current viewers with the new title
         for (PlayerWrapper viewer : getViewers(inventory)) {

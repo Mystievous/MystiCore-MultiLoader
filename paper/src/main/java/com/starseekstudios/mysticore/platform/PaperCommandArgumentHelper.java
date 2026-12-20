@@ -14,15 +14,12 @@ import com.starseekstudios.mysticore.platform.util.LocationWrapper;
 import com.starseekstudios.mysticore.platform.util.PlayerWrapper;
 import com.starseekstudios.mysticore.platform.util.WorldWrapper;
 import com.starseekstudios.mysticore.util.PaperConversions;
-
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import io.papermc.paper.command.brigadier.argument.ArgumentTypes;
 import io.papermc.paper.command.brigadier.argument.resolvers.BlockPositionResolver;
 import io.papermc.paper.command.brigadier.argument.resolvers.selector.EntitySelectorArgumentResolver;
 import io.papermc.paper.command.brigadier.argument.resolvers.selector.PlayerSelectorArgumentResolver;
-
 import net.kyori.adventure.key.Key;
-
 import org.bukkit.World;
 
 import java.util.Collection;
@@ -95,8 +92,7 @@ public class PaperCommandArgumentHelper implements ICommandArgumentHelper {
     }
 
     @Override
-    public EntityWrapper getEntity(CommandContext<?> ctx, String name)
-            throws CommandSyntaxException {
+    public EntityWrapper getEntity(CommandContext<?> ctx, String name) throws CommandSyntaxException {
         var resolver = ctx.getArgument(name, EntitySelectorArgumentResolver.class);
         var entity = resolver.resolve(source(ctx)).getFirst();
         return EntityWrapper.of(entity);
@@ -108,8 +104,7 @@ public class PaperCommandArgumentHelper implements ICommandArgumentHelper {
     }
 
     @Override
-    public Collection<EntityWrapper> getEntities(CommandContext<?> ctx, String name)
-            throws CommandSyntaxException {
+    public Collection<EntityWrapper> getEntities(CommandContext<?> ctx, String name) throws CommandSyntaxException {
         var resolver = ctx.getArgument(name, EntitySelectorArgumentResolver.class);
         return resolver.resolve(source(ctx)).stream().map(EntityWrapper::of).toList();
     }
@@ -120,8 +115,7 @@ public class PaperCommandArgumentHelper implements ICommandArgumentHelper {
     }
 
     @Override
-    public PlayerWrapper getPlayer(CommandContext<?> ctx, String name)
-            throws CommandSyntaxException {
+    public PlayerWrapper getPlayer(CommandContext<?> ctx, String name) throws CommandSyntaxException {
         var resolver = ctx.getArgument(name, PlayerSelectorArgumentResolver.class);
         var player = resolver.resolve(source(ctx)).getFirst();
         return PlayerWrapper.of(player);
@@ -133,8 +127,7 @@ public class PaperCommandArgumentHelper implements ICommandArgumentHelper {
     }
 
     @Override
-    public Collection<PlayerWrapper> getPlayers(CommandContext<?> ctx, String name)
-            throws CommandSyntaxException {
+    public Collection<PlayerWrapper> getPlayers(CommandContext<?> ctx, String name) throws CommandSyntaxException {
         var resolver = ctx.getArgument(name, PlayerSelectorArgumentResolver.class);
         return resolver.resolve(source(ctx)).stream().map(PlayerWrapper::of).toList();
     }
@@ -146,8 +139,7 @@ public class PaperCommandArgumentHelper implements ICommandArgumentHelper {
 
     @Override
     public GameMode getGameMode(CommandContext<?> ctx, String name) throws CommandSyntaxException {
-        return PaperConversions.fromBukkitGameMode(
-                ctx.getArgument(name, org.bukkit.GameMode.class));
+        return PaperConversions.fromBukkitGameMode(ctx.getArgument(name, org.bukkit.GameMode.class));
     }
 
     @Override
@@ -176,12 +168,10 @@ public class PaperCommandArgumentHelper implements ICommandArgumentHelper {
     }
 
     @Override
-    public LocationWrapper getBlockPosition(CommandContext<?> ctx, String name)
-            throws CommandSyntaxException {
+    public LocationWrapper getBlockPosition(CommandContext<?> ctx, String name) throws CommandSyntaxException {
         var resolver = ctx.getArgument(name, BlockPositionResolver.class);
         var source = source(ctx);
         var blockPos = resolver.resolve(source);
-        return new LocationWrapper(
-                source.getLocation().getWorld().key(), blockPos.x(), blockPos.y(), blockPos.z());
+        return new LocationWrapper(source.getLocation().getWorld().key(), blockPos.x(), blockPos.y(), blockPos.z());
     }
 }

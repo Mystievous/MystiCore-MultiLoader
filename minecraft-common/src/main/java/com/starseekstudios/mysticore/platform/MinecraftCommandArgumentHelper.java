@@ -10,7 +10,6 @@ import com.starseekstudios.mysticore.platform.util.LocationWrapper;
 import com.starseekstudios.mysticore.platform.util.PlayerWrapper;
 import com.starseekstudios.mysticore.platform.util.WorldWrapper;
 import com.starseekstudios.mysticore.util.MinecraftConversions;
-
 import net.kyori.adventure.key.Key;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.arguments.BooleanArgument;
@@ -97,8 +96,7 @@ public class MinecraftCommandArgumentHelper implements ICommandArgumentHelper {
     }
 
     @Override
-    public EntityWrapper getEntity(CommandContext<?> ctx, String name)
-            throws CommandSyntaxException {
+    public EntityWrapper getEntity(CommandContext<?> ctx, String name) throws CommandSyntaxException {
         return EntityWrapper.of(EntityArgument.getEntity(vanilla(ctx), name));
     }
 
@@ -108,11 +106,8 @@ public class MinecraftCommandArgumentHelper implements ICommandArgumentHelper {
     }
 
     @Override
-    public Collection<EntityWrapper> getEntities(CommandContext<?> ctx, String name)
-            throws CommandSyntaxException {
-        return EntityArgument.getEntities(vanilla(ctx), name).stream()
-                .map(EntityWrapper::of)
-                .toList();
+    public Collection<EntityWrapper> getEntities(CommandContext<?> ctx, String name) throws CommandSyntaxException {
+        return EntityArgument.getEntities(vanilla(ctx), name).stream().map(EntityWrapper::of).toList();
     }
 
     @Override
@@ -121,8 +116,7 @@ public class MinecraftCommandArgumentHelper implements ICommandArgumentHelper {
     }
 
     @Override
-    public PlayerWrapper getPlayer(CommandContext<?> ctx, String name)
-            throws CommandSyntaxException {
+    public PlayerWrapper getPlayer(CommandContext<?> ctx, String name) throws CommandSyntaxException {
         return PlayerWrapper.of(EntityArgument.getPlayer(vanilla(ctx), name));
     }
 
@@ -132,11 +126,8 @@ public class MinecraftCommandArgumentHelper implements ICommandArgumentHelper {
     }
 
     @Override
-    public Collection<PlayerWrapper> getPlayers(CommandContext<?> ctx, String name)
-            throws CommandSyntaxException {
-        return EntityArgument.getPlayers(vanilla(ctx), name).stream()
-                .map(PlayerWrapper::of)
-                .toList();
+    public Collection<PlayerWrapper> getPlayers(CommandContext<?> ctx, String name) throws CommandSyntaxException {
+        return EntityArgument.getPlayers(vanilla(ctx), name).stream().map(PlayerWrapper::of).toList();
     }
 
     @Override
@@ -175,14 +166,14 @@ public class MinecraftCommandArgumentHelper implements ICommandArgumentHelper {
     }
 
     @Override
-    public LocationWrapper getBlockPosition(CommandContext<?> ctx, String name)
-            throws CommandSyntaxException {
+    public LocationWrapper getBlockPosition(CommandContext<?> ctx, String name) throws CommandSyntaxException {
         var context = vanilla(ctx);
         BlockPos blockPos = BlockPosArgument.getBlockPos(context, name);
         return new LocationWrapper(
                 Key.key(context.getSource().getLevel().dimension().identifier().toString()),
                 blockPos.getX(),
                 blockPos.getY(),
-                blockPos.getZ());
+                blockPos.getZ()
+        );
     }
 }

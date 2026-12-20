@@ -49,14 +49,8 @@ public class LivingEntityWrapper extends EntityWrapper {
 
     // --- Effects ---
 
-    public void addEffect(
-            Key effectType,
-            int durationTicks,
-            int amplifier,
-            boolean showParticles,
-            boolean showIcon) {
-        Services.ENTITY.addEffect(
-                nativeEntity, effectType, durationTicks, amplifier, showParticles, showIcon);
+    public void addEffect(Key effectType, int durationTicks, int amplifier, boolean showParticles, boolean showIcon) {
+        Services.ENTITY.addEffect(nativeEntity, effectType, durationTicks, amplifier, showParticles, showIcon);
     }
 
     public boolean hasEffect(Key effectType) {

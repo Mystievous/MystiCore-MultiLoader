@@ -16,14 +16,10 @@ public class MinecraftBlockHelper implements IBlockHelper {
 
     @Override
     public Key getBlockType(LocationWrapper location) {
-        ServerLevel level =
-                location.getWorld()
-                        .orElseThrow(() ->
-                                new IllegalArgumentException(
-                                        "Unknown world: " + location.worldKey()))
-                        .getNative();
-        BlockPos blockPos =
-                new BlockPos(location.getBlockX(), location.getBlockY(), location.getBlockZ());
+        ServerLevel level = location.getWorld()
+                .orElseThrow(() -> new IllegalArgumentException("Unknown world: " + location.worldKey()))
+                .getNative();
+        BlockPos blockPos = new BlockPos(location.getBlockX(), location.getBlockY(), location.getBlockZ());
         Block block = level.getBlockState(blockPos).getBlock();
         Identifier id = BuiltInRegistries.BLOCK.getKey(block);
         return MinecraftConversions.identifierToKey(id);
@@ -36,19 +32,12 @@ public class MinecraftBlockHelper implements IBlockHelper {
 
     @Override
     public void setBlockType(LocationWrapper location, Key blockType, boolean applyPhysics) {
-        ServerLevel level =
-                location.getWorld()
-                        .orElseThrow(() ->
-                                new IllegalArgumentException(
-                                        "Unknown world: " + location.worldKey()))
-                        .getNative();
-        BlockPos blockPos =
-                new BlockPos(location.getBlockX(), location.getBlockY(), location.getBlockZ());
-        Block block =
-                BuiltInRegistries.BLOCK
-                        .getOptional(MinecraftConversions.keyToIdentifier(blockType))
-                        .orElseThrow(() ->
-                                new IllegalArgumentException("Unknown block type: " + blockType));
+        ServerLevel level = location.getWorld()
+                .orElseThrow(() -> new IllegalArgumentException("Unknown world: " + location.worldKey()))
+                .getNative();
+        BlockPos blockPos = new BlockPos(location.getBlockX(), location.getBlockY(), location.getBlockZ());
+        Block block = BuiltInRegistries.BLOCK.getOptional(MinecraftConversions.keyToIdentifier(blockType))
+                .orElseThrow(() -> new IllegalArgumentException("Unknown block type: " + blockType));
         BlockState blockState = block.defaultBlockState();
         int flags = applyPhysics ? Block.UPDATE_ALL : Block.UPDATE_CLIENTS;
         level.setBlock(blockPos, blockState, flags);

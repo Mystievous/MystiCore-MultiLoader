@@ -3,7 +3,6 @@ package com.starseekstudios.mysticore.item;
 import com.starseekstudios.mysticore.Constants;
 import com.starseekstudios.mysticore.platform.util.ItemStackWrapper;
 import com.starseekstudios.mysticore.platform.util.PlayerWrapper;
-
 import net.kyori.adventure.key.Key;
 
 import java.util.HashMap;
@@ -20,7 +19,10 @@ public class UsableItemManager {
     public static final Map<Key, String> permissions = new HashMap<>();
 
     public static UsableItem createItem(
-            Key usableType, Supplier<ItemStackWrapper> template, Consumer<PlayerWrapper> action) {
+            Key usableType,
+            Supplier<ItemStackWrapper> template,
+            Consumer<PlayerWrapper> action
+    ) {
         return new UsableItem(usableType, template, action);
     }
 
@@ -47,10 +49,7 @@ public class UsableItemManager {
             this.template = template;
         }
 
-        private UsableItem(
-                Key usableType,
-                Supplier<ItemStackWrapper> template,
-                Consumer<PlayerWrapper> action) {
+        private UsableItem(Key usableType, Supplier<ItemStackWrapper> template, Consumer<PlayerWrapper> action) {
             this(usableType, template);
             withAction(action);
         }

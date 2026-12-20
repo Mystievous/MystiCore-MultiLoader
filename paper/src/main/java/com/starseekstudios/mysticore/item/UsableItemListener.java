@@ -14,8 +14,7 @@ public class UsableItemListener implements Listener {
 
     @EventHandler
     public void onPlayerInteract(PlayerInteractEvent event) {
-        if (event.getAction() != Action.RIGHT_CLICK_AIR
-                && event.getAction() != Action.RIGHT_CLICK_BLOCK) return;
+        if (event.getAction() != Action.RIGHT_CLICK_AIR && event.getAction() != Action.RIGHT_CLICK_BLOCK) return;
         if (!event.hasItem()) return;
 
         PlayerWrapper playerWrapper = PlayerWrapper.of(event.getPlayer());
@@ -29,12 +28,9 @@ public class UsableItemListener implements Listener {
         event.setCancelled(true);
 
         var permission = UsableItemManager.getPermission(itemWrapper);
-        if (permission.isPresent()
-                && !Services.PERMISSION.hasPermission(playerWrapper, permission.get())) {
-            playerWrapper
-                    .toAudience()
-                    .sendMessage(
-                            TextUtil.errorMessage("You do not have permission to use this item!"));
+        if (permission.isPresent() && !Services.PERMISSION.hasPermission(playerWrapper, permission.get())) {
+            playerWrapper.toAudience()
+                    .sendMessage(TextUtil.errorMessage("You do not have permission to use this item!"));
             return;
         }
 

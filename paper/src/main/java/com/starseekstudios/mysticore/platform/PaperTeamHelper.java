@@ -4,11 +4,9 @@ import com.starseekstudios.mysticore.platform.services.CollisionRule;
 import com.starseekstudios.mysticore.platform.services.ITeamHelper;
 import com.starseekstudios.mysticore.platform.services.Visibility;
 import com.starseekstudios.mysticore.platform.util.TeamWrapper;
-
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextColor;
-
 import org.bukkit.Bukkit;
 import org.bukkit.scoreboard.Scoreboard;
 import org.bukkit.scoreboard.Team;
@@ -47,7 +45,8 @@ public class PaperTeamHelper implements ITeamHelper {
 
     @Override
     public Collection<TeamWrapper> getTeams() {
-        return getScoreboard().getTeams().stream()
+        return getScoreboard().getTeams()
+                .stream()
                 .map(team -> TeamWrapper.of((Object) team))
                 .collect(Collectors.toList());
     }

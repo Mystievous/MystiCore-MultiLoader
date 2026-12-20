@@ -3,7 +3,6 @@ package com.starseekstudios.mysticore.platform;
 import com.starseekstudios.mysticore.MysticoreMinecraft;
 import com.starseekstudios.mysticore.platform.services.ISchedulerHelper;
 import com.starseekstudios.mysticore.platform.util.ScheduledTask;
-
 import net.minecraft.server.MinecraftServer;
 
 import java.util.Iterator;
@@ -67,12 +66,7 @@ public class MinecraftSchedulerHelper implements ISchedulerHelper {
         final boolean repeating;
         final AtomicBoolean cancelled;
 
-        PendingTask(
-                Runnable task,
-                long targetTick,
-                long period,
-                boolean repeating,
-                AtomicBoolean cancelled) {
+        PendingTask(Runnable task, long targetTick, long period, boolean repeating, AtomicBoolean cancelled) {
             this.task = task;
             this.targetTick = targetTick;
             this.period = period;
