@@ -1,5 +1,7 @@
 package com.starseekstudios.mysticore.text;
 
+import com.starseekstudios.mysticore.Constants;
+import com.starseekstudios.mysticore.MysticoreCommon;
 import com.starseekstudios.mysticore.platform.Services;
 import de.exlll.configlib.Comment;
 import de.exlll.configlib.Configuration;
@@ -17,7 +19,10 @@ public class Palette {
 
     public static void reloadColors() {
 
-        Path configPath = Services.PLATFORM.getConfigPath().resolve("palette.yml");
+        Path configPath = Services.PLATFORM.getConfigPath(
+                Constants.MOD_ID,
+                MysticoreCommon.class
+        ).resolve("palette.yml");
         PaletteConfiguration config = YamlConfigurations.update(configPath, PaletteConfiguration.class);
 
         PRIMARY = new Color(config.primary);

@@ -1,5 +1,7 @@
 package com.starseekstudios.mysticore.gui;
 
+import com.starseekstudios.mysticore.Constants;
+import com.starseekstudios.mysticore.MysticoreCommon;
 import com.starseekstudios.mysticore.platform.Services;
 import com.starseekstudios.mysticore.platform.services.item.ItemDataType;
 import com.starseekstudios.mysticore.platform.util.ItemStackWrapper;
@@ -61,7 +63,10 @@ public class Icons {
         return item.set(ItemDataType.DYED_COLOR, color).hide(ItemDataType.DYED_COLOR);
     }
 
-    private static final Path CONFIG_PATH = Services.PLATFORM.getConfigPath().resolve("icons.yml");
+    private static final Path CONFIG_PATH = Services.PLATFORM.getConfigPath(
+            Constants.MOD_ID,
+            MysticoreCommon.class
+    ).resolve("icons.yml");
 
     private static final YamlConfigurationProperties properties = YamlConfigurationProperties.newBuilder()
             .addSerializer(Key.class, new KeySerializer())
