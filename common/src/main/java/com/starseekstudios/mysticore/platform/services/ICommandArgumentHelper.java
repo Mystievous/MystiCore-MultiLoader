@@ -4,7 +4,9 @@ import com.mojang.brigadier.arguments.ArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.starseekstudios.mysticore.platform.util.EntityWrapper;
+import com.starseekstudios.mysticore.platform.util.IPlayerIdentity;
 import com.starseekstudios.mysticore.platform.util.LocationWrapper;
+import com.starseekstudios.mysticore.platform.util.OfflinePlayerWrapper;
 import com.starseekstudios.mysticore.platform.util.PlayerWrapper;
 import com.starseekstudios.mysticore.platform.util.WorldWrapper;
 import net.kyori.adventure.key.Key;
@@ -67,6 +69,17 @@ public interface ICommandArgumentHelper {
     ArgumentType<?> players();
 
     Collection<PlayerWrapper> getPlayers(CommandContext<?> ctx, String name) throws CommandSyntaxException;
+
+    /**
+     * Select players by username or selector, including offline players who have never joined.
+     * Online players are returned as {@link PlayerWrapper}, offline ones are {@link OfflinePlayerWrapper}.
+     *
+     * <p>Argument type depends on platform. Use {@link #getOfflinePlayers(CommandContext, String)} to get the
+     * IPlayerIdentity objects.
+     */
+    ArgumentType<?> offlinePlayers();
+
+    Collection<IPlayerIdentity> getOfflinePlayers(CommandContext<?> ctx, String name) throws CommandSyntaxException;
 
     /**
      * Argument type depends on platform. Use {@link #getGameMode(CommandContext, String)} to get
