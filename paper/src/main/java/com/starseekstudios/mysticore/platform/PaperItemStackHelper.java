@@ -10,6 +10,7 @@ import com.starseekstudios.mysticore.platform.services.item.ItemDataType;
 import com.starseekstudios.mysticore.platform.services.item.data.DataConverter;
 import com.starseekstudios.mysticore.platform.util.PlayerWrapper;
 import com.starseekstudios.mysticore.util.PaperColorUtil;
+import com.starseekstudios.mysticore.util.PaperConversions;
 import io.papermc.paper.datacomponent.DataComponentType;
 import io.papermc.paper.datacomponent.DataComponentTypes;
 import io.papermc.paper.datacomponent.item.ItemLore;
@@ -18,21 +19,19 @@ import io.papermc.paper.datacomponent.item.TooltipDisplay;
 import io.papermc.paper.registry.RegistryAccess;
 import io.papermc.paper.registry.RegistryKey;
 import net.kyori.adventure.key.Key;
-import org.bukkit.NamespacedKey;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.ItemType;
 import org.bukkit.persistence.PersistentDataType;
 
-import java.util.*;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
 import java.util.function.Function;
 
 @SuppressWarnings("UnstableApiUsage")
 public class PaperItemStackHelper implements IItemStackHelper {
-
-    private static NamespacedKey keyToNamespacedKey(Key key) {
-        return new NamespacedKey(key.namespace(), key.value());
-    }
 
     // -- Binding registry --
 
@@ -148,6 +147,7 @@ public class PaperItemStackHelper implements IItemStackHelper {
             return;
         }
 
+        @SuppressWarnings("unchecked")
         var binding = (Binding<T, ?>) BINDINGS.get(type);
         if (binding != null) binding.set(itemStack, value);
     }
@@ -216,7 +216,7 @@ public class PaperItemStackHelper implements IItemStackHelper {
     public void setBooleanTag(Object stack, Key key, boolean value) {
         ItemStack itemStack = (ItemStack) stack;
         itemStack.editPersistentDataContainer(
-                data -> data.set(keyToNamespacedKey(key), PersistentDataType.BOOLEAN, value)
+                data -> data.set(PaperConversions.toNamespacedKey(key), PersistentDataType.BOOLEAN, value)
         );
     }
 
@@ -224,21 +224,22 @@ public class PaperItemStackHelper implements IItemStackHelper {
     public Optional<Boolean> getBooleanTag(Object stack, Key key) {
         ItemStack itemStack = (ItemStack) stack;
         return Optional.ofNullable(
-                itemStack.getPersistentDataContainer().get(keyToNamespacedKey(key), PersistentDataType.BOOLEAN)
+                itemStack.getPersistentDataContainer()
+                        .get(PaperConversions.toNamespacedKey(key), PersistentDataType.BOOLEAN)
         );
     }
 
     @Override
     public boolean hasTag(Object stack, Key key) {
         ItemStack itemStack = (ItemStack) stack;
-        return itemStack.getPersistentDataContainer().has(keyToNamespacedKey(key));
+        return itemStack.getPersistentDataContainer().has(PaperConversions.toNamespacedKey(key));
     }
 
     @Override
     public void setStringTag(Object stack, Key key, String value) {
         ItemStack itemStack = (ItemStack) stack;
         itemStack.editPersistentDataContainer(
-                data -> data.set(keyToNamespacedKey(key), PersistentDataType.STRING, value)
+                data -> data.set(PaperConversions.toNamespacedKey(key), PersistentDataType.STRING, value)
         );
     }
 
@@ -246,7 +247,8 @@ public class PaperItemStackHelper implements IItemStackHelper {
     public Optional<String> getStringTag(Object stack, Key key) {
         ItemStack itemStack = (ItemStack) stack;
         return Optional.ofNullable(
-                itemStack.getPersistentDataContainer().get(keyToNamespacedKey(key), PersistentDataType.STRING)
+                itemStack.getPersistentDataContainer()
+                        .get(PaperConversions.toNamespacedKey(key), PersistentDataType.STRING)
         );
     }
 
@@ -254,7 +256,7 @@ public class PaperItemStackHelper implements IItemStackHelper {
     public void setIntTag(Object stack, Key key, int value) {
         ItemStack itemStack = (ItemStack) stack;
         itemStack.editPersistentDataContainer(
-                data -> data.set(keyToNamespacedKey(key), PersistentDataType.INTEGER, value)
+                data -> data.set(PaperConversions.toNamespacedKey(key), PersistentDataType.INTEGER, value)
         );
     }
 
@@ -262,7 +264,8 @@ public class PaperItemStackHelper implements IItemStackHelper {
     public Optional<Integer> getIntTag(Object stack, Key key) {
         ItemStack itemStack = (ItemStack) stack;
         return Optional.ofNullable(
-                itemStack.getPersistentDataContainer().get(keyToNamespacedKey(key), PersistentDataType.INTEGER)
+                itemStack.getPersistentDataContainer()
+                        .get(PaperConversions.toNamespacedKey(key), PersistentDataType.INTEGER)
         );
     }
 

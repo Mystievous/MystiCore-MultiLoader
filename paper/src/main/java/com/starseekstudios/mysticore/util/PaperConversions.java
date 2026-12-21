@@ -1,11 +1,21 @@
 package com.starseekstudios.mysticore.util;
 
 import com.starseekstudios.mysticore.platform.services.GameMode;
+import net.kyori.adventure.key.Key;
+import org.bukkit.NamespacedKey;
 
 /** Conversions between Paper/Bukkit types and the ones usable in {@code common} code */
 public final class PaperConversions {
 
     private PaperConversions() {}
+
+    public static NamespacedKey toNamespacedKey(Key key) {
+        return new NamespacedKey(key.namespace(), key.value());
+    }
+
+    public static Key fromNamespacedKey(NamespacedKey key) {
+        return Key.key(key.namespace(), key.value());
+    }
 
     public static org.bukkit.GameMode toBukkitGameMode(GameMode mode) {
         return switch (mode) {

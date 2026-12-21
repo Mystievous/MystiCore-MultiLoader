@@ -7,6 +7,7 @@ import com.starseekstudios.mysticore.platform.services.item.data.EquipmentSlot;
 import com.starseekstudios.mysticore.platform.util.EntityWrapper;
 import com.starseekstudios.mysticore.platform.util.ItemStackWrapper;
 import com.starseekstudios.mysticore.platform.util.LocationWrapper;
+import com.starseekstudios.mysticore.util.PaperConversions;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
@@ -40,14 +41,6 @@ import java.util.UUID;
 
 public class PaperEntityHelper implements IEntityHelper {
 
-    private static NamespacedKey toNamespacedKey(Key key) {
-        return new NamespacedKey(key.namespace(), key.value());
-    }
-
-    private static Key toKey(NamespacedKey key) {
-        return Key.key(key.namespace(), key.value());
-    }
-
     private static org.bukkit.inventory.EquipmentSlot toBukkitSlot(EquipmentSlot slot) {
         return switch (slot) {
             case MAINHAND -> org.bukkit.inventory.EquipmentSlot.HAND;
@@ -62,7 +55,7 @@ public class PaperEntityHelper implements IEntityHelper {
     }
 
     private Location toLocation(LocationWrapper location) {
-        NamespacedKey namespacedKey = toNamespacedKey(location.worldKey());
+        NamespacedKey namespacedKey = PaperConversions.toNamespacedKey(location.worldKey());
         World world = Bukkit.getWorld(namespacedKey);
         if (world == null) {
             throw new IllegalArgumentException("Unknown world: " + location.worldKey());
@@ -231,7 +224,7 @@ public class PaperEntityHelper implements IEntityHelper {
             boolean showIcon
     ) {
         LivingEntity living = (LivingEntity) nativeEntity;
-        NamespacedKey effectKey = toNamespacedKey(effectType);
+        NamespacedKey effectKey = PaperConversions.toNamespacedKey(effectType);
         PotionEffectType type = Registry.EFFECT.get(effectKey);
         if (type == null) {
             throw new IllegalArgumentException("Unknown effect: " + effectType);
@@ -242,7 +235,7 @@ public class PaperEntityHelper implements IEntityHelper {
     @Override
     public boolean hasEffect(Object nativeEntity, Key effectType) {
         LivingEntity living = (LivingEntity) nativeEntity;
-        NamespacedKey effectKey = toNamespacedKey(effectType);
+        NamespacedKey effectKey = PaperConversions.toNamespacedKey(effectType);
         PotionEffectType type = Registry.EFFECT.get(effectKey);
         return type != null && living.hasPotionEffect(type);
     }
@@ -250,7 +243,7 @@ public class PaperEntityHelper implements IEntityHelper {
     @Override
     public void removeEffect(Object nativeEntity, Key effectType) {
         LivingEntity living = (LivingEntity) nativeEntity;
-        NamespacedKey effectKey = toNamespacedKey(effectType);
+        NamespacedKey effectKey = PaperConversions.toNamespacedKey(effectType);
         PotionEffectType type = Registry.EFFECT.get(effectKey);
         if (type != null) {
             living.removePotionEffect(type);
@@ -270,7 +263,7 @@ public class PaperEntityHelper implements IEntityHelper {
     @Override
     public EntityWrapper spawnEntity(LocationWrapper location, Key entityType) {
         Location loc = toLocation(location);
-        NamespacedKey typeKey = toNamespacedKey(entityType);
+        NamespacedKey typeKey = PaperConversions.toNamespacedKey(entityType);
         org.bukkit.entity.EntityType type = Registry.ENTITY_TYPE.get(typeKey);
         if (type == null) {
             throw new IllegalArgumentException("Unknown entity type: " + entityType);
