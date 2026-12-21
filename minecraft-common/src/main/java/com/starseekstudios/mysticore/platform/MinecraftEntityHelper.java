@@ -301,7 +301,11 @@ public class MinecraftEntityHelper implements IEntityHelper {
             case "right_leg" -> stand.getRightLegPose();
             default -> throw new IllegalArgumentException("Unknown pose part: " + part);
         };
-        return new float[]{pose.x(), pose.y(), pose.z()};
+        return new float[]{
+                pose.x(),
+                pose.y(),
+                pose.z()
+        };
     }
 
     @Override

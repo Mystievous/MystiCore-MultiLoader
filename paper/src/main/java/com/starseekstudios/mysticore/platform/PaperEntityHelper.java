@@ -282,8 +282,11 @@ public class PaperEntityHelper implements IEntityHelper {
             case "right_leg" -> stand.getRightLegPose();
             default -> throw new IllegalArgumentException("Unknown pose part: " + part);
         };
-        return new float[]{(float) Math.toDegrees(angle.getX()), (float) Math.toDegrees(angle.getY()),
-                (float) Math.toDegrees(angle.getZ())};
+        return new float[]{
+                (float) Math.toDegrees(angle.getX()),
+                (float) Math.toDegrees(angle.getY()),
+                (float) Math.toDegrees(angle.getZ())
+        };
     }
 
     @Override
