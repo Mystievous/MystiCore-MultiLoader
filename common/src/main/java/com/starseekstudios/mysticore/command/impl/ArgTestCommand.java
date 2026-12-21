@@ -10,6 +10,7 @@ import com.starseekstudios.mysticore.platform.util.IPlayerIdentity;
 import com.starseekstudios.mysticore.platform.util.PlayerWrapper;
 import com.starseekstudios.mysticore.text.TextUtil;
 import net.kyori.adventure.audience.Audience;
+import net.kyori.adventure.key.Key;
 
 import java.util.Collection;
 import java.util.UUID;
@@ -57,9 +58,8 @@ public class ArgTestCommand implements SimpleCommand {
                     sender.sendMessage(
                             TextUtil.formatText(
                                     "Players: " + players.stream()
-                                            .map(p -> p.getNameString())
-                                            .reduce((l, r) -> l + ", " + r)
-                                            .orElse("none")
+                                            .map(IPlayerIdentity::getNameString)
+                                            .collect(Collectors.joining(", "))
                             )
                     );
                     return Command.SINGLE_SUCCESS;
@@ -105,9 +105,9 @@ public class ArgTestCommand implements SimpleCommand {
                     sender.sendMessage(
                             TextUtil.formatText(
                                     "Entities: " + entities.stream()
-                                            .map(p -> p.getEntityType().asString())
-                                            .reduce((l, r) -> l + ", " + r)
-                                            .orElse("none")
+                                            .map(EntityWrapper::getEntityType)
+                                            .map(Key::asString)
+                                            .collect(Collectors.joining(", "))
                             )
                     );
                     return Command.SINGLE_SUCCESS;
