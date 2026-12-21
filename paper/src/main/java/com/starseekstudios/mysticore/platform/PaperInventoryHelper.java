@@ -1,6 +1,9 @@
 package com.starseekstudios.mysticore.platform;
 
-import com.starseekstudios.mysticore.platform.services.inventory.*;
+import com.starseekstudios.mysticore.platform.services.inventory.ClickContext;
+import com.starseekstudios.mysticore.platform.services.inventory.ClickType;
+import com.starseekstudios.mysticore.platform.services.inventory.IInventoryHelper;
+import com.starseekstudios.mysticore.platform.services.inventory.InventoryHandler;
 import com.starseekstudios.mysticore.platform.util.ItemStackWrapper;
 import com.starseekstudios.mysticore.platform.util.PlayerWrapper;
 import net.kyori.adventure.text.Component;
@@ -23,10 +26,7 @@ import java.util.List;
 
 public class PaperInventoryHelper implements IInventoryHelper {
 
-    private static Plugin plugin;
-
     public static void init(Plugin plugin) {
-        PaperInventoryHelper.plugin = plugin;
         Bukkit.getPluginManager().registerEvents(new GuiListener(), plugin);
     }
 
