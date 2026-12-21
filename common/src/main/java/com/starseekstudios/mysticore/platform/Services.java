@@ -1,7 +1,17 @@
 package com.starseekstudios.mysticore.platform;
 
 import com.starseekstudios.mysticore.Constants;
-import com.starseekstudios.mysticore.platform.services.*;
+import com.starseekstudios.mysticore.platform.services.IAudienceHelper;
+import com.starseekstudios.mysticore.platform.services.IBlockHelper;
+import com.starseekstudios.mysticore.platform.services.ICommandArgumentHelper;
+import com.starseekstudios.mysticore.platform.services.IEntityHelper;
+import com.starseekstudios.mysticore.platform.services.IPermissionHelper;
+import com.starseekstudios.mysticore.platform.services.IPlatformHelper;
+import com.starseekstudios.mysticore.platform.services.IPlayerHelper;
+import com.starseekstudios.mysticore.platform.services.ISchedulerHelper;
+import com.starseekstudios.mysticore.platform.services.IServerHelper;
+import com.starseekstudios.mysticore.platform.services.ITeamHelper;
+import com.starseekstudios.mysticore.platform.services.IWorldHelper;
 import com.starseekstudios.mysticore.platform.services.inventory.IInventoryHelper;
 import com.starseekstudios.mysticore.platform.services.item.IItemStackHelper;
 
@@ -14,13 +24,9 @@ import java.util.ServiceLoader;
 // is swapped out for the platform specific implementation at runtime.
 public class Services {
 
-    // In this example we provide a platform helper which provides information about what platform
-    // the mod is running on.
-    // For example this can be used to check if the code is running on Forge vs Fabric, or to ask
-    // the modloader if another
-    // mod is loaded.
     public static final IPlatformHelper PLATFORM = load(IPlatformHelper.class);
 
+    public static final IServerHelper SERVER = load(IServerHelper.class);
     public static final IPlayerHelper PLAYER = load(IPlayerHelper.class);
     public static final IItemStackHelper ITEM_STACK = load(IItemStackHelper.class);
     public static final IAudienceHelper AUDIENCE = load(IAudienceHelper.class);
