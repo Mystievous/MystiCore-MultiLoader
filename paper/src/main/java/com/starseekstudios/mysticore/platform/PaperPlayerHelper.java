@@ -1,5 +1,6 @@
 package com.starseekstudios.mysticore.platform;
 
+import com.destroystokyo.paper.profile.PlayerProfile;
 import com.starseekstudios.mysticore.platform.services.GameMode;
 import com.starseekstudios.mysticore.platform.services.IPlayerHelper;
 import com.starseekstudios.mysticore.platform.util.EntityWrapper;
@@ -48,6 +49,9 @@ public class PaperPlayerHelper implements IPlayerHelper {
         if (nativePlayer instanceof Player player) {
             return player.displayName();
         }
+        if (nativePlayer instanceof PlayerProfile profile) {
+            return Component.text(profile.getName() != null ? profile.getName() : "Unknown");
+        }
         OfflinePlayer offlinePlayer = (OfflinePlayer) nativePlayer;
         String name = offlinePlayer.getName();
         return Component.text(name != null ? name : "Unknown");
@@ -55,6 +59,9 @@ public class PaperPlayerHelper implements IPlayerHelper {
 
     @Override
     public UUID getUUID(Object nativePlayer) {
+        if (nativePlayer instanceof PlayerProfile profile) {
+            return profile.getId();
+        }
         OfflinePlayer offlinePlayer = (OfflinePlayer) nativePlayer;
         return offlinePlayer.getUniqueId();
     }
@@ -150,6 +157,9 @@ public class PaperPlayerHelper implements IPlayerHelper {
     public String getNameString(Object nativePlayer) {
         if (nativePlayer instanceof Player player) {
             return player.getName();
+        }
+        if (nativePlayer instanceof PlayerProfile profile) {
+            return profile.getName() != null ? profile.getName() : "Unknown";
         }
         OfflinePlayer offlinePlayer = (OfflinePlayer) nativePlayer;
         String name = offlinePlayer.getName();

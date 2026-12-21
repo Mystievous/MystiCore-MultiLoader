@@ -6,18 +6,22 @@ import com.starseekstudios.mysticore.command.CommandArgs;
 import com.starseekstudios.mysticore.command.SimpleCommand;
 import com.starseekstudios.mysticore.platform.Services;
 import com.starseekstudios.mysticore.platform.util.EntityWrapper;
+import com.starseekstudios.mysticore.platform.util.IPlayerIdentity;
 import com.starseekstudios.mysticore.platform.util.PlayerWrapper;
 import com.starseekstudios.mysticore.text.TextUtil;
 import net.kyori.adventure.audience.Audience;
+import net.kyori.adventure.key.Key;
 
 import java.util.Collection;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 public class ArgTestCommand implements SimpleCommand {
     public <S> LiteralArgumentBuilder<S> create() {
         return LiteralArgumentBuilder.<S>literal("mystiargtest")
                 .then(player())
                 .then(players())
+                .then(offlinePlayers())
                 .then(entity())
                 .then(entities())
                 .then(gameMode())
@@ -54,9 +58,24 @@ public class ArgTestCommand implements SimpleCommand {
                     sender.sendMessage(
                             TextUtil.formatText(
                                     "Players: " + players.stream()
-                                            .map(p -> p.getNameString())
-                                            .reduce((l, r) -> l + ", " + r)
-                                            .orElse("none")
+                                            .map(IPlayerIdentity::getNameString)
+                                            .collect(Collectors.joining(", "))
+                            )
+                    );
+                    return Command.SINGLE_SUCCESS;
+                }));
+    }
+
+    private static <S> LiteralArgumentBuilder<S> offlinePlayers() {
+        return LiteralArgumentBuilder.<S>literal("offlinePlayers")
+                .then(CommandArgs.<S>argument("value", Services.COMMAND_ARGS.offlinePlayers()).executes(ctx -> {
+                    Audience sender = Services.AUDIENCE.fromCommandSource(ctx.getSource());
+                    Collection<IPlayerIdentity> players = Services.COMMAND_ARGS.getOfflinePlayers(ctx, "value");
+                    sender.sendMessage(
+                            TextUtil.formatText(
+                                    "Players: " + players.stream()
+                                            .map(IPlayerIdentity::getNameString)
+                                            .collect(Collectors.joining(", "))
                             )
                     );
                     return Command.SINGLE_SUCCESS;
@@ -86,9 +105,9 @@ public class ArgTestCommand implements SimpleCommand {
                     sender.sendMessage(
                             TextUtil.formatText(
                                     "Entities: " + entities.stream()
-                                            .map(p -> p.getEntityType().asString())
-                                            .reduce((l, r) -> l + ", " + r)
-                                            .orElse("none")
+                                            .map(EntityWrapper::getEntityType)
+                                            .map(Key::asString)
+                                            .collect(Collectors.joining(", "))
                             )
                     );
                     return Command.SINGLE_SUCCESS;

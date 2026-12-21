@@ -10,16 +10,20 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.starseekstudios.mysticore.platform.services.GameMode;
 import com.starseekstudios.mysticore.platform.services.ICommandArgumentHelper;
 import com.starseekstudios.mysticore.platform.util.EntityWrapper;
+import com.starseekstudios.mysticore.platform.util.IPlayerIdentity;
 import com.starseekstudios.mysticore.platform.util.LocationWrapper;
+import com.starseekstudios.mysticore.platform.util.OfflinePlayerWrapper;
 import com.starseekstudios.mysticore.platform.util.PlayerWrapper;
 import com.starseekstudios.mysticore.platform.util.WorldWrapper;
 import com.starseekstudios.mysticore.util.PaperConversions;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import io.papermc.paper.command.brigadier.argument.ArgumentTypes;
 import io.papermc.paper.command.brigadier.argument.resolvers.BlockPositionResolver;
+import io.papermc.paper.command.brigadier.argument.resolvers.PlayerProfileListResolver;
 import io.papermc.paper.command.brigadier.argument.resolvers.selector.EntitySelectorArgumentResolver;
 import io.papermc.paper.command.brigadier.argument.resolvers.selector.PlayerSelectorArgumentResolver;
 import net.kyori.adventure.key.Key;
+import org.bukkit.Bukkit;
 import org.bukkit.World;
 
 import java.util.Collection;
@@ -130,6 +134,24 @@ public class PaperCommandArgumentHelper implements ICommandArgumentHelper {
     public Collection<PlayerWrapper> getPlayers(CommandContext<?> ctx, String name) throws CommandSyntaxException {
         var resolver = ctx.getArgument(name, PlayerSelectorArgumentResolver.class);
         return resolver.resolve(source(ctx)).stream().map(PlayerWrapper::of).toList();
+    }
+
+    @Override
+    public ArgumentType<?> offlinePlayers() {
+        return ArgumentTypes.playerProfiles();
+    }
+
+    @Override
+    public Collection<IPlayerIdentity> getOfflinePlayers(CommandContext<?> ctx, String name)
+            throws CommandSyntaxException {
+        var resolver = ctx.getArgument(name, PlayerProfileListResolver.class);
+        return resolver.resolve(source(ctx)).stream().map(entry -> {
+            var player = Bukkit.getPlayer(entry.getId());
+            if (player == null) {
+                return OfflinePlayerWrapper.of(entry);
+            }
+            return PlayerWrapper.of(player);
+        }).toList();
     }
 
     @Override

@@ -11,7 +11,11 @@ import net.minecraft.world.level.storage.LevelResource;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
 import java.util.stream.Stream;
 
 public class MysticoreMinecraft {
@@ -20,7 +24,7 @@ public class MysticoreMinecraft {
 
     public static MinecraftServer getServer() {
         if (server == null) {
-            throw new IllegalStateException("Fabric mod has not been initialized!");
+            throw new IllegalStateException("Mod has not been initialized!");
         }
         return server;
     }

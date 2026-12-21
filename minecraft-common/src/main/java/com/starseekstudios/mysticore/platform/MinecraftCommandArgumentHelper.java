@@ -1,12 +1,16 @@
 package com.starseekstudios.mysticore.platform;
 
+import com.mojang.authlib.GameProfile;
 import com.mojang.brigadier.arguments.ArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.starseekstudios.mysticore.MysticoreMinecraft;
 import com.starseekstudios.mysticore.platform.services.GameMode;
 import com.starseekstudios.mysticore.platform.services.ICommandArgumentHelper;
 import com.starseekstudios.mysticore.platform.util.EntityWrapper;
+import com.starseekstudios.mysticore.platform.util.IPlayerIdentity;
 import com.starseekstudios.mysticore.platform.util.LocationWrapper;
+import com.starseekstudios.mysticore.platform.util.OfflinePlayerWrapper;
 import com.starseekstudios.mysticore.platform.util.PlayerWrapper;
 import com.starseekstudios.mysticore.platform.util.WorldWrapper;
 import com.starseekstudios.mysticore.util.MinecraftConversions;
@@ -17,6 +21,7 @@ import net.minecraft.commands.arguments.DimensionArgument;
 import net.minecraft.commands.arguments.DoubleArgument;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.commands.arguments.GameModeArgument;
+import net.minecraft.commands.arguments.GameProfileArgument;
 import net.minecraft.commands.arguments.IdentifierArgument;
 import net.minecraft.commands.arguments.IntegerArgument;
 import net.minecraft.commands.arguments.StringArgument;
@@ -128,6 +133,24 @@ public class MinecraftCommandArgumentHelper implements ICommandArgumentHelper {
     @Override
     public Collection<PlayerWrapper> getPlayers(CommandContext<?> ctx, String name) throws CommandSyntaxException {
         return EntityArgument.getPlayers(vanilla(ctx), name).stream().map(PlayerWrapper::of).toList();
+    }
+
+    @Override
+    public ArgumentType<?> offlinePlayers() {
+        return GameProfileArgument.gameProfile();
+    }
+
+    @Override
+    public Collection<IPlayerIdentity> getOfflinePlayers(CommandContext<?> ctx, String name)
+            throws CommandSyntaxException {
+        var server = MysticoreMinecraft.getServer();
+        return GameProfileArgument.getGameProfiles(vanilla(ctx), name).stream().map(entry -> {
+            var player = server.getPlayerList().getPlayer(entry.id());
+            if (player == null) {
+                return OfflinePlayerWrapper.of(new GameProfile(entry.id(), entry.name()));
+            }
+            return PlayerWrapper.of(player);
+        }).toList();
     }
 
     @Override
