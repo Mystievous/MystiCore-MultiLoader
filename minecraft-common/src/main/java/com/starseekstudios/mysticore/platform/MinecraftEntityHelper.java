@@ -181,12 +181,12 @@ public class MinecraftEntityHelper implements IEntityHelper {
 
     @Override
     public boolean hasTag(Object nativeEntity, String tag) {
-        return ((Entity) nativeEntity).getTags().contains(tag);
+        return ((Entity) nativeEntity).entityTags().contains(tag);
     }
 
     @Override
     public Set<String> getTags(Object nativeEntity) {
-        return Set.copyOf(((Entity) nativeEntity).getTags());
+        return Set.copyOf(((Entity) nativeEntity).entityTags());
     }
 
     // --- Living entity ---
