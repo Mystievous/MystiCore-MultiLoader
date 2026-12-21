@@ -1,6 +1,5 @@
 package com.starseekstudios.mysticore.platform;
 
-import com.starseekstudios.mysticore.Constants;
 import com.starseekstudios.mysticore.platform.services.IPlatformHelper;
 import com.starseekstudios.mysticore.platform.util.IPlayerIdentity;
 import com.starseekstudios.mysticore.platform.util.OfflinePlayerWrapper;
@@ -8,7 +7,7 @@ import com.starseekstudios.mysticore.platform.util.PlayerWrapper;
 import org.bukkit.Bukkit;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.entity.Player;
-import org.bukkit.plugin.Plugin;
+import org.bukkit.plugin.java.JavaPlugin;
 
 import java.nio.file.Path;
 import java.util.Arrays;
@@ -96,12 +95,7 @@ public class PaperPlatformHelper implements IPlatformHelper {
     }
 
     @Override
-    public Path getConfigPath() {
-        Plugin plugin = Bukkit.getPluginManager().getPlugin(Constants.MOD_NAME);
-        if (plugin == null) {
-            throw new IllegalStateException("Cannot get plugin config path.");
-        }
-
-        return plugin.getDataPath();
+    public Path getConfigPath(String modId, Class<?> owner) {
+        return JavaPlugin.getProvidingPlugin(owner).getDataPath();
     }
 }

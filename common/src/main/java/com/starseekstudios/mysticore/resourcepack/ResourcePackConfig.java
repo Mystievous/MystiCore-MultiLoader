@@ -1,5 +1,7 @@
 package com.starseekstudios.mysticore.resourcepack;
 
+import com.starseekstudios.mysticore.Constants;
+import com.starseekstudios.mysticore.MysticoreCommon;
 import com.starseekstudios.mysticore.platform.Services;
 import de.exlll.configlib.Comment;
 import de.exlll.configlib.Configuration;
@@ -9,7 +11,10 @@ import java.nio.file.Path;
 
 public final class ResourcePackConfig {
 
-    private static final Path CONFIG_PATH = Services.PLATFORM.getConfigPath().resolve("resource-packs.yml");
+    private static final Path CONFIG_PATH = Services.PLATFORM.getConfigPath(
+            Constants.MOD_ID,
+            MysticoreCommon.class
+    ).resolve("resource-packs.yml");
 
     private static Settings settings = new Settings();
 

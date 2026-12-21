@@ -1,6 +1,5 @@
 package com.starseekstudios.mysticore.platform;
 
-import com.starseekstudios.mysticore.Constants;
 import com.starseekstudios.mysticore.MysticoreMinecraft;
 import com.starseekstudios.mysticore.platform.services.IPlatformHelper;
 import com.starseekstudios.mysticore.platform.util.IPlayerIdentity;
@@ -56,12 +55,11 @@ public class FabricPlatformHelper implements IPlatformHelper {
 
     @Override
     public boolean isDevelopmentEnvironment() {
-
         return FabricLoader.getInstance().isDevelopmentEnvironment();
     }
 
     @Override
-    public Path getConfigPath() {
-        return FabricLoader.getInstance().getConfigDir().resolve(Constants.MOD_ID);
+    public Path getConfigPath(String modId, Class<?> owner) {
+        return FabricLoader.getInstance().getConfigDir().resolve(modId);
     }
 }

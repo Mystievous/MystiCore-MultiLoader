@@ -60,5 +60,12 @@ public interface IPlatformHelper {
         return isDevelopmentEnvironment() ? "development" : "production";
     }
 
-    Path getConfigPath();
+    /**
+     * Gets the config folder for a mod. {@code config/[modId]} on Fabric and NeoForge,
+     * and the plugin's data folder {@code plugins/[plugin name]} on Paper.
+     *
+     * @param modId the mod's id, used for the folder name on Fabric and NeoForge.
+     * @param owner any class from the mod, used to find the plugin on Paper.
+     */
+    Path getConfigPath(String modId, Class<?> owner);
 }

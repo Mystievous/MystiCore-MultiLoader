@@ -1,6 +1,5 @@
 package com.starseekstudios.mysticore.platform;
 
-import com.starseekstudios.mysticore.Constants;
 import com.starseekstudios.mysticore.MysticoreMinecraft;
 import com.starseekstudios.mysticore.platform.services.IPlatformHelper;
 import com.starseekstudios.mysticore.platform.util.IPlayerIdentity;
@@ -62,7 +61,7 @@ public class NeoForgePlatformHelper implements IPlatformHelper {
     }
 
     @Override
-    public Path getConfigPath() {
-        return FMLPaths.CONFIGDIR.get().resolve(Constants.MOD_NAME);
+    public Path getConfigPath(String modId, Class<?> owner) {
+        return FMLPaths.CONFIGDIR.get().resolve(modId);
     }
 }
