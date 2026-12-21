@@ -8,6 +8,7 @@ import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
 
 import java.util.Collection;
+import java.util.Set;
 import java.util.UUID;
 
 public interface IEntityHelper {
@@ -41,6 +42,14 @@ public interface IEntityHelper {
     boolean isEntityInvisible(Object nativeEntity);
 
     void setEntityInvisible(Object nativeEntity, boolean invisible);
+
+    void addTag(Object nativeEntity, String tag);
+
+    void removeTag(Object nativeEntity, String tag);
+
+    boolean hasTag(Object nativeEntity, String tag);
+
+    Set<String> getTags(Object nativeEntity);
 
     // --- Living entity ---
 

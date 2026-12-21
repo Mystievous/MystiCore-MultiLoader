@@ -169,6 +169,26 @@ public class MinecraftEntityHelper implements IEntityHelper {
         ((Entity) nativeEntity).setInvisible(invisible);
     }
 
+    @Override
+    public void addTag(Object nativeEntity, String tag) {
+        ((Entity) nativeEntity).addTag(tag);
+    }
+
+    @Override
+    public void removeTag(Object nativeEntity, String tag) {
+        ((Entity) nativeEntity).removeTag(tag);
+    }
+
+    @Override
+    public boolean hasTag(Object nativeEntity, String tag) {
+        return ((Entity) nativeEntity).getTags().contains(tag);
+    }
+
+    @Override
+    public Set<String> getTags(Object nativeEntity) {
+        return Set.copyOf(((Entity) nativeEntity).getTags());
+    }
+
     // --- Living entity ---
 
     @Override
@@ -301,7 +321,11 @@ public class MinecraftEntityHelper implements IEntityHelper {
             case "right_leg" -> stand.getRightLegPose();
             default -> throw new IllegalArgumentException("Unknown pose part: " + part);
         };
-        return new float[]{pose.x(), pose.y(), pose.z()};
+        return new float[]{
+                pose.x(),
+                pose.y(),
+                pose.z()
+        };
     }
 
     @Override

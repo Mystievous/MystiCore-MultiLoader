@@ -4,6 +4,7 @@ import com.starseekstudios.mysticore.platform.Services;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
 
+import java.util.Set;
 import java.util.UUID;
 
 public class EntityWrapper {
@@ -67,6 +68,22 @@ public class EntityWrapper {
 
     public void setInvisible(boolean invisible) {
         Services.ENTITY.setEntityInvisible(nativeEntity, invisible);
+    }
+
+    public void addTag(String tag) {
+        Services.ENTITY.addTag(nativeEntity, tag);
+    }
+
+    public void removeTag(String tag) {
+        Services.ENTITY.removeTag(nativeEntity, tag);
+    }
+
+    public boolean hasTag(String tag) {
+        return Services.ENTITY.hasTag(nativeEntity, tag);
+    }
+
+    public Set<String> getTags() {
+        return Services.ENTITY.getTags(nativeEntity);
     }
 
     @SuppressWarnings("unchecked")

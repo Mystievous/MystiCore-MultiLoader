@@ -35,6 +35,7 @@ import org.bukkit.util.EulerAngle;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Set;
 import java.util.UUID;
 
 public class PaperEntityHelper implements IEntityHelper {
@@ -150,6 +151,26 @@ public class PaperEntityHelper implements IEntityHelper {
     @Override
     public void setEntityInvisible(Object nativeEntity, boolean invisible) {
         ((Entity) nativeEntity).setInvisible(invisible);
+    }
+
+    @Override
+    public void addTag(Object nativeEntity, String tag) {
+        ((Entity) nativeEntity).addScoreboardTag(tag);
+    }
+
+    @Override
+    public void removeTag(Object nativeEntity, String tag) {
+        ((Entity) nativeEntity).removeScoreboardTag(tag);
+    }
+
+    @Override
+    public boolean hasTag(Object nativeEntity, String tag) {
+        return ((Entity) nativeEntity).getScoreboardTags().contains(tag);
+    }
+
+    @Override
+    public Set<String> getTags(Object nativeEntity) {
+        return Set.copyOf(((Entity) nativeEntity).getScoreboardTags());
     }
 
     // --- Living entity ---
@@ -282,8 +303,11 @@ public class PaperEntityHelper implements IEntityHelper {
             case "right_leg" -> stand.getRightLegPose();
             default -> throw new IllegalArgumentException("Unknown pose part: " + part);
         };
-        return new float[]{(float) Math.toDegrees(angle.getX()), (float) Math.toDegrees(angle.getY()),
-                (float) Math.toDegrees(angle.getZ())};
+        return new float[]{
+                (float) Math.toDegrees(angle.getX()),
+                (float) Math.toDegrees(angle.getY()),
+                (float) Math.toDegrees(angle.getZ())
+        };
     }
 
     @Override
