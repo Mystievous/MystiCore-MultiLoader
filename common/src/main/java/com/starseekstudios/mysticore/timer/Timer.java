@@ -23,11 +23,25 @@ public abstract class Timer {
         ENDED
     }
 
+    /**
+     * Notified when a timer's state changes, e.g. paused to running. Changes are seen on the next tick, so a pause and
+     * resume within the same tick is not caught. Registry with {@link #onStateChange(Timer, StateListener)}.
+     */
+    @FunctionalInterface
+    public interface StateListener {
+        void onStateChange(Timer timer, State from, State to);
+    }
+
     private final Key key;
 
     private final Map<Key, Action> actions = new LinkedHashMap<>();
     /** timeLeft at the last tick. Null while ended, so actions don't fire again. */
     private @Nullable Duration previousTimeLeft;
+
+    private final Map<Key, StateListener> stateListeners = new LinkedHashMap<>();
+    private final Map<Key, Consumer<Timer>> tickListeners = new LinkedHashMap<>();
+    /** State at the last tick. Null until the first tick. */
+    private @Nullable State lastState;
 
     private record Action(Duration offset, boolean fromStart, Consumer<Timer> run) {
         Duration threshold(Duration total) {
@@ -74,6 +88,36 @@ public abstract class Timer {
         return actions.remove(key) != null;
     }
 
+    // --- Listeners ---
+
+    /** Runs when the state changes, seen at most one tick late. Replaces any state listener with the same key. */
+    public final void onStateChange(Key key, StateListener listener) {
+        stateListeners.put(key, listener);
+    }
+
+    /** Runs once, the next time the timer goes from paused to running, then removes itself. */
+    public final void onceResumed(Key key, Consumer<Timer> listener) {
+        onStateChange(key, (timer, from, to) -> {
+            if (from == State.PAUSED && to == State.RUNNING) {
+                removeStateListener(key);
+                listener.accept(timer);
+            }
+        });
+    }
+
+    /** Runs once each time the timer ticks. Replaces any tick listener with the same key. */
+    public final void onTick(Key key, Consumer<Timer> listener) {
+        tickListeners.put(key, listener);
+    }
+
+    public final boolean removeStateListener(Key key) {
+        return stateListeners.remove(key) != null;
+    }
+
+    public final boolean removeTickListener(Key key) {
+        return tickListeners.remove(key) != null;
+    }
+
     // --- Subclass Utils ---
 
     /**
@@ -84,16 +128,41 @@ public abstract class Timer {
         previousTimeLeft = state() == State.ENDED ? null : timeLeft();
     }
 
-    /** Allows a subclass to update its own state each tick, before actions run. */
-    protected void onTick() {}
+    /** Allows a subclass to update its own state each tick, before actions and listeners run. */
+    protected void updateState() {}
 
     // --- Ticks ---
 
     /** Called by {@link Timers} every tick. */
     final void tick() {
-        onTick();
+        updateState();
         runActions();
-        // TODO: listeners, boss bar
+        fireStateChange();
+        for (Consumer<Timer> listener : List.copyOf(tickListeners.values())) {
+            safely("tick listener", () -> listener.accept(this));
+        }
+        // TODO: boss bar
+    }
+
+    private void fireStateChange() {
+        State now = state();
+        State before = lastState;
+        lastState = now;
+        if (before == null || before == now) {
+            return;
+        }
+        for (StateListener listener : List.copyOf(stateListeners.values())) {
+            safely("state listener", () -> listener.onStateChange(this, before, now));
+        }
+    }
+
+    /** Runs timer callbacks so that one throwing is just logged without stopping the rest. */
+    private void safely(String what, Runnable callback) {
+        try {
+            callback.run();
+        } catch (RuntimeException e) {
+            Constants.LOG.error("A {} on timer {} failed", what, key, e);
+        }
     }
 
     private void runActions() {
@@ -116,11 +185,7 @@ public abstract class Timer {
                 .sorted(Comparator.comparing((Action action) -> action.threshold(total)).reversed())
                 .toList();
         for (Action action : due) {
-            try {
-                action.run().accept(this);
-            } catch (RuntimeException e) {
-                Constants.LOG.error("A timer action on {} failed", key, e);
-            }
+            safely("action", () -> action.run.accept(this));
         }
 
     }

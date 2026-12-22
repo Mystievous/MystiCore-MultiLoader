@@ -91,7 +91,7 @@ public class CountdownTimer extends Timer {
     }
 
     @Override
-    protected void onTick() {
+    protected void updateState() {
         if (state == State.RUNNING && timeLeft().isZero()) {
             pausedTimeLeft = Duration.ZERO;
             state = State.ENDED;
