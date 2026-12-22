@@ -7,6 +7,7 @@ public enum ClickType {
     SHIFT_RIGHT,
     MIDDLE,
     NUMBER_KEY,
+    SWAP_OFFHAND,
     DOUBLE_CLICK,
     DROP,
     OTHER

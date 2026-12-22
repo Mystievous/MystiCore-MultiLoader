@@ -88,7 +88,8 @@ public class MinecraftInventoryHelper implements IInventoryHelper {
                 case PICKUP -> button == 0 ? ClickType.LEFT : ClickType.RIGHT;
                 case QUICK_MOVE -> button == 0 ? ClickType.SHIFT_LEFT : ClickType.SHIFT_RIGHT;
                 case CLONE -> ClickType.MIDDLE;
-                case SWAP -> ClickType.NUMBER_KEY;
+                // Sends 40 for offhand swap, otherwise 0-8 for the hotbar
+                case SWAP -> button == 40 ? ClickType.SWAP_OFFHAND : ClickType.NUMBER_KEY;
                 case THROW -> ClickType.DROP;
                 case PICKUP_ALL -> ClickType.DOUBLE_CLICK;
                 default -> ClickType.OTHER;
