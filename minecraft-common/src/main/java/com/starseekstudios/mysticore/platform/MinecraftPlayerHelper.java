@@ -28,11 +28,13 @@ import net.minecraft.world.inventory.SmithingMenu;
 import net.minecraft.world.inventory.StonecutterMenu;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.storage.LevelData;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.Optional;
 import java.util.UUID;
 
 import static com.starseekstudios.mysticore.text.Serialize.toAdventure;
+import static com.starseekstudios.mysticore.text.Serialize.toMC;
 
 public class MinecraftPlayerHelper implements IPlayerHelper {
 
@@ -145,6 +147,11 @@ public class MinecraftPlayerHelper implements IPlayerHelper {
     public void setGameMode(Object nativePlayer, GameMode mode) {
         ServerPlayer player = (ServerPlayer) nativePlayer;
         player.setGameMode(MinecraftConversions.toGameType(mode));
+    }
+
+    @Override
+    public void kick(Object nativePlayer, @Nullable Component message) {
+        ((ServerPlayer) nativePlayer).connection.disconnect(toMC(message));
     }
 
     @Override
