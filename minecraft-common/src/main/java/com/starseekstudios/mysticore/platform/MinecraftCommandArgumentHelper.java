@@ -1,6 +1,5 @@
 package com.starseekstudios.mysticore.platform;
 
-import com.mojang.authlib.GameProfile;
 import com.mojang.brigadier.arguments.ArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
@@ -147,7 +146,7 @@ public class MinecraftCommandArgumentHelper implements ICommandArgumentHelper {
         return GameProfileArgument.getGameProfiles(vanilla(ctx), name).stream().map(entry -> {
             var player = server.getPlayerList().getPlayer(entry.id());
             if (player == null) {
-                return OfflinePlayerWrapper.of(new GameProfile(entry.id(), entry.name()));
+                return OfflinePlayerWrapper.of(entry.id(), entry.name());
             }
             return PlayerWrapper.of(player);
         }).toList();

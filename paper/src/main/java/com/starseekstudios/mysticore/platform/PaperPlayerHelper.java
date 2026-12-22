@@ -1,6 +1,5 @@
 package com.starseekstudios.mysticore.platform;
 
-import com.destroystokyo.paper.profile.PlayerProfile;
 import com.starseekstudios.mysticore.platform.services.GameMode;
 import com.starseekstudios.mysticore.platform.services.IPlayerHelper;
 import com.starseekstudios.mysticore.platform.util.EntityWrapper;
@@ -15,7 +14,6 @@ import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.NamespacedKey;
-import org.bukkit.OfflinePlayer;
 import org.bukkit.World;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
@@ -46,24 +44,12 @@ public class PaperPlayerHelper implements IPlayerHelper {
 
     @Override
     public Component getName(Object nativePlayer) {
-        if (nativePlayer instanceof Player player) {
-            return player.displayName();
-        }
-        if (nativePlayer instanceof PlayerProfile profile) {
-            return Component.text(profile.getName() != null ? profile.getName() : "Unknown");
-        }
-        OfflinePlayer offlinePlayer = (OfflinePlayer) nativePlayer;
-        String name = offlinePlayer.getName();
-        return Component.text(name != null ? name : "Unknown");
+        return ((Player) nativePlayer).displayName();
     }
 
     @Override
     public UUID getUUID(Object nativePlayer) {
-        if (nativePlayer instanceof PlayerProfile profile) {
-            return profile.getId();
-        }
-        OfflinePlayer offlinePlayer = (OfflinePlayer) nativePlayer;
-        return offlinePlayer.getUniqueId();
+        return ((Player) nativePlayer).getUniqueId();
     }
 
     @Override
@@ -155,14 +141,6 @@ public class PaperPlayerHelper implements IPlayerHelper {
 
     @Override
     public String getNameString(Object nativePlayer) {
-        if (nativePlayer instanceof Player player) {
-            return player.getName();
-        }
-        if (nativePlayer instanceof PlayerProfile profile) {
-            return profile.getName() != null ? profile.getName() : "Unknown";
-        }
-        OfflinePlayer offlinePlayer = (OfflinePlayer) nativePlayer;
-        String name = offlinePlayer.getName();
-        return name != null ? name : "Unknown";
+        return ((Player) nativePlayer).getName();
     }
 }

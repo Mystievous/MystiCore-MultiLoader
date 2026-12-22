@@ -71,7 +71,7 @@ public class MinecraftServerHelper implements IServerHelper {
                     if (onlinePlayer.isPresent()) {
                         return onlinePlayer.get();
                     }
-                    return OfflinePlayerWrapper.of(entry.getUser());
+                    return OfflinePlayerWrapper.of(user.id(), user.name());
                 })
                 .toList();
     }
