@@ -90,6 +90,11 @@ public class PlayerWrapper extends LivingEntityWrapper implements IPlayerIdentit
         Services.PLAYER.setGameMode(nativeEntity, mode);
     }
 
+    // --- Kick ---
+    public void kick(Component message) {
+        Services.PLAYER.kick(nativeEntity, message);
+    }
+
     // --- Respawn location ---
 
     public Optional<LocationWrapper> getRespawnLocation() {

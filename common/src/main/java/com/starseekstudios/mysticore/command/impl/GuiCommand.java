@@ -235,6 +235,16 @@ public class GuiCommand implements SimpleCommand {
                 })
         );
 
+        // Kick
+        frame.putWidget(
+                1,
+                new Vector2i(2, 0),
+                new ItemWidget(makeButton(Key.key("skeleton_skull"), "Kick Self")).setClickAction(ctx -> {
+                    PlayerWrapper player = ctx.player();
+                    player.kick(Component.text("L bozo."));
+                })
+        );
+
         // Give Weapons
         frame.putWidget(
                 1,

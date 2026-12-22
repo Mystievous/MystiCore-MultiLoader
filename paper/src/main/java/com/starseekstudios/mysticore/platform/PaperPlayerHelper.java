@@ -19,6 +19,7 @@ import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.MenuType;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.Optional;
 import java.util.UUID;
@@ -83,6 +84,11 @@ public class PaperPlayerHelper implements IPlayerHelper {
     public void setGameMode(Object nativePlayer, GameMode mode) {
         Player player = (Player) nativePlayer;
         player.setGameMode(PaperConversions.toBukkitGameMode(mode));
+    }
+
+    @Override
+    public void kick(Object nativePlayer, @Nullable Component message) {
+        ((Player) nativePlayer).kick(message);
     }
 
     @Override
