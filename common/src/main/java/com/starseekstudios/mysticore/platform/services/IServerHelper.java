@@ -32,6 +32,9 @@ public interface IServerHelper {
 
     void setWhitelistEnabled(boolean enabled);
 
+    /** Gets all players in the whitelist. */
+    Collection<IPlayerIdentity> getWhitelist();
+
     /** Checks if a player is whitelisted. */
     boolean isWhitelisted(IPlayerIdentity player);
 

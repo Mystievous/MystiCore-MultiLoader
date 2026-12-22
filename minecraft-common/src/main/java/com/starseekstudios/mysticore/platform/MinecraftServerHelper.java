@@ -3,6 +3,7 @@ package com.starseekstudios.mysticore.platform;
 import com.starseekstudios.mysticore.MysticoreMinecraft;
 import com.starseekstudios.mysticore.platform.services.IServerHelper;
 import com.starseekstudios.mysticore.platform.util.IPlayerIdentity;
+import com.starseekstudios.mysticore.platform.util.OfflinePlayerWrapper;
 import com.starseekstudios.mysticore.platform.util.PlayerWrapper;
 import net.minecraft.server.players.NameAndId;
 import net.minecraft.server.players.UserWhiteListEntry;
@@ -12,6 +13,10 @@ import java.util.Optional;
 import java.util.UUID;
 
 public class MinecraftServerHelper implements IServerHelper {
+
+    private static NameAndId toNameAndId(IPlayerIdentity player) {
+        return new NameAndId(player.getUUID(), player.getNameString());
+    }
 
     @Override
     public Collection<PlayerWrapper> getOnlinePlayers() {
@@ -43,10 +48,6 @@ public class MinecraftServerHelper implements IServerHelper {
         return MysticoreMinecraft.getOnlinePlayerByName(name);
     }
 
-    private static NameAndId toNameAndId(IPlayerIdentity player) {
-        return new NameAndId(player.getUUID(), player.getNameString());
-    }
-
     @Override
     public boolean isWhitelistEnabled() {
         return MysticoreMinecraft.getServer().isUsingWhitelist();
@@ -55,6 +56,24 @@ public class MinecraftServerHelper implements IServerHelper {
     @Override
     public void setWhitelistEnabled(boolean enabled) {
         MysticoreMinecraft.getServer().setUsingWhitelist(enabled);
+    }
+
+    @Override
+    public Collection<IPlayerIdentity> getWhitelist() {
+        return MysticoreMinecraft.getServer()
+                .getPlayerList()
+                .getWhiteList()
+                .getEntries()
+                .stream()
+                .map(entry -> {
+                    var user = entry.getUser();
+                    var onlinePlayer = getOnlinePlayer(user.id());
+                    if (onlinePlayer.isPresent()) {
+                        return onlinePlayer.get();
+                    }
+                    return OfflinePlayerWrapper.of(entry.getUser());
+                })
+                .toList();
     }
 
     @Override
