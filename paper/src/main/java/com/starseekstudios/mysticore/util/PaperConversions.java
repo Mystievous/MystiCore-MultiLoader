@@ -1,13 +1,20 @@
 package com.starseekstudios.mysticore.util;
 
 import com.starseekstudios.mysticore.platform.services.GameMode;
+import com.starseekstudios.mysticore.platform.util.OfflinePlayerWrapper;
 import net.kyori.adventure.key.Key;
 import org.bukkit.NamespacedKey;
+import org.bukkit.OfflinePlayer;
 
 /** Conversions between Paper/Bukkit types and the ones usable in {@code common} code */
 public final class PaperConversions {
 
     private PaperConversions() {}
+
+    public static OfflinePlayerWrapper toOfflinePlayerWrapper(OfflinePlayer player) {
+        String name = player.getName();
+        return OfflinePlayerWrapper.of(player.getUniqueId(), name != null ? name : "Unknown");
+    }
 
     public static NamespacedKey toNamespacedKey(Key key) {
         return new NamespacedKey(key.namespace(), key.value());

@@ -2,8 +2,8 @@ package com.starseekstudios.mysticore.platform;
 
 import com.starseekstudios.mysticore.platform.services.IServerHelper;
 import com.starseekstudios.mysticore.platform.util.IPlayerIdentity;
-import com.starseekstudios.mysticore.platform.util.OfflinePlayerWrapper;
 import com.starseekstudios.mysticore.platform.util.PlayerWrapper;
+import com.starseekstudios.mysticore.util.PaperConversions;
 import org.bukkit.Bukkit;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.entity.Player;
@@ -26,7 +26,7 @@ public class PaperServerHelper implements IServerHelper {
             if (offlinePlayer instanceof Player online) {
                 return PlayerWrapper.of(online);
             }
-            return OfflinePlayerWrapper.of(offlinePlayer);
+            return PaperConversions.toOfflinePlayerWrapper(offlinePlayer);
         }).toList();
     }
 
@@ -40,7 +40,7 @@ public class PaperServerHelper implements IServerHelper {
         var profile = Bukkit.createProfile(uuid);
         if (profile.complete()) {
             OfflinePlayer offlinePlayer = Bukkit.getOfflinePlayer(uuid);
-            return Optional.of(OfflinePlayerWrapper.of(offlinePlayer));
+            return Optional.of(PaperConversions.toOfflinePlayerWrapper(offlinePlayer));
         }
 
         return Optional.empty();
@@ -55,12 +55,12 @@ public class PaperServerHelper implements IServerHelper {
 
         OfflinePlayer offlinePlayer = Bukkit.getOfflinePlayer(name);
         if (offlinePlayer.hasPlayedBefore() || offlinePlayer.isOnline()) {
-            return Optional.of(OfflinePlayerWrapper.of(offlinePlayer));
+            return Optional.of(PaperConversions.toOfflinePlayerWrapper(offlinePlayer));
         }
 
         var profile = Bukkit.createProfile(name);
         if (profile.complete() && profile.getId() != null) {
-            return Optional.of(OfflinePlayerWrapper.of(Bukkit.getOfflinePlayer(profile.getId())));
+            return Optional.of(PaperConversions.toOfflinePlayerWrapper(Bukkit.getOfflinePlayer(profile.getId())));
         }
 
         return Optional.empty();
@@ -84,7 +84,9 @@ public class PaperServerHelper implements IServerHelper {
                 .stream()
                 .map(offlinePlayer -> {
                     var player = offlinePlayer.getPlayer();
-                    return player != null ? PlayerWrapper.of(player) : OfflinePlayerWrapper.of(offlinePlayer);
+                    return player != null
+                            ? PlayerWrapper.of(player)
+                            : PaperConversions.toOfflinePlayerWrapper(offlinePlayer);
                 })
                 .toList();
     }

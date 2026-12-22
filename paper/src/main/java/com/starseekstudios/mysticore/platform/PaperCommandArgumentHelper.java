@@ -148,7 +148,7 @@ public class PaperCommandArgumentHelper implements ICommandArgumentHelper {
         return resolver.resolve(source(ctx)).stream().map(entry -> {
             var player = Bukkit.getPlayer(entry.getId());
             if (player == null) {
-                return OfflinePlayerWrapper.of(entry);
+                return OfflinePlayerWrapper.of(entry.getId(), entry.getName());
             }
             return PlayerWrapper.of(player);
         }).toList();

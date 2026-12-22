@@ -1,34 +1,36 @@
 package com.starseekstudios.mysticore.platform.util;
 
-import com.starseekstudios.mysticore.platform.Services;
 import net.kyori.adventure.text.Component;
 
 import java.util.UUID;
 
 public class OfflinePlayerWrapper implements IPlayerIdentity {
 
-    private final Object nativeOfflinePlayer;
+    private final UUID uuid;
+    private final String name;
 
-    private OfflinePlayerWrapper(Object nativeOfflinePlayer) {
-        this.nativeOfflinePlayer = nativeOfflinePlayer;
+    private OfflinePlayerWrapper(UUID uuid, String name) {
+        this.uuid = uuid;
+        this.name = name;
     }
 
-    public static OfflinePlayerWrapper of(Object nativeOfflinePlayer) {
-        return new OfflinePlayerWrapper(nativeOfflinePlayer);
+    public static OfflinePlayerWrapper of(UUID uuid, String name) {
+        return new OfflinePlayerWrapper(uuid, name);
     }
 
     @Override
     public UUID getUUID() {
-        return Services.PLAYER.getUUID(nativeOfflinePlayer);
+        return uuid;
     }
 
     @Override
     public Component getName() {
-        return Services.PLAYER.getName(nativeOfflinePlayer);
+        return Component.text(name);
     }
 
-    @SuppressWarnings("unchecked")
-    public <T> T getNative() {
-        return (T) nativeOfflinePlayer;
+    @Override
+    public String getNameString() {
+        return name;
     }
+
 }

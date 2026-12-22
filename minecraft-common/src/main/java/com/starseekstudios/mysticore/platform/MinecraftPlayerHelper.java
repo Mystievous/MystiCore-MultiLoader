@@ -1,6 +1,5 @@
 package com.starseekstudios.mysticore.platform;
 
-import com.mojang.authlib.GameProfile;
 import com.starseekstudios.mysticore.platform.services.GameMode;
 import com.starseekstudios.mysticore.platform.services.IPlayerHelper;
 import com.starseekstudios.mysticore.platform.util.EntityWrapper;
@@ -17,7 +16,6 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.server.players.NameAndId;
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.inventory.AnvilMenu;
 import net.minecraft.world.inventory.CartographyTableMenu;
@@ -58,24 +56,12 @@ public class MinecraftPlayerHelper implements IPlayerHelper {
 
     @Override
     public Component getName(Object nativePlayer) {
-        if (nativePlayer instanceof GameProfile profile) {
-            return Component.text(profile.name());
-        }
-        if (nativePlayer instanceof NameAndId nameAndId) {
-            return Component.text(nameAndId.name());
-        }
         ServerPlayer player = (ServerPlayer) nativePlayer;
         return toAdventure(player.getDisplayName());
     }
 
     @Override
     public UUID getUUID(Object nativePlayer) {
-        if (nativePlayer instanceof GameProfile profile) {
-            return profile.id();
-        }
-        if (nativePlayer instanceof NameAndId nameAndId) {
-            return nameAndId.id();
-        }
         ServerPlayer player = (ServerPlayer) nativePlayer;
         return player.getUUID();
     }
@@ -216,12 +202,6 @@ public class MinecraftPlayerHelper implements IPlayerHelper {
 
     @Override
     public String getNameString(Object nativePlayer) {
-        if (nativePlayer instanceof GameProfile profile) {
-            return profile.name();
-        }
-        if (nativePlayer instanceof NameAndId nameAndId) {
-            return nameAndId.name();
-        }
         ServerPlayer player = (ServerPlayer) nativePlayer;
         return player.getGameProfile().name();
     }
