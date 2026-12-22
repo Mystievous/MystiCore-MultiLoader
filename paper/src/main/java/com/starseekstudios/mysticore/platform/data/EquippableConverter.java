@@ -4,11 +4,15 @@ import com.starseekstudios.mysticore.platform.services.item.data.AllowedEntities
 import com.starseekstudios.mysticore.platform.services.item.data.DataConverter;
 import com.starseekstudios.mysticore.platform.services.item.data.EquippableData;
 import io.papermc.paper.datacomponent.item.Equippable;
+import io.papermc.paper.registry.RegistryAccess;
 import io.papermc.paper.registry.RegistryKey;
 import io.papermc.paper.registry.TypedKey;
 import io.papermc.paper.registry.set.RegistryKeySet;
 import io.papermc.paper.registry.set.RegistrySet;
+import io.papermc.paper.registry.tag.Tag;
+import io.papermc.paper.registry.tag.TagKey;
 import net.kyori.adventure.key.Key;
+import org.bukkit.Registry;
 import org.bukkit.entity.EntityType;
 
 import java.util.List;
@@ -62,8 +66,9 @@ public class EquippableConverter implements DataConverter<EquippableData, Equipp
         if (data.allowedEntities() != null) {
             switch (data.allowedEntities()) {
                 case AllowedEntities.Tag tag -> {
-                    TypedKey<EntityType> tagKey = TypedKey.create(RegistryKey.ENTITY_TYPE, tag.tagKey());
-                    builder.allowedEntities(RegistrySet.keySet(RegistryKey.ENTITY_TYPE, tagKey));
+                    Registry<EntityType> registry = RegistryAccess.registryAccess()
+                            .getRegistry(RegistryKey.ENTITY_TYPE);
+                    builder.allowedEntities(registry.getTag(TagKey.create(RegistryKey.ENTITY_TYPE, tag.tagKey())));
                 }
                 case AllowedEntities.EntityList entityList -> {
                     @SuppressWarnings("unchecked")
@@ -95,7 +100,9 @@ public class EquippableConverter implements DataConverter<EquippableData, Equipp
 
         AllowedEntities allowedEntities = null;
         RegistryKeySet<EntityType> entities = nativeValue.allowedEntities();
-        if (entities != null) {
+        if (entities instanceof Tag<EntityType> tag) {
+            allowedEntities = new AllowedEntities.Tag(tag.tagKey().key());
+        } else if (entities != null) {
             List<Key> entityKeys = entities.values().stream().map(TypedKey::key).toList();
             allowedEntities = new AllowedEntities.EntityList(entityKeys);
         }

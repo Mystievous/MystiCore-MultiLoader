@@ -15,12 +15,25 @@ import com.starseekstudios.mysticore.platform.services.CollisionRule;
 import com.starseekstudios.mysticore.platform.services.GameMode;
 import com.starseekstudios.mysticore.platform.services.Visibility;
 import com.starseekstudios.mysticore.platform.services.item.ItemDataType;
+import com.starseekstudios.mysticore.platform.services.item.data.AllowedEntities;
 import com.starseekstudios.mysticore.platform.services.item.data.AttributeModifierData;
 import com.starseekstudios.mysticore.platform.services.item.data.AttributeOperation;
 import com.starseekstudios.mysticore.platform.services.item.data.EquipmentSlot;
 import com.starseekstudios.mysticore.platform.services.item.data.EquipmentSlotGroup;
+import com.starseekstudios.mysticore.platform.services.item.data.EquippableData;
 import com.starseekstudios.mysticore.platform.services.item.data.PotionData;
-import com.starseekstudios.mysticore.platform.util.*;
+import com.starseekstudios.mysticore.platform.util.ArmorStandWrapper;
+import com.starseekstudios.mysticore.platform.util.BlockDisplayWrapper;
+import com.starseekstudios.mysticore.platform.util.EntityWrapper;
+import com.starseekstudios.mysticore.platform.util.ItemDisplayWrapper;
+import com.starseekstudios.mysticore.platform.util.ItemEntityWrapper;
+import com.starseekstudios.mysticore.platform.util.ItemStackWrapper;
+import com.starseekstudios.mysticore.platform.util.LocationWrapper;
+import com.starseekstudios.mysticore.platform.util.MannequinWrapper;
+import com.starseekstudios.mysticore.platform.util.PlayerWrapper;
+import com.starseekstudios.mysticore.platform.util.ScheduledTask;
+import com.starseekstudios.mysticore.platform.util.TeamWrapper;
+import com.starseekstudios.mysticore.platform.util.TextDisplayWrapper;
 import com.starseekstudios.mysticore.text.Color;
 import com.starseekstudios.mysticore.text.TextUtil;
 import net.kyori.adventure.key.Key;
@@ -670,6 +683,19 @@ public class GuiCommand implements SimpleCommand {
                     helmet.setDisplayName(
                             Component.text("Eternal Helm", TextColor.color(0xAA00AA))
                                     .decoration(net.kyori.adventure.text.format.TextDecoration.ITALIC, false)
+                    );
+                    helmet.set(
+                            ItemDataType.EQUIPPABLE,
+                            new EquippableData(
+                                    EquipmentSlot.HEAD,
+                                    Key.key("minecraft:item.armor.equip_generic"),
+                                    null,
+                                    null,
+                                    new AllowedEntities.Tag(Key.key("minecraft:skeletons")),
+                                    true,
+                                    true,
+                                    false
+                            )
                     );
                     player.giveItemStack(helmet);
                     player.toAudience().sendMessage(TextUtil.formatText("Received unbreakable helmet!"));
