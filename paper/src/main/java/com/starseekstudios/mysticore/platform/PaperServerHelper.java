@@ -79,6 +79,17 @@ public class PaperServerHelper implements IServerHelper {
     }
 
     @Override
+    public Collection<IPlayerIdentity> getWhitelist() {
+        return Bukkit.getWhitelistedPlayers()
+                .stream()
+                .map(offlinePlayer -> {
+                    var player = offlinePlayer.getPlayer();
+                    return player != null ? PlayerWrapper.of(player) : OfflinePlayerWrapper.of(offlinePlayer);
+                })
+                .toList();
+    }
+
+    @Override
     public boolean isWhitelistEnabled() {
         return Bukkit.hasWhitelist();
     }

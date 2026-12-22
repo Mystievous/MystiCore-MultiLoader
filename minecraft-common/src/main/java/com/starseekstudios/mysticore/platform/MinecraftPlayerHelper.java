@@ -17,8 +17,17 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.players.NameAndId;
 import net.minecraft.world.SimpleMenuProvider;
-import net.minecraft.world.inventory.*;
+import net.minecraft.world.inventory.AnvilMenu;
+import net.minecraft.world.inventory.CartographyTableMenu;
+import net.minecraft.world.inventory.ChestMenu;
+import net.minecraft.world.inventory.CraftingMenu;
+import net.minecraft.world.inventory.EnchantmentMenu;
+import net.minecraft.world.inventory.GrindstoneMenu;
+import net.minecraft.world.inventory.LoomMenu;
+import net.minecraft.world.inventory.SmithingMenu;
+import net.minecraft.world.inventory.StonecutterMenu;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.storage.LevelData;
 
@@ -52,6 +61,9 @@ public class MinecraftPlayerHelper implements IPlayerHelper {
         if (nativePlayer instanceof GameProfile profile) {
             return Component.text(profile.name());
         }
+        if (nativePlayer instanceof NameAndId nameAndId) {
+            return Component.text(nameAndId.name());
+        }
         ServerPlayer player = (ServerPlayer) nativePlayer;
         return toAdventure(player.getDisplayName());
     }
@@ -60,6 +72,9 @@ public class MinecraftPlayerHelper implements IPlayerHelper {
     public UUID getUUID(Object nativePlayer) {
         if (nativePlayer instanceof GameProfile profile) {
             return profile.id();
+        }
+        if (nativePlayer instanceof NameAndId nameAndId) {
+            return nameAndId.id();
         }
         ServerPlayer player = (ServerPlayer) nativePlayer;
         return player.getUUID();
@@ -203,6 +218,9 @@ public class MinecraftPlayerHelper implements IPlayerHelper {
     public String getNameString(Object nativePlayer) {
         if (nativePlayer instanceof GameProfile profile) {
             return profile.name();
+        }
+        if (nativePlayer instanceof NameAndId nameAndId) {
+            return nameAndId.name();
         }
         ServerPlayer player = (ServerPlayer) nativePlayer;
         return player.getGameProfile().name();
