@@ -23,6 +23,7 @@ import org.bukkit.OfflinePlayer;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.ItemType;
 import org.bukkit.persistence.PersistentDataType;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -32,6 +33,19 @@ import java.util.function.Function;
 
 @SuppressWarnings("UnstableApiUsage")
 public class PaperItemStackHelper implements IItemStackHelper {
+
+    // -- Helpers --
+
+    private static TooltipDisplay.Builder copyOf(@Nullable TooltipDisplay tooltip) {
+        var builder = TooltipDisplay.tooltipDisplay();
+        if (tooltip != null) {
+            builder
+                    .splitLines(tooltip.splitLines())
+                    .hideTooltip(tooltip.hideTooltip())
+                    .hiddenComponents(tooltip.hiddenComponents());
+        }
+        return builder;
+    }
 
     // -- Binding registry --
 
@@ -170,26 +184,17 @@ public class PaperItemStackHelper implements IItemStackHelper {
         ItemStack itemStack = (ItemStack) stack;
         var componentType = resolveNativeType(type);
         if (componentType == null) return;
-        var tooltip = itemStack.getData(DataComponentTypes.TOOLTIP_DISPLAY);
-        var tooltipBuilder = TooltipDisplay.tooltipDisplay();
-        if (tooltip != null) {
-            tooltipBuilder.hideTooltip(tooltip.hideTooltip());
-            tooltipBuilder.hiddenComponents(tooltip.hiddenComponents());
-        }
-        tooltipBuilder.addHiddenComponents(componentType);
-        itemStack.setData(DataComponentTypes.TOOLTIP_DISPLAY, tooltipBuilder);
+        var tooltip = copyOf(itemStack.getData(DataComponentTypes.TOOLTIP_DISPLAY))
+                .addHiddenComponents(componentType);
+        itemStack.setData(DataComponentTypes.TOOLTIP_DISPLAY, tooltip);
     }
 
     @Override
     public void hideTooltip(Object stack) {
         ItemStack itemStack = (ItemStack) stack;
-        var tooltip = itemStack.getData(DataComponentTypes.TOOLTIP_DISPLAY);
-        var tooltipBuilder = TooltipDisplay.tooltipDisplay();
-        if (tooltip != null) {
-            tooltipBuilder.hiddenComponents(tooltip.hiddenComponents());
-        }
-        tooltipBuilder.hideTooltip(true);
-        itemStack.setData(DataComponentTypes.TOOLTIP_DISPLAY, tooltipBuilder);
+        var tooltip = copyOf(itemStack.getData(DataComponentTypes.TOOLTIP_DISPLAY))
+                .hideTooltip(true);
+        itemStack.setData(DataComponentTypes.TOOLTIP_DISPLAY, tooltip);
     }
 
     private DataComponentType resolveNativeType(ItemDataType<?> type) {
