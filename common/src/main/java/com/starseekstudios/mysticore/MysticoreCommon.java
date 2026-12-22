@@ -17,6 +17,7 @@ import com.starseekstudios.mysticore.resourcepack.ResourcePackSender;
 import com.starseekstudios.mysticore.resourcepack.ResourcePackServer;
 import com.starseekstudios.mysticore.resourcepack.ResourcePacks;
 import com.starseekstudios.mysticore.text.Palette;
+import com.starseekstudios.mysticore.timer.Timers;
 
 public class MysticoreCommon {
     public static void init() {
@@ -30,6 +31,8 @@ public class MysticoreCommon {
         MystiEvents.SERVER_STARTED.register(event -> ResourcePackServer.start());
         MystiEvents.SERVER_STOPPING.register(event -> ResourcePackServer.stop());
         MystiEvents.PLAYER_JOINED.register(ResourcePackSender::onJoin);
+
+        Timers.init();
 
         CommandRegistry.registerCommands(new MysticoreCommand());
 
