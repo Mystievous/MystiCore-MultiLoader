@@ -35,6 +35,10 @@ public final class Timers {
                 task = null;
             }
         });
+        MystiEvents.PLAYER_JOINED
+                .register(event -> TIMERS.values().forEach(timer -> timer.playerJoined(event.player())));
+        MystiEvents.PLAYER_LEAVING
+                .register(event -> TIMERS.values().forEach(timer -> timer.playerLeaving(event.player())));
     }
 
     public static CountdownTimer countdown(Key key, Duration duration) {
@@ -63,7 +67,10 @@ public final class Timers {
 
     /** Stops and forgets the timer. */
     public static void remove(Key key) {
-        TIMERS.remove(key);
+        Timer timer = TIMERS.remove(key);
+        if (timer != null) {
+            timer.hideFromAll();
+        }
     }
 
     private static void tickAll() {
