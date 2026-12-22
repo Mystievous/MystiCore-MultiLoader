@@ -44,6 +44,7 @@ public class DeadlineTimer extends Timer {
         }
         this.start = start;
         this.end = end;
+        timeJumped();
     }
 
     public Instant start() {

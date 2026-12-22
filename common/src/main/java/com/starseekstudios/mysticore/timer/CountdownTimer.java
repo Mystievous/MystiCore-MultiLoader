@@ -26,6 +26,7 @@ public class CountdownTimer extends Timer {
         this.duration = duration;
         this.pausedTimeLeft = duration;
         this.nanoClock = nanoClock;
+        timeJumped();
     }
 
     @Override
@@ -75,6 +76,7 @@ public class CountdownTimer extends Timer {
             // un-end ended timers.
             state = State.PAUSED;
         }
+        timeJumped();
     }
 
     public void setDuration(Duration duration) {

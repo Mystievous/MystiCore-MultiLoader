@@ -1,5 +1,6 @@
 package com.starseekstudios.mysticore.timer;
 
+import com.starseekstudios.mysticore.Constants;
 import com.starseekstudios.mysticore.event.MystiEvents;
 import com.starseekstudios.mysticore.platform.Services;
 import com.starseekstudios.mysticore.platform.util.ScheduledTask;
@@ -68,7 +69,11 @@ public final class Timers {
     private static void tickAll() {
         for (Timer timer : TIMERS.values().toArray(Timer[]::new)) {
             if (TIMERS.get(timer.key()) == timer) {
-                timer.tick();
+                try {
+                    timer.tick();
+                } catch (RuntimeException e) {
+                    Constants.LOG.error("Timer {} failed to tick", timer.key(), e);
+                }
             }
         }
     }
