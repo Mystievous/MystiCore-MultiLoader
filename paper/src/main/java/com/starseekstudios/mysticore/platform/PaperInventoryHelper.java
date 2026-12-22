@@ -98,6 +98,7 @@ public class PaperInventoryHelper implements IInventoryHelper {
                 case SHIFT_RIGHT -> ClickType.SHIFT_RIGHT;
                 case MIDDLE -> ClickType.MIDDLE;
                 case NUMBER_KEY -> ClickType.NUMBER_KEY;
+                case SWAP_OFFHAND -> ClickType.SWAP_OFFHAND;
                 case DOUBLE_CLICK -> ClickType.DOUBLE_CLICK;
                 case DROP, CONTROL_DROP -> ClickType.DROP;
                 default -> ClickType.OTHER;
