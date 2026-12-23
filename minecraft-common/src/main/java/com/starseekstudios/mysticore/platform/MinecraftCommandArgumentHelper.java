@@ -7,6 +7,7 @@ import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.mojang.brigadier.suggestion.SuggestionProvider;
 import com.starseekstudios.mysticore.MysticoreMinecraft;
 import com.starseekstudios.mysticore.platform.services.GameMode;
 import com.starseekstudios.mysticore.platform.services.ICommandArgumentHelper;
@@ -32,6 +33,11 @@ import java.util.Collection;
 import java.util.UUID;
 
 public class MinecraftCommandArgumentHelper implements ICommandArgumentHelper {
+
+    @Override
+    public <S> SuggestionProvider<S> suggestions(SuggestionProvider<S> provider) {
+        return provider;
+    }
 
     /** Fabric/NeoForge always has CommandSourceStack as the command source */
     @SuppressWarnings("unchecked")

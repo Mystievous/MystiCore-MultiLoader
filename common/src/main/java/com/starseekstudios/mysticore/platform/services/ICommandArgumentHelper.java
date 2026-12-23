@@ -3,6 +3,7 @@ package com.starseekstudios.mysticore.platform.services;
 import com.mojang.brigadier.arguments.ArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.mojang.brigadier.suggestion.SuggestionProvider;
 import com.starseekstudios.mysticore.platform.util.EntityWrapper;
 import com.starseekstudios.mysticore.platform.util.IPlayerIdentity;
 import com.starseekstudios.mysticore.platform.util.LocationWrapper;
@@ -15,6 +16,14 @@ import java.util.Collection;
 import java.util.UUID;
 
 public interface ICommandArgumentHelper {
+
+    /**
+     * Wraps a suggestion provider so it works in a command tree.
+     *
+     * <p>Use only the builder and already-parsed arguments in the provider. On some platforms
+     * {@code ctx.getSource()} is not the usual command source, so reading it can fail.
+     */
+    <S> SuggestionProvider<S> suggestions(SuggestionProvider<S> provider);
 
     ArgumentType<String> word();
 

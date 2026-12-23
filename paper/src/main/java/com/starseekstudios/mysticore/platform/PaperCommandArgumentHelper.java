@@ -7,6 +7,7 @@ import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.mojang.brigadier.suggestion.SuggestionProvider;
 import com.starseekstudios.mysticore.platform.services.GameMode;
 import com.starseekstudios.mysticore.platform.services.ICommandArgumentHelper;
 import com.starseekstudios.mysticore.platform.util.EntityWrapper;
@@ -30,6 +31,11 @@ import java.util.Collection;
 import java.util.UUID;
 
 public class PaperCommandArgumentHelper implements ICommandArgumentHelper {
+
+    @Override
+    public <S> SuggestionProvider<S> suggestions(SuggestionProvider<S> provider) {
+        return provider;
+    }
 
     private static CommandSourceStack source(CommandContext<?> ctx) {
         return (CommandSourceStack) ctx.getSource();
