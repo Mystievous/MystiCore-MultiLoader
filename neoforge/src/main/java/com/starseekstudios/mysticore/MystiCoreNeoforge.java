@@ -58,8 +58,7 @@ public class MystiCoreNeoforge {
 
             var permission = UsableItemManager.getPermission(itemWrapper);
             if (permission.isPresent() && !Services.PERMISSION.hasPermission(playerWrapper, permission.get())) {
-                playerWrapper.toAudience()
-                        .sendMessage(TextUtil.errorMessage("You do not have permission to use this item!"));
+                playerWrapper.sendMessage(TextUtil.errorMessage("You do not have permission to use this item!"));
                 return;
             }
 

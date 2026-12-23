@@ -6,12 +6,14 @@ import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import com.starseekstudios.mysticore.platform.Services;
 import com.starseekstudios.mysticore.platform.services.GameMode;
 import net.kyori.adventure.audience.Audience;
+import net.kyori.adventure.audience.ForwardingAudience;
 import net.kyori.adventure.text.Component;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.Optional;
 import java.util.UUID;
 
-public class PlayerWrapper extends LivingEntityWrapper implements IPlayerIdentity {
+public class PlayerWrapper extends LivingEntityWrapper implements IPlayerIdentity, ForwardingAudience.Single {
 
     private PlayerWrapper(Object nativePlayer) {
         super(nativePlayer);
@@ -59,7 +61,13 @@ public class PlayerWrapper extends LivingEntityWrapper implements IPlayerIdentit
         Services.PLAYER.giveItemStack(nativeEntity, stack);
     }
 
+    @Deprecated
     public Audience toAudience() {
+        return audience();
+    }
+
+    @Override
+    public @NotNull Audience audience() {
         return Services.PLAYER.toAudience(nativeEntity);
     }
 

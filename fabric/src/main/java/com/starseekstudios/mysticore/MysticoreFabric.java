@@ -51,8 +51,7 @@ public class MysticoreFabric implements ModInitializer {
                 hasPermission = Services.PERMISSION.hasPermission(playerWrapper, permission.get());
             }
             if (!hasPermission) {
-                playerWrapper.toAudience()
-                        .sendMessage(TextUtil.errorMessage("You do not have permission to use this item!"));
+                playerWrapper.sendMessage(TextUtil.errorMessage("You do not have permission to use this item!"));
                 return InteractionResult.CONSUME;
             }
 

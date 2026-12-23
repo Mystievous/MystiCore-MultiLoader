@@ -98,7 +98,7 @@ public class GuiCommand implements SimpleCommand {
                     stand.setSmall(true);
                     stand.setHeadPose(30, 45, 0);
                     stand.setCustomName(Component.text("Test Stand", NamedTextColor.GREEN));
-                    player.toAudience().sendMessage(TextUtil.formatText("Spawned armor stand!"));
+                    player.sendMessage(TextUtil.formatText("Spawned armor stand!"));
                 })
         );
 
@@ -118,7 +118,7 @@ public class GuiCommand implements SimpleCommand {
                     display.setBillboard(Billboard.CENTER);
                     display.setShadowed(true);
                     display.setBackgroundColor(0x80000000);
-                    player.toAudience().sendMessage(TextUtil.formatText("Spawned text display!"));
+                    player.sendMessage(TextUtil.formatText("Spawned text display!"));
                 })
         );
 
@@ -132,7 +132,7 @@ public class GuiCommand implements SimpleCommand {
                     LocationWrapper loc = player.getLocation().add(0, 2, 0);
                     BlockDisplayWrapper display = BlockDisplayWrapper.spawn(loc, Key.key("diamond_block"));
                     display.setBillboard(Billboard.CENTER);
-                    player.toAudience().sendMessage(TextUtil.formatText("Spawned block display!"));
+                    player.sendMessage(TextUtil.formatText("Spawned block display!"));
                 })
         );
 
@@ -147,7 +147,7 @@ public class GuiCommand implements SimpleCommand {
                     ItemStackWrapper apple = ItemStackWrapper.create(Key.key("enchanted_golden_apple"));
                     ItemDisplayWrapper display = ItemDisplayWrapper.spawn(loc, apple);
                     display.setBillboard(Billboard.CENTER);
-                    player.toAudience().sendMessage(TextUtil.formatText("Spawned item display!"));
+                    player.sendMessage(TextUtil.formatText("Spawned item display!"));
                 })
         );
 
@@ -163,7 +163,7 @@ public class GuiCommand implements SimpleCommand {
                     mannequin.setProfile(player.getUUID(), getPlayerNameString(player));
                     mannequin.setImmovable(true);
                     mannequin.setSkinParts(true, true, true, true, true, true, true);
-                    player.toAudience().sendMessage(TextUtil.formatText("Spawned mannequin!"));
+                    player.sendMessage(TextUtil.formatText("Spawned mannequin!"));
                 })
         );
 
@@ -177,7 +177,7 @@ public class GuiCommand implements SimpleCommand {
                     LocationWrapper loc = player.getLocation();
                     ItemStackWrapper carrots = ItemStackWrapper.create(Key.key("golden_carrot"), 5);
                     ItemEntityWrapper.spawn(loc, carrots);
-                    player.toAudience().sendMessage(TextUtil.formatText("Dropped 5 golden carrots!"));
+                    player.sendMessage(TextUtil.formatText("Dropped 5 golden carrots!"));
                 })
         );
 
@@ -191,7 +191,7 @@ public class GuiCommand implements SimpleCommand {
                     LocationWrapper loc = player.getLocation();
                     EntityWrapper zombie = Services.ENTITY.spawnEntity(loc, Key.key("minecraft:zombie"));
                     zombie.setCustomName(Component.text("Test Zombie", NamedTextColor.RED));
-                    player.toAudience().sendMessage(TextUtil.formatText("Spawned zombie!"));
+                    player.sendMessage(TextUtil.formatText("Spawned zombie!"));
                 })
         );
 
@@ -204,14 +204,13 @@ public class GuiCommand implements SimpleCommand {
                     player.closeGui();
                     LocationWrapper loc = player.getLocation();
                     Collection<EntityWrapper> nearby = Services.ENTITY.getNearbyEntities(loc, 10);
-                    player.toAudience().sendMessage(TextUtil.formatText("Nearby entities (" + nearby.size() + "):"));
+                    player.sendMessage(TextUtil.formatText("Nearby entities (" + nearby.size() + "):"));
                     Map<Key, Long> typeCounts = nearby.stream()
                             .collect(Collectors.groupingBy(EntityWrapper::getEntityType, Collectors.counting()));
                     typeCounts.forEach(
-                            (type, count) -> player.toAudience()
-                                    .sendMessage(
-                                            Component.text("  " + type.value() + " x" + count, NamedTextColor.GRAY)
-                                    )
+                            (type, count) -> player.sendMessage(
+                                    Component.text("  " + type.value() + " x" + count, NamedTextColor.GRAY)
+                            )
                     );
                 })
         );
@@ -231,7 +230,7 @@ public class GuiCommand implements SimpleCommand {
                     player.setEquipment(EquipmentSlot.CHEST, ItemStackWrapper.create(Key.key("diamond_chestplate")));
                     player.setEquipment(EquipmentSlot.LEGS, ItemStackWrapper.create(Key.key("diamond_leggings")));
                     player.setEquipment(EquipmentSlot.FEET, ItemStackWrapper.create(Key.key("diamond_boots")));
-                    player.toAudience().sendMessage(TextUtil.formatText("Equipped diamond armor!"));
+                    player.sendMessage(TextUtil.formatText("Equipped diamond armor!"));
                 })
         );
 
@@ -254,7 +253,7 @@ public class GuiCommand implements SimpleCommand {
                     player.closeGui();
                     player.setEquipment(EquipmentSlot.MAINHAND, ItemStackWrapper.create(Key.key("diamond_sword")));
                     player.setEquipment(EquipmentSlot.OFFHAND, ItemStackWrapper.create(Key.key("shield")));
-                    player.toAudience().sendMessage(TextUtil.formatText("Equipped weapons!"));
+                    player.sendMessage(TextUtil.formatText("Equipped weapons!"));
                 })
         );
 
@@ -266,7 +265,7 @@ public class GuiCommand implements SimpleCommand {
                     PlayerWrapper player = ctx.player();
                     player.closeGui();
                     player.addEffect(Key.key("minecraft:speed"), 200, 1, true, true);
-                    player.toAudience().sendMessage(TextUtil.formatText("Applied Speed II for 10 seconds!"));
+                    player.sendMessage(TextUtil.formatText("Applied Speed II for 10 seconds!"));
                 })
         );
 
@@ -278,7 +277,7 @@ public class GuiCommand implements SimpleCommand {
                     PlayerWrapper player = ctx.player();
                     player.closeGui();
                     player.addEffect(Key.key("minecraft:night_vision"), 600, 0, true, true);
-                    player.toAudience().sendMessage(TextUtil.formatText("Applied Night Vision for 30 seconds!"));
+                    player.sendMessage(TextUtil.formatText("Applied Night Vision for 30 seconds!"));
                 })
         );
 
@@ -290,7 +289,7 @@ public class GuiCommand implements SimpleCommand {
                     PlayerWrapper player = ctx.player();
                     player.closeGui();
                     player.clearEffects();
-                    player.toAudience().sendMessage(TextUtil.formatText("Cleared all effects!"));
+                    player.sendMessage(TextUtil.formatText("Cleared all effects!"));
                 })
         );
 
@@ -302,7 +301,7 @@ public class GuiCommand implements SimpleCommand {
                     PlayerWrapper player = ctx.player();
                     player.closeGui();
                     player.heal(player.getMaxHealth());
-                    player.toAudience().sendMessage(TextUtil.formatText("Fully healed!"));
+                    player.sendMessage(TextUtil.formatText("Fully healed!"));
                 })
         );
 
@@ -314,7 +313,7 @@ public class GuiCommand implements SimpleCommand {
                     PlayerWrapper player = ctx.player();
                     player.closeGui();
                     player.damage(4.0);
-                    player.toAudience().sendMessage(TextUtil.formatText("Took 2 hearts of damage!"));
+                    player.sendMessage(TextUtil.formatText("Took 2 hearts of damage!"));
                 })
         );
 
@@ -327,8 +326,7 @@ public class GuiCommand implements SimpleCommand {
                     player.closeGui();
                     boolean wasInvisible = player.isInvisible();
                     player.setInvisible(!wasInvisible);
-                    player.toAudience()
-                            .sendMessage(TextUtil.formatText("Invisibility: " + (!wasInvisible ? "ON" : "OFF")));
+                    player.sendMessage(TextUtil.formatText("Invisibility: " + (!wasInvisible ? "ON" : "OFF")));
                 })
         );
 
@@ -347,7 +345,7 @@ public class GuiCommand implements SimpleCommand {
                         case SPECTATOR -> GameMode.SURVIVAL;
                     };
                     player.setGameMode(next);
-                    player.toAudience().sendMessage(TextUtil.formatText("Game mode: " + next.name()));
+                    player.sendMessage(TextUtil.formatText("Game mode: " + next.name()));
                 })
         );
 
@@ -359,7 +357,7 @@ public class GuiCommand implements SimpleCommand {
                     PlayerWrapper player = ctx.player();
                     player.closeGui();
                     player.setRespawnLocation(player.getLocation());
-                    player.toAudience().sendMessage(TextUtil.formatText("Respawn point set to your location!"));
+                    player.sendMessage(TextUtil.formatText("Respawn point set to your location!"));
                 })
         );
 
@@ -372,8 +370,8 @@ public class GuiCommand implements SimpleCommand {
                     player.closeGui();
                     player.getRespawnLocation().ifPresentOrElse(loc -> {
                         player.teleport(loc);
-                        player.toAudience().sendMessage(TextUtil.formatText("Teleported to respawn!"));
-                    }, () -> player.toAudience().sendMessage(TextUtil.formatText("No respawn point set!")));
+                        player.sendMessage(TextUtil.formatText("Teleported to respawn!"));
+                    }, () -> player.sendMessage(TextUtil.formatText("No respawn point set!")));
                 })
         );
 
@@ -393,11 +391,10 @@ public class GuiCommand implements SimpleCommand {
                             .findFirst()
                             .ifPresentOrElse(target -> {
                                 player.setSpectatorTarget(target);
-                                player.toAudience()
-                                        .sendMessage(
-                                                TextUtil.formatText("Now spectating: " + target.getEntityType().value())
-                                        );
-                            }, () -> player.toAudience().sendMessage(TextUtil.formatText("No nearby entities found!")));
+                                player.sendMessage(
+                                        TextUtil.formatText("Now spectating: " + target.getEntityType().value())
+                                );
+                            }, () -> player.sendMessage(TextUtil.formatText("No nearby entities found!")));
                 })
         );
     }
@@ -420,7 +417,7 @@ public class GuiCommand implements SimpleCommand {
                             loc.getBlockZ()
                     );
                     feetBlock.setBlockType(Key.key("minecraft:stone"));
-                    player.toAudience().sendMessage(TextUtil.formatText("Set block at feet to stone!"));
+                    player.sendMessage(TextUtil.formatText("Set block at feet to stone!"));
                 })
         );
 
@@ -439,7 +436,7 @@ public class GuiCommand implements SimpleCommand {
                             loc.getBlockZ()
                     );
                     feetBlock.setBlockType(Key.key("minecraft:tnt"), false);
-                    player.toAudience().sendMessage(TextUtil.formatText("Set block at feet to TNT (no physics)!"));
+                    player.sendMessage(TextUtil.formatText("Set block at feet to TNT (no physics)!"));
                 })
         );
 
@@ -452,26 +449,22 @@ public class GuiCommand implements SimpleCommand {
                     player.closeGui();
                     player.getLocation().getWorld().ifPresent(world -> {
                         LocationWrapper spawn = world.getSpawnLocation();
-                        player.toAudience().sendMessage(TextUtil.formatText("World Info:"));
-                        player.toAudience()
-                                .sendMessage(Component.text("  Name: " + world.getName(), NamedTextColor.GRAY));
-                        player.toAudience()
-                                .sendMessage(Component.text("  Key: " + world.getKey(), NamedTextColor.GRAY));
-                        player.toAudience()
-                                .sendMessage(
-                                        Component.text(
-                                                "  Y range: " + world.getMinY() + " to " + world.getMaxY(),
-                                                NamedTextColor.GRAY
-                                        )
-                                );
-                        player.toAudience()
-                                .sendMessage(
-                                        Component.text(
-                                                "  Spawn: " + spawn.getBlockX() + ", " + spawn.getBlockY() + ", "
-                                                        + spawn.getBlockZ(),
-                                                NamedTextColor.GRAY
-                                        )
-                                );
+                        player.sendMessage(TextUtil.formatText("World Info:"));
+                        player.sendMessage(Component.text("  Name: " + world.getName(), NamedTextColor.GRAY));
+                        player.sendMessage(Component.text("  Key: " + world.getKey(), NamedTextColor.GRAY));
+                        player.sendMessage(
+                                Component.text(
+                                        "  Y range: " + world.getMinY() + " to " + world.getMaxY(),
+                                        NamedTextColor.GRAY
+                                )
+                        );
+                        player.sendMessage(
+                                Component.text(
+                                        "  Spawn: " + spawn.getBlockX() + ", " + spawn.getBlockY() + ", "
+                                                + spawn.getBlockZ(),
+                                        NamedTextColor.GRAY
+                                )
+                        );
                     });
                 })
         );
@@ -483,9 +476,9 @@ public class GuiCommand implements SimpleCommand {
                 new ItemWidget(makeButton(Key.key("clock"), "Delayed Message")).setClickAction(ctx -> {
                     PlayerWrapper player = ctx.player();
                     player.closeGui();
-                    player.toAudience().sendMessage(TextUtil.formatText("Sending message in 3 seconds..."));
+                    player.sendMessage(TextUtil.formatText("Sending message in 3 seconds..."));
                     Services.SCHEDULER.runLater(
-                            () -> player.toAudience().sendMessage(TextUtil.formatText("Hello from the scheduler!")),
+                            () -> player.sendMessage(TextUtil.formatText("Hello from the scheduler!")),
                             60
                     );
                 })
@@ -502,15 +495,13 @@ public class GuiCommand implements SimpleCommand {
                     ScheduledTask[] taskHolder = new ScheduledTask[1];
                     taskHolder[0] = Services.SCHEDULER.runRepeating(() -> {
                         int current = count.incrementAndGet();
-                        player.toAudience().sendMessage(TextUtil.formatText("Repeating message #" + current));
+                        player.sendMessage(TextUtil.formatText("Repeating message #" + current));
                         if (current >= 5) {
                             taskHolder[0].cancel();
-                            player.toAudience()
-                                    .sendMessage(TextUtil.formatText("Repeating task cancelled after 5 messages."));
+                            player.sendMessage(TextUtil.formatText("Repeating task cancelled after 5 messages."));
                         }
                     }, 20, 20);
-                    player.toAudience()
-                            .sendMessage(TextUtil.formatText("Started repeating task (every 1 second, 5 times)..."));
+                    player.sendMessage(TextUtil.formatText("Started repeating task (every 1 second, 5 times)..."));
                 })
         );
 
@@ -524,7 +515,7 @@ public class GuiCommand implements SimpleCommand {
                     player.getLocation().getWorld().ifPresent(world -> {
                         LocationWrapper spawn = world.getSpawnLocation();
                         player.teleport(spawn);
-                        player.toAudience().sendMessage(TextUtil.formatText("Teleported to spawn!"));
+                        player.sendMessage(TextUtil.formatText("Teleported to spawn!"));
                     });
                 })
         );
@@ -544,7 +535,7 @@ public class GuiCommand implements SimpleCommand {
                             loc.getBlockZ()
                     );
                     Key blockType = underFeet.getBlockType();
-                    player.toAudience().sendMessage(TextUtil.formatText("Block under you: " + blockType));
+                    player.sendMessage(TextUtil.formatText("Block under you: " + blockType));
                 })
         );
     }
@@ -572,7 +563,7 @@ public class GuiCommand implements SimpleCommand {
                     );
                     sword.setGlowing(true);
                     player.giveItemStack(sword);
-                    player.toAudience().sendMessage(TextUtil.formatText("Received custom sword!"));
+                    player.sendMessage(TextUtil.formatText("Received custom sword!"));
                 })
         );
 
@@ -612,7 +603,7 @@ public class GuiCommand implements SimpleCommand {
                                     .decoration(net.kyori.adventure.text.format.TextDecoration.ITALIC, false)
                     );
                     player.giveItemStack(potion);
-                    player.toAudience().sendMessage(TextUtil.formatText("Received custom potion!"));
+                    player.sendMessage(TextUtil.formatText("Received custom potion!"));
                 })
         );
 
@@ -630,7 +621,7 @@ public class GuiCommand implements SimpleCommand {
                                     .decoration(net.kyori.adventure.text.format.TextDecoration.ITALIC, false)
                     );
                     player.giveItemStack(chestplate);
-                    player.toAudience().sendMessage(TextUtil.formatText("Received dyed chestplate!"));
+                    player.sendMessage(TextUtil.formatText("Received dyed chestplate!"));
                 })
         );
 
@@ -648,7 +639,7 @@ public class GuiCommand implements SimpleCommand {
                                     .decoration(net.kyori.adventure.text.format.TextDecoration.ITALIC, false)
                     );
                     player.giveItemStack(skull);
-                    player.toAudience().sendMessage(TextUtil.formatText("Received your skull!"));
+                    player.sendMessage(TextUtil.formatText("Received your skull!"));
                 })
         );
 
@@ -677,7 +668,7 @@ public class GuiCommand implements SimpleCommand {
                             )
                     );
                     player.giveItemStack(sword);
-                    player.toAudience().sendMessage(TextUtil.formatText("Received attributed sword!"));
+                    player.sendMessage(TextUtil.formatText("Received attributed sword!"));
                 })
         );
 
@@ -708,7 +699,7 @@ public class GuiCommand implements SimpleCommand {
                             )
                     );
                     player.giveItemStack(helmet);
-                    player.toAudience().sendMessage(TextUtil.formatText("Received unbreakable helmet!"));
+                    player.sendMessage(TextUtil.formatText("Received unbreakable helmet!"));
                 })
         );
     }
@@ -731,7 +722,7 @@ public class GuiCommand implements SimpleCommand {
                             .setNameTagVisibility(Visibility.ALWAYS)
                             .setCollisionRule(CollisionRule.PUSH_OTHER_TEAMS)
                             .addPlayer(player);
-                    player.toAudience().sendMessage(TextUtil.formatText("Joined Red Team!"));
+                    player.sendMessage(TextUtil.formatText("Joined Red Team!"));
                 })
         );
 
@@ -750,7 +741,7 @@ public class GuiCommand implements SimpleCommand {
                             .setNameTagVisibility(Visibility.ALWAYS)
                             .setCollisionRule(CollisionRule.PUSH_OTHER_TEAMS)
                             .addPlayer(player);
-                    player.toAudience().sendMessage(TextUtil.formatText("Joined Blue Team!"));
+                    player.sendMessage(TextUtil.formatText("Joined Blue Team!"));
                 })
         );
 
@@ -769,7 +760,7 @@ public class GuiCommand implements SimpleCommand {
                             .setNameTagVisibility(Visibility.ALWAYS)
                             .setCollisionRule(CollisionRule.PUSH_OTHER_TEAMS)
                             .addPlayer(player);
-                    player.toAudience().sendMessage(TextUtil.formatText("Joined Green Team!"));
+                    player.sendMessage(TextUtil.formatText("Joined Green Team!"));
                 })
         );
 
@@ -782,8 +773,8 @@ public class GuiCommand implements SimpleCommand {
                     player.closeGui();
                     TeamWrapper.getPlayerTeam(player.getNameString()).ifPresentOrElse(team -> {
                         team.removePlayer(player);
-                        player.toAudience().sendMessage(TextUtil.formatText("Left team: " + team.getName()));
-                    }, () -> player.toAudience().sendMessage(TextUtil.formatText("You are not on a team!")));
+                        player.sendMessage(TextUtil.formatText("Left team: " + team.getName()));
+                    }, () -> player.sendMessage(TextUtil.formatText("You are not on a team!")));
                 })
         );
 
@@ -795,32 +786,20 @@ public class GuiCommand implements SimpleCommand {
                     PlayerWrapper player = ctx.player();
                     player.closeGui();
                     TeamWrapper.getPlayerTeam(player.getNameString()).ifPresentOrElse(team -> {
-                        player.toAudience().sendMessage(TextUtil.formatText("Team Info:"));
-                        player.toAudience()
-                                .sendMessage(Component.text("  Name: " + team.getName(), NamedTextColor.GRAY));
-                        player.toAudience()
-                                .sendMessage(Component.text("  Color: " + team.getColor().toString(), team.getColor()));
-                        player.toAudience()
-                                .sendMessage(Component.text("  Members: " + team.getSize(), NamedTextColor.GRAY));
-                        player.toAudience()
-                                .sendMessage(
-                                        Component.text(
-                                                "  Friendly fire: " + team.isAllowFriendlyFire(),
-                                                NamedTextColor.GRAY
-                                        )
-                                );
-                        player.toAudience()
-                                .sendMessage(
-                                        Component.text(
-                                                "  Visibility: " + team.getNameTagVisibility(),
-                                                NamedTextColor.GRAY
-                                        )
-                                );
-                        player.toAudience()
-                                .sendMessage(
-                                        Component.text("  Collision: " + team.getCollisionRule(), NamedTextColor.GRAY)
-                                );
-                    }, () -> player.toAudience().sendMessage(TextUtil.formatText("You are not on a team!")));
+                        player.sendMessage(TextUtil.formatText("Team Info:"));
+                        player.sendMessage(Component.text("  Name: " + team.getName(), NamedTextColor.GRAY));
+                        player.sendMessage(Component.text("  Color: " + team.getColor().toString(), team.getColor()));
+                        player.sendMessage(Component.text("  Members: " + team.getSize(), NamedTextColor.GRAY));
+                        player.sendMessage(
+                                Component.text("  Friendly fire: " + team.isAllowFriendlyFire(), NamedTextColor.GRAY)
+                        );
+                        player.sendMessage(
+                                Component.text("  Visibility: " + team.getNameTagVisibility(), NamedTextColor.GRAY)
+                        );
+                        player.sendMessage(
+                                Component.text("  Collision: " + team.getCollisionRule(), NamedTextColor.GRAY)
+                        );
+                    }, () -> player.sendMessage(TextUtil.formatText("You are not on a team!")));
                 })
         );
 
@@ -834,9 +813,8 @@ public class GuiCommand implements SimpleCommand {
                     TeamWrapper.getPlayerTeam(player.getNameString()).ifPresentOrElse(team -> {
                         boolean newValue = !team.isAllowFriendlyFire();
                         team.setAllowFriendlyFire(newValue);
-                        player.toAudience()
-                                .sendMessage(TextUtil.formatText("Friendly fire: " + (newValue ? "ON" : "OFF")));
-                    }, () -> player.toAudience().sendMessage(TextUtil.formatText("You are not on a team!")));
+                        player.sendMessage(TextUtil.formatText("Friendly fire: " + (newValue ? "ON" : "OFF")));
+                    }, () -> player.sendMessage(TextUtil.formatText("You are not on a team!")));
                 })
         );
 
@@ -850,11 +828,10 @@ public class GuiCommand implements SimpleCommand {
                     TeamWrapper.getPlayerTeam(player.getNameString()).ifPresentOrElse(team -> {
                         boolean newValue = !team.canSeeFriendlyInvisibles();
                         team.setCanSeeFriendlyInvisibles(newValue);
-                        player.toAudience()
-                                .sendMessage(
-                                        TextUtil.formatText("See friendly invisibles: " + (newValue ? "ON" : "OFF"))
-                                );
-                    }, () -> player.toAudience().sendMessage(TextUtil.formatText("You are not on a team!")));
+                        player.sendMessage(
+                                TextUtil.formatText("See friendly invisibles: " + (newValue ? "ON" : "OFF"))
+                        );
+                    }, () -> player.sendMessage(TextUtil.formatText("You are not on a team!")));
                 })
         );
 
@@ -868,7 +845,7 @@ public class GuiCommand implements SimpleCommand {
                     Collection<TeamWrapper> teams = TeamWrapper.getAll();
                     int count = teams.size();
                     teams.forEach(TeamWrapper::unregister);
-                    player.toAudience().sendMessage(TextUtil.formatText("Deleted " + count + " team(s)!"));
+                    player.sendMessage(TextUtil.formatText("Deleted " + count + " team(s)!"));
                 })
         );
     }
@@ -920,7 +897,7 @@ public class GuiCommand implements SimpleCommand {
         return LiteralArgumentBuilder.<S>literal("mystigui").executes(ctx -> {
             var player = PlayerWrapper.requireFromCommandSource(ctx.getSource());
             player.giveItemStack(usableItem.getItem());
-            player.toAudience().sendMessage(TextUtil.formatText("Received Test GUI item! Right-click to open."));
+            player.sendMessage(TextUtil.formatText("Received Test GUI item! Right-click to open."));
             return Command.SINGLE_SUCCESS;
         });
     }
