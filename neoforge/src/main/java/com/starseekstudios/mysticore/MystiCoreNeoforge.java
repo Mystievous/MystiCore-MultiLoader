@@ -2,6 +2,8 @@ package com.starseekstudios.mysticore;
 
 import com.starseekstudios.mysticore.command.CommandRegistry;
 import com.starseekstudios.mysticore.event.MystiEvents;
+import com.starseekstudios.mysticore.event.player.PlayerChattingEvent;
+import com.starseekstudios.mysticore.event.player.PlayerDiedEvent;
 import com.starseekstudios.mysticore.event.player.PlayerJoinedEvent;
 import com.starseekstudios.mysticore.event.player.PlayerLeavingEvent;
 import com.starseekstudios.mysticore.item.UsableItemManager;
@@ -9,12 +11,16 @@ import com.starseekstudios.mysticore.platform.NeoForgePermissionHelper;
 import com.starseekstudios.mysticore.platform.Services;
 import com.starseekstudios.mysticore.platform.util.ItemStackWrapper;
 import com.starseekstudios.mysticore.platform.util.PlayerWrapper;
+import com.starseekstudios.mysticore.text.Serialize;
 import com.starseekstudios.mysticore.text.TextUtil;
 import net.minecraft.server.level.ServerPlayer;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
+import net.neoforged.neoforge.event.ServerChatEvent;
+import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.server.ServerStartedEvent;
@@ -58,8 +64,7 @@ public class MystiCoreNeoforge {
 
             var permission = UsableItemManager.getPermission(itemWrapper);
             if (permission.isPresent() && !Services.PERMISSION.hasPermission(playerWrapper, permission.get())) {
-                playerWrapper.toAudience()
-                        .sendMessage(TextUtil.errorMessage("You do not have permission to use this item!"));
+                playerWrapper.sendMessage(TextUtil.errorMessage("You do not have permission to use this item!"));
                 return;
             }
 
@@ -97,6 +102,26 @@ public class MystiCoreNeoforge {
             if (!(event.getEntity() instanceof ServerPlayer player)) return;
             var playerWrapper = PlayerWrapper.of(player);
             MystiEvents.PLAYER_LEAVING.fire(new PlayerLeavingEvent(playerWrapper));
+        });
+
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, (ServerChatEvent event) -> {
+            MystiEvents.PLAYER_CHATTING.fire(
+                    new PlayerChattingEvent(
+                            PlayerWrapper.of(event.getPlayer()),
+                            Serialize.toAdventure(event.getMessage())
+                    )
+            );
+        });
+
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, (LivingDeathEvent event) -> {
+            if (!(event.getEntity() instanceof ServerPlayer player)) return;
+            var playerWrapper = PlayerWrapper.of(player);
+            MystiEvents.PLAYER_DIED.fire(
+                    new PlayerDiedEvent(
+                            playerWrapper,
+                            Serialize.toAdventure(player.getCombatTracker().getDeathMessage())
+                    )
+            );
         });
     }
 }

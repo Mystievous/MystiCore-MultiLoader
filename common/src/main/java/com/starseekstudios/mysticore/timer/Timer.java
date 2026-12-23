@@ -3,6 +3,7 @@ package com.starseekstudios.mysticore.timer;
 import com.starseekstudios.mysticore.Constants;
 import com.starseekstudios.mysticore.platform.Services;
 import com.starseekstudios.mysticore.platform.util.PlayerWrapper;
+import net.kyori.adventure.audience.Audience;
 import net.kyori.adventure.bossbar.BossBar;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
@@ -161,21 +162,21 @@ public abstract class Timer {
     public final void showToAll() {
         updateBossBar();
         shownToAll = true;
-        Services.SERVER.getOnlinePlayers().forEach(player -> player.toAudience().showBossBar(bossBar));
+        Audience.audience(Services.SERVER.getOnlinePlayers()).showBossBar(bossBar);
     }
 
     /** Shows the bar to this player, including after they rejoin. */
     public final void show(PlayerWrapper player) {
         updateBossBar();
         viewers.add(player.getUUID());
-        player.toAudience().showBossBar(bossBar);
+        player.showBossBar(bossBar);
     }
 
     /** Stops showing the bar to this player, unless it is shown to all. */
     public final void hide(PlayerWrapper player) {
         viewers.remove(player.getUUID());
         if (!shownToAll) {
-            player.toAudience().hideBossBar(bossBar);
+            player.hideBossBar(bossBar);
         }
     }
 
@@ -183,7 +184,7 @@ public abstract class Timer {
     public final void hideFromAll() {
         shownToAll = false;
         viewers.clear();
-        Services.SERVER.getOnlinePlayers().forEach(player -> player.toAudience().hideBossBar(bossBar));
+        Audience.audience(Services.SERVER.getOnlinePlayers()).hideBossBar(bossBar);
     }
 
     public final boolean isShownTo(PlayerWrapper player) {
@@ -192,12 +193,12 @@ public abstract class Timer {
 
     void playerJoined(PlayerWrapper player) {
         if (isShownTo(player)) {
-            player.toAudience().showBossBar(bossBar);
+            player.showBossBar(bossBar);
         }
     }
 
     void playerLeaving(PlayerWrapper player) {
-        player.toAudience().hideBossBar(bossBar);
+        player.hideBossBar(bossBar);
     }
 
     // --- Subclass Utils ---

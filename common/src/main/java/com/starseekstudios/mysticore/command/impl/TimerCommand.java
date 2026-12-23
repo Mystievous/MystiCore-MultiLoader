@@ -257,8 +257,7 @@ public class TimerCommand implements SimpleCommand {
     }
 
     private static void broadcast(String message) {
-        Services.SERVER.getOnlinePlayers()
-                .forEach(player -> player.toAudience().sendMessage(TextUtil.formatText(message)));
+        Audience.audience(Services.SERVER.getOnlinePlayers()).sendMessage(TextUtil.formatText(message));
     }
 
 }

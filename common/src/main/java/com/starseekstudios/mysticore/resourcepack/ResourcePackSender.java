@@ -42,7 +42,7 @@ public final class ResourcePackSender {
                 // Keep packs sent by anything else on the server
                 .replace(false)
                 .build();
-        event.player().toAudience().sendResourcePacks(request);
+        event.player().sendResourcePacks(request);
     }
 
 }

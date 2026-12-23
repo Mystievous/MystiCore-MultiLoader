@@ -32,7 +32,6 @@ public class ChestCommand implements SimpleCommand {
                                 return;
                             }
                             context.player()
-                                    .toAudience()
                                     .sendMessage(
                                             item.getDisplayName()
                                                     .orElse(item.getItemName())
@@ -43,7 +42,7 @@ public class ChestCommand implements SimpleCommand {
 
                         @Override
                         public void onClose(PlayerWrapper player) {
-                            player.toAudience().sendMessage(Component.text("You closed the inventory!"));
+                            player.sendMessage(Component.text("You closed the inventory!"));
                         }
                     }
             );
