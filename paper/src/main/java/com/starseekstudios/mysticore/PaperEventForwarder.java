@@ -43,7 +43,8 @@ public class PaperEventForwarder implements Listener {
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onPlayerDeath(PlayerDeathEvent event) {
-        Component message = event.deathMessage() != null ? event.deathMessage()
+        Component message = event.deathMessage() != null
+                ? event.deathMessage()
                 : Component.translatable("death.attack.generic", event.getPlayer().displayName());
         MystiEvents.PLAYER_DIED.fire(new PlayerDiedEvent(PlayerWrapper.of(event.getPlayer()), message));
     }
