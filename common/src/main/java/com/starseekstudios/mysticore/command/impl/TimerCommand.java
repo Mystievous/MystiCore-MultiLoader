@@ -1,7 +1,6 @@
 package com.starseekstudios.mysticore.command.impl;
 
 import com.mojang.brigadier.Command;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.starseekstudios.mysticore.command.CommandArgs;
@@ -61,13 +60,13 @@ public class TimerCommand implements SimpleCommand {
                 .then(
                         CommandArgs.<S>argument("key", Services.COMMAND_ARGS.key())
                                 .then(
-                                        CommandArgs.<S>argument("seconds", IntegerArgumentType.integer(1))
+                                        CommandArgs.<S>argument("seconds", Services.COMMAND_ARGS.integer(1))
                                                 .executes(ctx -> {
                                                     Audience sender = Services.AUDIENCE
                                                             .fromCommandSource(ctx.getSource());
                                                     Key key = Services.COMMAND_ARGS.getKey(ctx, "key");
                                                     Duration duration = Duration
-                                                            .ofSeconds(IntegerArgumentType.getInteger(ctx, "seconds"));
+                                                            .ofSeconds(ctx.getArgument("seconds", Integer.class));
                                                     if (Timers.get(key).isPresent()) {
                                                         sender.sendMessage(
                                                                 TextUtil.errorMessage(
@@ -132,7 +131,7 @@ public class TimerCommand implements SimpleCommand {
                 .then(
                         TimerCommand.<S>timerKey()
                                 .then(
-                                        CommandArgs.<S>argument("timeLeft", IntegerArgumentType.integer(1))
+                                        CommandArgs.<S>argument("timeLeft", Services.COMMAND_ARGS.integer(1))
                                                 .executes(ctx -> {
                                                     Audience sender = Services.AUDIENCE
                                                             .fromCommandSource(ctx.getSource());
@@ -148,7 +147,7 @@ public class TimerCommand implements SimpleCommand {
                                                         return 0;
                                                     }
                                                     Duration duration = Duration
-                                                            .ofSeconds(IntegerArgumentType.getInteger(ctx, "timeLeft"));
+                                                            .ofSeconds(ctx.getArgument("timeLeft", Integer.class));
                                                     timer.setTimeLeft(duration);
                                                     sender.sendMessage(
                                                             TextUtil.formatText(
@@ -168,13 +167,13 @@ public class TimerCommand implements SimpleCommand {
                 .then(
                         CommandArgs.<S>argument("key", Services.COMMAND_ARGS.key())
                                 .then(
-                                        CommandArgs.<S>argument("seconds", IntegerArgumentType.integer(1))
+                                        CommandArgs.<S>argument("seconds", Services.COMMAND_ARGS.integer(1))
                                                 .executes(ctx -> {
                                                     Audience sender = Services.AUDIENCE
                                                             .fromCommandSource(ctx.getSource());
                                                     Key key = Services.COMMAND_ARGS.getKey(ctx, "key");
                                                     Duration duration = Duration
-                                                            .ofSeconds(IntegerArgumentType.getInteger(ctx, "seconds"));
+                                                            .ofSeconds(ctx.getArgument("seconds", Integer.class));
                                                     if (Timers.get(key).isPresent()) {
                                                         sender.sendMessage(
                                                                 TextUtil.errorMessage(
