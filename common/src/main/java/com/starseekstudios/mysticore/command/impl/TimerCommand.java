@@ -25,7 +25,7 @@ public class TimerCommand implements SimpleCommand {
 
     private static <S> RequiredArgumentBuilder<S, ?> timerKey() {
         return CommandArgs.<S>argument("key", Services.COMMAND_ARGS.key())
-                .suggests((ctx, builder) -> {
+                .suggests(Services.COMMAND_ARGS.suggestions((ctx, builder) -> {
                     String typed = builder.getRemainingLowerCase();
                     for (Timer timer : Timers.all()) {
                         Key key = timer.key();
@@ -35,7 +35,7 @@ public class TimerCommand implements SimpleCommand {
                         }
                     }
                     return builder.buildFuture();
-                });
+                }));
     }
 
     public <S> LiteralArgumentBuilder<S> create() {
