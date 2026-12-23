@@ -1,4 +1,4 @@
-package com.starseekstudios.mysticore.mixin;
+package com.starseekstudios.mysticore.mixin.fabric;
 
 import com.starseekstudios.mysticore.event.MystiEvents;
 import com.starseekstudios.mysticore.event.player.PlayerDiedEvent;
