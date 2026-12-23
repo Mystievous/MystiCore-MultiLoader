@@ -27,6 +27,7 @@ import net.minecraft.commands.arguments.IntegerArgument;
 import net.minecraft.commands.arguments.StringArgument;
 import net.minecraft.commands.arguments.UuidArgument;
 import net.minecraft.commands.arguments.coordinates.BlockPosArgument;
+import net.minecraft.commands.suggestions.ServerOnlyCustomSuggestion;
 import net.minecraft.core.BlockPos;
 
 import java.util.Collection;
@@ -35,8 +36,11 @@ import java.util.UUID;
 public class MinecraftCommandArgumentHelper implements ICommandArgumentHelper {
 
     @Override
+    @SuppressWarnings("unchecked")
     public <S> SuggestionProvider<S> suggestions(SuggestionProvider<S> provider) {
-        return provider;
+        ServerOnlyCustomSuggestion suggestion = (server, ctx, builder) -> provider
+                .getSuggestions((CommandContext<S>) ctx, builder);
+        return suggestion.toBrigadier();
     }
 
     /** Fabric/NeoForge always has CommandSourceStack as the command source */
