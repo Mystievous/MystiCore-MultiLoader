@@ -35,7 +35,7 @@ public abstract class Timer {
 
     /**
      * Notified when a timer's state changes, e.g. paused to running. Changes are seen on the next tick, so a pause and
-     * resume within the same tick is not caught. Registry with {@link #onStateChange(Timer, StateListener)}.
+     * resume within the same tick is not caught. Register with {@link Timer#onStateChange(Key, StateListener)}.
      */
     @FunctionalInterface
     public interface StateListener {
