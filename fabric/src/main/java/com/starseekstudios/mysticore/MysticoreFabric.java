@@ -2,6 +2,7 @@ package com.starseekstudios.mysticore;
 
 import com.starseekstudios.mysticore.command.CommandRegistry;
 import com.starseekstudios.mysticore.event.MystiEvents;
+import com.starseekstudios.mysticore.event.player.PlayerChattingEvent;
 import com.starseekstudios.mysticore.event.player.PlayerJoinedEvent;
 import com.starseekstudios.mysticore.event.player.PlayerLeavingEvent;
 import com.starseekstudios.mysticore.event.server.ServerStartedEvent;
@@ -10,12 +11,14 @@ import com.starseekstudios.mysticore.item.UsableItemManager;
 import com.starseekstudios.mysticore.platform.Services;
 import com.starseekstudios.mysticore.platform.util.ItemStackWrapper;
 import com.starseekstudios.mysticore.platform.util.PlayerWrapper;
+import com.starseekstudios.mysticore.text.Serialize;
 import com.starseekstudios.mysticore.text.TextUtil;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.UseItemCallback;
+import net.fabricmc.fabric.api.message.v1.ServerMessageEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
@@ -89,6 +92,15 @@ public class MysticoreFabric implements ModInitializer {
             var playerWrapper = PlayerWrapper.of(handler.player);
             MystiEvents.PLAYER_LEAVING.fire(new PlayerLeavingEvent(playerWrapper));
         });
+
+        ServerMessageEvents.CHAT_MESSAGE.register((message, sender, params) -> {
+            var playerWrapper = PlayerWrapper.of(sender);
+            var text = Serialize.toAdventure(message.decoratedContent());
+            MystiEvents.PLAYER_CHATTING.fire(new PlayerChattingEvent(playerWrapper, text));
+        });
+
+        // Player Death listener is in mixin/ServerPlayerMixin.java,
+        // since the death context is cleared before the Fabric event fires.
 
     }
 }
