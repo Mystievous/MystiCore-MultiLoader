@@ -22,6 +22,10 @@ public interface IItemStackHelper {
 
     void removeData(Object stack, ItemDataType<?> type);
 
+    void removeData(Object stack, Key type);
+
+    void clearDefaults(Object stack);
+
     void hideData(Object stack, ItemDataType<?> type);
 
     void hideTooltip(Object stack);

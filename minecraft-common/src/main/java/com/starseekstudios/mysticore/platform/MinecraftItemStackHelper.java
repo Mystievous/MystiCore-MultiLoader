@@ -23,9 +23,16 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.Unit;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.component.*;
+import net.minecraft.world.item.component.CustomData;
+import net.minecraft.world.item.component.ItemLore;
+import net.minecraft.world.item.component.ResolvableProfile;
+import net.minecraft.world.item.component.TooltipDisplay;
 
-import java.util.*;
+import java.util.HashMap;
+import java.util.LinkedHashSet;
+import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
 import java.util.function.Consumer;
 import java.util.function.Function;
 
@@ -186,6 +193,23 @@ public class MinecraftItemStackHelper implements IItemStackHelper {
 
         var binding = BINDINGS.get(type);
         if (binding != null) binding.remove(itemStack);
+    }
+
+    @Override
+    public void removeData(Object stack, Key type) {
+        var componentType = BuiltInRegistries.DATA_COMPONENT_TYPE.getValue(MinecraftConversions.keyToIdentifier(type));
+        if (componentType == null) {
+            throw new IllegalArgumentException("Unknown data component type: " + type);
+        }
+        ((ItemStack) stack).remove(componentType);
+    }
+
+    @Override
+    public void clearDefaults(Object stack) {
+        var itemStack = (ItemStack) stack;
+        for (DataComponentType<?> type : itemStack.getPrototype().keySet()) {
+            itemStack.remove(type);
+        }
     }
 
     @Override

@@ -166,6 +166,22 @@ public class PaperItemStackHelper implements IItemStackHelper {
     }
 
     @Override
+    public void removeData(Object stack, Key type) {
+        var registry = RegistryAccess.registryAccess().getRegistry(RegistryKey.DATA_COMPONENT_TYPE);
+        var componentType = registry.get(type);
+        if (componentType == null) {
+            throw new IllegalArgumentException("Unknown data component type: " + type);
+        }
+        ((ItemStack) stack).unsetData(componentType);
+    }
+
+    @Override
+    public void clearDefaults(Object stack) {
+        var itemStack = (ItemStack) stack;
+        itemStack.getType().asItemType().getDefaultDataTypes().forEach(itemStack::unsetData);
+    }
+
+    @Override
     public void hideData(Object stack, ItemDataType<?> type) {
         ItemStack itemStack = (ItemStack) stack;
         var componentType = resolveNativeType(type);

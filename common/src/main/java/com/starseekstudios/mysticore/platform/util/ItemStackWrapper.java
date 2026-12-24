@@ -18,6 +18,11 @@ public class ItemStackWrapper {
         this.nativeStack = nativeStack;
     }
 
+    /** Creates an item with all default components removed, including name, model, and stack size. */
+    public static ItemStackWrapper createBlank(Key itemId) throws IllegalArgumentException {
+        return create(itemId).clearDefaults();
+    }
+
     public static ItemStackWrapper create(Key itemId, int count) throws IllegalArgumentException {
         return new ItemStackWrapper(Services.ITEM_STACK.create(itemId, count));
     }
@@ -47,6 +52,17 @@ public class ItemStackWrapper {
 
     public ItemStackWrapper remove(ItemDataType<?> type) {
         Services.ITEM_STACK.removeData(nativeStack, type);
+        return this;
+    }
+
+    public ItemStackWrapper remove(Key type) throws IllegalArgumentException {
+        Services.ITEM_STACK.removeData(nativeStack, type);
+        return this;
+    }
+
+    /** Removes all default components, including name, model, and stack size. */
+    public ItemStackWrapper clearDefaults() {
+        Services.ITEM_STACK.clearDefaults(nativeStack);
         return this;
     }
 
@@ -107,7 +123,7 @@ public class ItemStackWrapper {
     }
 
     public int getMaxStackSize() {
-        return get(ItemDataType.MAX_STACK_SIZE, 64);
+        return get(ItemDataType.MAX_STACK_SIZE, 1);
     }
 
     public ItemStackWrapper setGlowing(boolean glowing) {
