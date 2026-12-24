@@ -14,11 +14,13 @@ import com.starseekstudios.mysticore.util.PaperConversions;
 import io.papermc.paper.datacomponent.DataComponentType;
 import io.papermc.paper.datacomponent.DataComponentTypes;
 import io.papermc.paper.datacomponent.item.ItemLore;
+import io.papermc.paper.datacomponent.item.JukeboxPlayable;
 import io.papermc.paper.datacomponent.item.ResolvableProfile;
 import io.papermc.paper.datacomponent.item.TooltipDisplay;
 import io.papermc.paper.registry.RegistryAccess;
 import io.papermc.paper.registry.RegistryKey;
 import net.kyori.adventure.key.Key;
+import org.bukkit.Bukkit;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.ItemType;
@@ -95,6 +97,16 @@ public class PaperItemStackHelper implements IItemStackHelper {
         direct(ItemDataType.ITEM_NAME, DataComponentTypes.ITEM_NAME);
         direct(ItemDataType.CUSTOM_NAME, DataComponentTypes.CUSTOM_NAME);
         direct(ItemDataType.ITEM_MODEL, DataComponentTypes.ITEM_MODEL);
+        bind(
+                ItemDataType.JUKEBOX_PLAYABLE,
+                DataComponentTypes.JUKEBOX_PLAYABLE,
+                key -> JukeboxPlayable.jukeboxPlayable(
+                        RegistryAccess.registryAccess()
+                                .getRegistry(RegistryKey.JUKEBOX_SONG)
+                                .getOrThrow(key)
+                ).build(),
+                playable -> playable.jukeboxSong().key()
+        );
         direct(ItemDataType.MAX_STACK_SIZE, DataComponentTypes.MAX_STACK_SIZE);
         direct(ItemDataType.ENCHANTMENT_GLINT_OVERRIDE, DataComponentTypes.ENCHANTMENT_GLINT_OVERRIDE);
 
@@ -187,6 +199,20 @@ public class PaperItemStackHelper implements IItemStackHelper {
             throw new IllegalArgumentException("Unknown data component type: " + type);
         }
         ((ItemStack) stack).unsetData(componentType);
+    }
+
+    @Override
+    public void setData(Object stack, Key type, String snbt) throws IllegalArgumentException {
+        var itemStack = (ItemStack) stack;
+        var componentType = RegistryAccess.registryAccess().getRegistry(RegistryKey.DATA_COMPONENT_TYPE).get(type);
+        if (componentType == null) {
+            throw new IllegalArgumentException("Unknown data component type: " + type);
+        }
+        // Paper has no SNBT parser, so we construct a fake /give command input to parse it for us, and copy the result
+        String input = itemStack.getType().getKey().asString() + "[" + type.asString() + "=" + snbt + "]";
+        ItemStack source = Bukkit.getItemFactory().createItemStack(input);
+        // componentType::equals makes it only copy the componentType we've selected back over to the item
+        itemStack.copyDataFrom(source, componentType::equals);
     }
 
     @Override

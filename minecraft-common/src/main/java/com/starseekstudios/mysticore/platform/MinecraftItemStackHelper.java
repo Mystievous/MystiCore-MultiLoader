@@ -1,6 +1,7 @@
 package com.starseekstudios.mysticore.platform;
 
 import com.mojang.authlib.GameProfile;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.starseekstudios.mysticore.platform.data.ArmorTrimConverter;
 import com.starseekstudios.mysticore.platform.data.AttributeModifierConverter;
 import com.starseekstudios.mysticore.platform.data.EnchantmentConverter;
@@ -18,11 +19,18 @@ import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtOps;
+import net.minecraft.nbt.Tag;
+import net.minecraft.nbt.TagParser;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.Unit;
+import net.minecraft.world.item.EitherHolder;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.JukeboxPlayable;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.component.ItemLore;
 import net.minecraft.world.item.component.ResolvableProfile;
@@ -109,6 +117,25 @@ public class MinecraftItemStackHelper implements IItemStackHelper {
                 DataComponents.ITEM_MODEL,
                 MinecraftConversions::keyToIdentifier,
                 MinecraftConversions::identifierToKey
+        );
+        bind(
+                ItemDataType.JUKEBOX_PLAYABLE,
+                DataComponents.JUKEBOX_PLAYABLE,
+                key -> new JukeboxPlayable(
+                        new EitherHolder<>(
+                                getRegistryAccess().lookupOrThrow(Registries.JUKEBOX_SONG)
+                                        .getOrThrow(
+                                                ResourceKey.create(
+                                                        Registries.JUKEBOX_SONG,
+                                                        MinecraftConversions.keyToIdentifier(key)
+                                                )
+                                        )
+                        )
+                ),
+                playable -> playable.song()
+                        .key()
+                        .map(k -> MinecraftConversions.identifierToKey(k.identifier()))
+                        .orElse(null)
         );
         direct(ItemDataType.MAX_STACK_SIZE, DataComponents.MAX_STACK_SIZE);
         direct(ItemDataType.ENCHANTMENT_GLINT_OVERRIDE, DataComponents.ENCHANTMENT_GLINT_OVERRIDE);
@@ -202,6 +229,32 @@ public class MinecraftItemStackHelper implements IItemStackHelper {
             throw new IllegalArgumentException("Unknown data component type: " + type);
         }
         ((ItemStack) stack).remove(componentType);
+    }
+
+    @Override
+    public void setData(Object stack, Key type, String snbt) throws IllegalArgumentException {
+        var componentType = BuiltInRegistries.DATA_COMPONENT_TYPE.getValue(MinecraftConversions.keyToIdentifier(type));
+        if (componentType == null) {
+            throw new IllegalArgumentException("Unknown data component type: " + type);
+        }
+        setFromSnbt((ItemStack) stack, componentType, snbt);
+    }
+
+    private static <T> void setFromSnbt(ItemStack stack, DataComponentType<T> type, String snbt) {
+        if (type.isTransient()) {
+            throw new IllegalArgumentException(type + " is not a persistent component");
+        }
+        Tag tag;
+        try {
+            tag = TagParser.create(NbtOps.INSTANCE).parseFully(snbt);
+        } catch (CommandSyntaxException e) {
+            throw new IllegalArgumentException("Invalid SNBT: " + e.getMessage(), e);
+        }
+        var ops = getRegistryAccess().createSerializationContext(NbtOps.INSTANCE);
+        T value = type.codecOrThrow()
+                .parse(ops, tag)
+                .getOrThrow(error -> new IllegalArgumentException("Invalid value for " + type + ": " + error));
+        stack.set(type, value);
     }
 
     @Override

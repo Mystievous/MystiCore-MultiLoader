@@ -60,6 +60,16 @@ public class ItemStackWrapper {
         return this;
     }
 
+    /**
+     * Set a data component directly from SNBT.
+     *
+     * <p>This is useful if it is not directly supported yet by MystiCore.
+     */
+    public ItemStackWrapper set(Key type, String snbt) throws IllegalArgumentException {
+        Services.ITEM_STACK.setData(nativeStack, type, snbt);
+        return this;
+    }
+
     /** Removes all default components, including name, model, and stack size. */
     public ItemStackWrapper clearDefaults() {
         Services.ITEM_STACK.clearDefaults(nativeStack);
