@@ -705,7 +705,7 @@ public class GuiCommand implements SimpleCommand {
 
         frame.putWidget(
                 1,
-                new Vector2i(5, 1),
+                new Vector2i(5, 2),
                 new ItemWidget(
                         ItemStackWrapper.create(Key.key("stick"))
                                 .set(ItemDataType.JUKEBOX_PLAYABLE, Key.key("cat"))
@@ -714,6 +714,23 @@ public class GuiCommand implements SimpleCommand {
                     var item = ItemStackWrapper.create(Key.key("stick"))
                             .set(ItemDataType.JUKEBOX_PLAYABLE, Key.key("cat"))
                             .setItemName(Component.text("I'm actually a music disc."));
+                    ctx.player().giveItemStack(item);
+                })
+        );
+
+        frame.putWidget(
+                1,
+                new Vector2i(7, 2),
+                new ItemWidget(
+                        ItemStackWrapper.create(Key.key("cobblestone"))
+                                .set(Key.key("jukebox_playable"), "\"minecraft:cat\"")
+                                .set(Key.key("max_stack_size"), "16")
+                                .setItemName(Component.text("I'm also actually a music disc."))
+                ).setClickAction(ctx -> {
+                    var item = ItemStackWrapper.create(Key.key("cobblestone"))
+                            .set(Key.key("jukebox_playable"), "\"minecraft:cat\"")
+                            .set(Key.key("max_stack_size"), "16")
+                            .setItemName(Component.text("I'm also actually a music disc."));
                     ctx.player().giveItemStack(item);
                 })
         );

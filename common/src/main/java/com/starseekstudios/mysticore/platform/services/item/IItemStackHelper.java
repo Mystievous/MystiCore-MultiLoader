@@ -24,6 +24,13 @@ public interface IItemStackHelper {
 
     void removeData(Object stack, Key type);
 
+    /**
+     * Sets a data component to the given SNBT value, as written in a command like {@code /give item[key=value]}.
+     *
+     * @throws IllegalArgumentException if the type is unknown or the SNBT does not parse correctly for the component.
+     */
+    void setData(Object stack, Key type, String snbt) throws IllegalArgumentException;
+
     void clearDefaults(Object stack);
 
     void hideData(Object stack, ItemDataType<?> type);

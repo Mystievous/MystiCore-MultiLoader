@@ -1,6 +1,7 @@
 package com.starseekstudios.mysticore.platform;
 
 import com.mojang.authlib.GameProfile;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.starseekstudios.mysticore.platform.data.ArmorTrimConverter;
 import com.starseekstudios.mysticore.platform.data.AttributeModifierConverter;
 import com.starseekstudios.mysticore.platform.data.EnchantmentConverter;
@@ -20,6 +21,9 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtOps;
+import net.minecraft.nbt.Tag;
+import net.minecraft.nbt.TagParser;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
@@ -225,6 +229,32 @@ public class MinecraftItemStackHelper implements IItemStackHelper {
             throw new IllegalArgumentException("Unknown data component type: " + type);
         }
         ((ItemStack) stack).remove(componentType);
+    }
+
+    @Override
+    public void setData(Object stack, Key type, String snbt) throws IllegalArgumentException {
+        var componentType = BuiltInRegistries.DATA_COMPONENT_TYPE.getValue(MinecraftConversions.keyToIdentifier(type));
+        if (componentType == null) {
+            throw new IllegalArgumentException("Unknown data component type: " + type);
+        }
+        setFromSnbt((ItemStack) stack, componentType, snbt);
+    }
+
+    private static <T> void setFromSnbt(ItemStack stack, DataComponentType<T> type, String snbt) {
+        if (type.isTransient()) {
+            throw new IllegalArgumentException(type + " is not a persistent component");
+        }
+        Tag tag;
+        try {
+            tag = TagParser.create(NbtOps.INSTANCE).parseFully(snbt);
+        } catch (CommandSyntaxException e) {
+            throw new IllegalArgumentException("Invalid SNBT: " + e.getMessage(), e);
+        }
+        var ops = getRegistryAccess().createSerializationContext(NbtOps.INSTANCE);
+        T value = type.codecOrThrow()
+                .parse(ops, tag)
+                .getOrThrow(error -> new IllegalArgumentException("Invalid value for " + type + ": " + error));
+        stack.set(type, value);
     }
 
     @Override
