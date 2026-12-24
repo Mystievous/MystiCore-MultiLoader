@@ -6,6 +6,7 @@ import com.starseekstudios.mysticore.platform.data.ArmorTrimConverter;
 import com.starseekstudios.mysticore.platform.data.AttributeModifierConverter;
 import com.starseekstudios.mysticore.platform.data.EnchantmentConverter;
 import com.starseekstudios.mysticore.platform.data.EquippableConverter;
+import com.starseekstudios.mysticore.platform.data.InstrumentConverter;
 import com.starseekstudios.mysticore.platform.data.PotionDataConverter;
 import com.starseekstudios.mysticore.platform.services.item.IItemStackHelper;
 import com.starseekstudios.mysticore.platform.services.item.ItemDataType;
@@ -28,7 +29,6 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.Unit;
-import net.minecraft.world.item.EitherHolder;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.JukeboxPlayable;
 import net.minecraft.world.item.component.CustomData;
@@ -122,20 +122,20 @@ public class MinecraftItemStackHelper implements IItemStackHelper {
                 ItemDataType.JUKEBOX_PLAYABLE,
                 DataComponents.JUKEBOX_PLAYABLE,
                 key -> new JukeboxPlayable(
-                        new EitherHolder<>(
-                                getRegistryAccess().lookupOrThrow(Registries.JUKEBOX_SONG)
-                                        .getOrThrow(
-                                                ResourceKey.create(
-                                                        Registries.JUKEBOX_SONG,
-                                                        MinecraftConversions.keyToIdentifier(key)
-                                                )
+                        getRegistryAccess().lookupOrThrow(Registries.JUKEBOX_SONG)
+                                .getOrThrow(
+                                        ResourceKey.create(
+                                                Registries.JUKEBOX_SONG,
+                                                MinecraftConversions.keyToIdentifier(key)
                                         )
-                        )
+                                )
                 ),
-                playable -> playable.song()
-                        .key()
-                        .map(k -> MinecraftConversions.identifierToKey(k.identifier()))
-                        .orElse(null)
+                playable -> MinecraftConversions.identifierToKey(
+                        playable.song()
+                                .unwrapKey()
+                                .orElseThrow()
+                                .identifier()
+                )
         );
         direct(ItemDataType.MAX_STACK_SIZE, DataComponents.MAX_STACK_SIZE);
         direct(ItemDataType.ENCHANTMENT_GLINT_OVERRIDE, DataComponents.ENCHANTMENT_GLINT_OVERRIDE);
@@ -165,6 +165,11 @@ public class MinecraftItemStackHelper implements IItemStackHelper {
                 ItemDataType.TRIM,
                 DataComponents.TRIM,
                 new ArmorTrimConverter(MinecraftItemStackHelper::getRegistryAccess)
+        );
+        bind(
+                ItemDataType.INSTRUMENT,
+                DataComponents.INSTRUMENT,
+                new InstrumentConverter(MinecraftItemStackHelper::getRegistryAccess)
         );
     }
 

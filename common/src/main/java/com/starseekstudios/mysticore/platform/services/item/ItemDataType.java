@@ -3,7 +3,9 @@ package com.starseekstudios.mysticore.platform.services.item;
 import com.starseekstudios.mysticore.platform.services.item.data.ArmorTrimData;
 import com.starseekstudios.mysticore.platform.services.item.data.AttributeModifierData;
 import com.starseekstudios.mysticore.platform.services.item.data.EquippableData;
+import com.starseekstudios.mysticore.platform.services.item.data.InstrumentData;
 import com.starseekstudios.mysticore.platform.services.item.data.PotionData;
+import com.starseekstudios.mysticore.platform.services.item.data.SoundEventData;
 import com.starseekstudios.mysticore.text.Color;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
@@ -33,6 +35,12 @@ public final class ItemDataType<T> {
     public static final ItemDataType<Boolean> UNBREAKABLE = new ItemDataType<>("unbreakable");
     public static final ItemDataType<EquippableData> EQUIPPABLE = new ItemDataType<>("equippable");
     public static final ItemDataType<ArmorTrimData> TRIM = new ItemDataType<>("trim");
+    /**
+     * The Paper API lacks the ability to read all the fields back, so {@code get} returns
+     * {@link InstrumentData#durabilityDamage()} as {@code 0} and {@link SoundEventData#fixedRange()}
+     * as {@code null}.
+     */
+    public static final ItemDataType<InstrumentData> INSTRUMENT = new ItemDataType<>("instrument");
 
     private final String name;
 

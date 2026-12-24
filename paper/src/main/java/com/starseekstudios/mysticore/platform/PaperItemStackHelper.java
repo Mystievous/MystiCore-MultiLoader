@@ -4,6 +4,7 @@ import com.starseekstudios.mysticore.platform.data.ArmorTrimConverter;
 import com.starseekstudios.mysticore.platform.data.AttributeModifierConverter;
 import com.starseekstudios.mysticore.platform.data.EnchantmentConverter;
 import com.starseekstudios.mysticore.platform.data.EquippableConverter;
+import com.starseekstudios.mysticore.platform.data.InstrumentConverter;
 import com.starseekstudios.mysticore.platform.data.PotionDataConverter;
 import com.starseekstudios.mysticore.platform.services.item.IItemStackHelper;
 import com.starseekstudios.mysticore.platform.services.item.ItemDataType;
@@ -129,6 +130,7 @@ public class PaperItemStackHelper implements IItemStackHelper {
         bind(ItemDataType.STORED_ENCHANTMENTS, DataComponentTypes.STORED_ENCHANTMENTS, enchantmentConverter);
         bind(ItemDataType.EQUIPPABLE, DataComponentTypes.EQUIPPABLE, new EquippableConverter());
         bind(ItemDataType.TRIM, DataComponentTypes.TRIM, new ArmorTrimConverter());
+        bind(ItemDataType.INSTRUMENT, DataComponentTypes.INSTRUMENT, new InstrumentConverter());
     }
 
     // -- Creation --
