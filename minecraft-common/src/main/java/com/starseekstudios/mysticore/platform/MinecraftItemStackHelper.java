@@ -196,6 +196,23 @@ public class MinecraftItemStackHelper implements IItemStackHelper {
     }
 
     @Override
+    public void removeData(Object stack, Key type) {
+        var componentType = BuiltInRegistries.DATA_COMPONENT_TYPE.getValue(MinecraftConversions.keyToIdentifier(type));
+        if (componentType == null) {
+            throw new IllegalArgumentException("Unknown data component type: " + type);
+        }
+        ((ItemStack) stack).remove(componentType);
+    }
+
+    @Override
+    public void clearDefaults(Object stack) {
+        var itemStack = (ItemStack) stack;
+        for (DataComponentType<?> type : itemStack.getPrototype().keySet()) {
+            itemStack.remove(type);
+        }
+    }
+
+    @Override
     public void hideData(Object stack, ItemDataType<?> type) {
         ItemStack itemStack = (ItemStack) stack;
         DataComponentType<?> mcType = resolveNativeType(type);
