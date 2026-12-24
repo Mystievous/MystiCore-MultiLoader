@@ -18,11 +18,15 @@ import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.Unit;
+import net.minecraft.world.item.EitherHolder;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.JukeboxPlayable;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.component.ItemLore;
 import net.minecraft.world.item.component.ResolvableProfile;
@@ -109,6 +113,25 @@ public class MinecraftItemStackHelper implements IItemStackHelper {
                 DataComponents.ITEM_MODEL,
                 MinecraftConversions::keyToIdentifier,
                 MinecraftConversions::identifierToKey
+        );
+        bind(
+                ItemDataType.JUKEBOX_PLAYABLE,
+                DataComponents.JUKEBOX_PLAYABLE,
+                key -> new JukeboxPlayable(
+                        new EitherHolder<>(
+                                getRegistryAccess().lookupOrThrow(Registries.JUKEBOX_SONG)
+                                        .getOrThrow(
+                                                ResourceKey.create(
+                                                        Registries.JUKEBOX_SONG,
+                                                        MinecraftConversions.keyToIdentifier(key)
+                                                )
+                                        )
+                        )
+                ),
+                playable -> playable.song()
+                        .key()
+                        .map(k -> MinecraftConversions.identifierToKey(k.identifier()))
+                        .orElse(null)
         );
         direct(ItemDataType.MAX_STACK_SIZE, DataComponents.MAX_STACK_SIZE);
         direct(ItemDataType.ENCHANTMENT_GLINT_OVERRIDE, DataComponents.ENCHANTMENT_GLINT_OVERRIDE);

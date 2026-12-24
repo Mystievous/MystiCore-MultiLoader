@@ -17,6 +17,7 @@ public final class ItemDataType<T> {
     public static final ItemDataType<Component> ITEM_NAME = new ItemDataType<>("item_name");
     public static final ItemDataType<Component> CUSTOM_NAME = new ItemDataType<>("custom_name");
     public static final ItemDataType<Key> ITEM_MODEL = new ItemDataType<>("item_model");
+    public static final ItemDataType<Key> JUKEBOX_PLAYABLE = new ItemDataType<>("jukebox_playable");
     public static final ItemDataType<Integer> MAX_STACK_SIZE = new ItemDataType<>("max_stack_size");
     public static final ItemDataType<Boolean> ENCHANTMENT_GLINT_OVERRIDE = new ItemDataType<>(
             "enchantment_glint_override"

@@ -702,6 +702,21 @@ public class GuiCommand implements SimpleCommand {
                     player.sendMessage(TextUtil.formatText("Received unbreakable helmet!"));
                 })
         );
+
+        frame.putWidget(
+                1,
+                new Vector2i(5, 1),
+                new ItemWidget(
+                        ItemStackWrapper.create(Key.key("stick"))
+                                .set(ItemDataType.JUKEBOX_PLAYABLE, Key.key("cat"))
+                                .setItemName(Component.text("I'm actually a music disc."))
+                ).setClickAction(ctx -> {
+                    var item = ItemStackWrapper.create(Key.key("stick"))
+                            .set(ItemDataType.JUKEBOX_PLAYABLE, Key.key("cat"))
+                            .setItemName(Component.text("I'm actually a music disc."));
+                    ctx.player().giveItemStack(item);
+                })
+        );
     }
 
     private static void buildTeamsTab(FrameWidget frame) {

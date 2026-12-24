@@ -14,6 +14,7 @@ import com.starseekstudios.mysticore.util.PaperConversions;
 import io.papermc.paper.datacomponent.DataComponentType;
 import io.papermc.paper.datacomponent.DataComponentTypes;
 import io.papermc.paper.datacomponent.item.ItemLore;
+import io.papermc.paper.datacomponent.item.JukeboxPlayable;
 import io.papermc.paper.datacomponent.item.ResolvableProfile;
 import io.papermc.paper.datacomponent.item.TooltipDisplay;
 import io.papermc.paper.registry.RegistryAccess;
@@ -81,6 +82,16 @@ public class PaperItemStackHelper implements IItemStackHelper {
         direct(ItemDataType.ITEM_NAME, DataComponentTypes.ITEM_NAME);
         direct(ItemDataType.CUSTOM_NAME, DataComponentTypes.CUSTOM_NAME);
         direct(ItemDataType.ITEM_MODEL, DataComponentTypes.ITEM_MODEL);
+        bind(
+                ItemDataType.JUKEBOX_PLAYABLE,
+                DataComponentTypes.JUKEBOX_PLAYABLE,
+                key -> JukeboxPlayable.jukeboxPlayable(
+                        RegistryAccess.registryAccess()
+                                .getRegistry(RegistryKey.JUKEBOX_SONG)
+                                .getOrThrow(key)
+                ).build(),
+                playable -> playable.jukeboxSong().key()
+        );
         direct(ItemDataType.MAX_STACK_SIZE, DataComponentTypes.MAX_STACK_SIZE);
         direct(ItemDataType.ENCHANTMENT_GLINT_OVERRIDE, DataComponentTypes.ENCHANTMENT_GLINT_OVERRIDE);
 

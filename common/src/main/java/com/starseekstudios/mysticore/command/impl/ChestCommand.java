@@ -56,7 +56,8 @@ public class ChestCommand implements SimpleCommand {
                                     .setString(uuidKey, UUID.randomUUID().toString()),
                             null,
                             ItemStackWrapper.create(Key.key("pumpkin"))
-                                    .setString(uuidKey, UUID.randomUUID().toString()),}
+                                    .setString(uuidKey, UUID.randomUUID().toString()),
+                    }
             );
             inventory.open(playerWrapper);
             return Command.SINGLE_SUCCESS;
