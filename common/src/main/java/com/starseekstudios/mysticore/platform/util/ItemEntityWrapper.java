@@ -1,7 +1,6 @@
 package com.starseekstudios.mysticore.platform.util;
 
 import com.starseekstudios.mysticore.platform.Services;
-
 import net.kyori.adventure.key.Key;
 
 public class ItemEntityWrapper extends EntityWrapper {

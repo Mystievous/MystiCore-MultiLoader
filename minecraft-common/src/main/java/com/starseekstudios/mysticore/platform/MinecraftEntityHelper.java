@@ -1,7 +1,6 @@
 package com.starseekstudios.mysticore.platform;
 
 import com.mojang.authlib.GameProfile;
-import com.starseekstudios.mysticore.MysticoreMinecraft;
 import com.starseekstudios.mysticore.platform.services.Billboard;
 import com.starseekstudios.mysticore.platform.services.IEntityHelper;
 import com.starseekstudios.mysticore.platform.services.TextAlignment;
@@ -10,6 +9,7 @@ import com.starseekstudios.mysticore.platform.util.EntityWrapper;
 import com.starseekstudios.mysticore.platform.util.ItemStackWrapper;
 import com.starseekstudios.mysticore.platform.util.LocationWrapper;
 import com.starseekstudios.mysticore.util.MinecraftConversions;
+import com.starseekstudios.mysticore.util.Vector3;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
 import net.minecraft.core.Holder;
@@ -35,7 +35,6 @@ import net.minecraft.world.entity.player.PlayerModelPart;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.ResolvableProfile;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -52,13 +51,7 @@ import static com.starseekstudios.mysticore.text.Serialize.toMC;
 public class MinecraftEntityHelper implements IEntityHelper {
 
     private ServerLevel getLevel(LocationWrapper location) {
-        Identifier id = MinecraftConversions.keyToIdentifier(location.worldKey());
-        ResourceKey<Level> dimensionKey = ResourceKey.create(Registries.DIMENSION, id);
-        ServerLevel level = MysticoreMinecraft.getServer().getLevel(dimensionKey);
-        if (level == null) {
-            throw new IllegalArgumentException("Unknown world: " + location.worldKey());
-        }
-        return level;
+        return location.requireWorld().getNative();
     }
 
     private static net.minecraft.world.entity.EquipmentSlot toVanillaSlot(EquipmentSlot slot) {
@@ -84,6 +77,11 @@ public class MinecraftEntityHelper implements IEntityHelper {
     @Override
     public boolean isPlayer(Object nativeEntity) {
         return nativeEntity instanceof ServerPlayer;
+    }
+
+    @Override
+    public boolean isItemEntity(Object nativeEntity) {
+        return nativeEntity instanceof ItemEntity;
     }
 
     // --- Base entity ---
@@ -157,6 +155,20 @@ public class MinecraftEntityHelper implements IEntityHelper {
     @Override
     public void kill(Object nativeEntity) {
         ((Entity) nativeEntity).kill((ServerLevel) ((Entity) nativeEntity).level());
+    }
+
+    @Override
+    public Vector3 getVelocity(Object nativeEntity) {
+        Vec3 v = ((Entity) nativeEntity).getDeltaMovement();
+        return new Vector3(v.x(), v.y(), v.z());
+    }
+
+    @Override
+    public void setVelocity(Object nativeEntity, Vector3 vector) {
+        Entity entity = (Entity) nativeEntity;
+        entity.setDeltaMovement(vector.x(), vector.y(), vector.z());
+        // Sends movement to client immediately
+        entity.hurtMarked = true;
     }
 
     @Override
