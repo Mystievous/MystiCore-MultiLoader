@@ -4,6 +4,7 @@ import com.starseekstudios.mysticore.platform.services.item.data.EquipmentSlot;
 import com.starseekstudios.mysticore.platform.util.EntityWrapper;
 import com.starseekstudios.mysticore.platform.util.ItemStackWrapper;
 import com.starseekstudios.mysticore.platform.util.LocationWrapper;
+import com.starseekstudios.mysticore.util.Vector3;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
 
@@ -18,6 +19,8 @@ public interface IEntityHelper {
     boolean isLivingEntity(Object nativeEntity);
 
     boolean isPlayer(Object nativeEntity);
+
+    boolean isItemEntity(Object nativeEntity);
 
     // --- Base entity ---
 
@@ -38,6 +41,10 @@ public interface IEntityHelper {
     void remove(Object nativeEntity);
 
     void kill(Object nativeEntity);
+
+    Vector3 getVelocity(Object nativeEntity);
+
+    void setVelocity(Object nativeEntity, Vector3 vector);
 
     boolean isEntityInvisible(Object nativeEntity);
 

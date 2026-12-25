@@ -1,15 +1,19 @@
 package com.starseekstudios.mysticore.platform;
 
 import com.starseekstudios.mysticore.platform.services.IWorldHelper;
+import com.starseekstudios.mysticore.platform.util.EntityWrapper;
 import com.starseekstudios.mysticore.platform.util.LocationWrapper;
 import com.starseekstudios.mysticore.platform.util.PlayerWrapper;
 import com.starseekstudios.mysticore.platform.util.WorldWrapper;
+import com.starseekstudios.mysticore.util.Vector3;
 import net.kyori.adventure.key.Key;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.NamespacedKey;
 import org.bukkit.World;
 import org.bukkit.entity.Player;
+import org.bukkit.util.BoundingBox;
+import org.bukkit.util.Vector;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -80,5 +84,18 @@ public class PaperWorldHelper implements IWorldHelper {
             players.add(PlayerWrapper.of(player));
         }
         return players;
+    }
+
+    @Override
+    public Collection<EntityWrapper> getEntitiesInBox(Object nativeWorld, Vector3 from, Vector3 to) {
+        World world = (World) nativeWorld;
+        var box = BoundingBox.of(
+                new Vector(from.x(), from.y(), from.z()),
+                new Vector(to.x(), to.y(), to.z())
+        );
+        return world.getNearbyEntities(box)
+                .stream()
+                .map(EntityWrapper::of)
+                .toList();
     }
 }

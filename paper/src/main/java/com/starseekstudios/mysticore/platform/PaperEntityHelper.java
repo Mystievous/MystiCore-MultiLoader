@@ -8,6 +8,7 @@ import com.starseekstudios.mysticore.platform.util.EntityWrapper;
 import com.starseekstudios.mysticore.platform.util.ItemStackWrapper;
 import com.starseekstudios.mysticore.platform.util.LocationWrapper;
 import com.starseekstudios.mysticore.util.PaperConversions;
+import com.starseekstudios.mysticore.util.Vector3;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
@@ -33,6 +34,7 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 import org.bukkit.util.EulerAngle;
+import org.bukkit.util.Vector;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -55,12 +57,14 @@ public class PaperEntityHelper implements IEntityHelper {
     }
 
     private Location toLocation(LocationWrapper location) {
-        NamespacedKey namespacedKey = PaperConversions.toNamespacedKey(location.worldKey());
-        World world = Bukkit.getWorld(namespacedKey);
-        if (world == null) {
-            throw new IllegalArgumentException("Unknown world: " + location.worldKey());
-        }
-        return new Location(world, location.x(), location.y(), location.z(), location.yaw(), location.pitch());
+        return new Location(
+                location.requireWorld().getNative(),
+                location.x(),
+                location.y(),
+                location.z(),
+                location.yaw(),
+                location.pitch()
+        );
     }
 
     // --- Type checking ---
@@ -73,6 +77,11 @@ public class PaperEntityHelper implements IEntityHelper {
     @Override
     public boolean isPlayer(Object nativeEntity) {
         return nativeEntity instanceof Player;
+    }
+
+    @Override
+    public boolean isItemEntity(Object nativeEntity) {
+        return nativeEntity instanceof Item;
     }
 
     // --- Base entity ---
@@ -134,6 +143,19 @@ public class PaperEntityHelper implements IEntityHelper {
         } else {
             entity.remove();
         }
+    }
+
+    @Override
+    public Vector3 getVelocity(Object nativeEntity) {
+        Entity entity = (Entity) nativeEntity;
+        Vector v = entity.getVelocity();
+        return new Vector3(v.getX(), v.getY(), v.getZ());
+    }
+
+    @Override
+    public void setVelocity(Object nativeEntity, Vector3 vector) {
+        Entity entity = (Entity) nativeEntity;
+        entity.setVelocity(new Vector(vector.x(), vector.y(), vector.z()));
     }
 
     @Override
@@ -275,8 +297,16 @@ public class PaperEntityHelper implements IEntityHelper {
     @Override
     public Collection<EntityWrapper> getNearbyEntities(LocationWrapper center, double radius) {
         Location loc = toLocation(center);
+        double radiusSq = radius * radius;
         Collection<EntityWrapper> result = new ArrayList<>();
-        for (Entity entity : loc.getWorld().getNearbyEntities(loc, radius, radius, radius)) {
+        for (Entity entity : loc.getWorld()
+                .getNearbyEntities(
+                        loc,
+                        radius,
+                        radius,
+                        radius,
+                        e -> e.getLocation().distanceSquared(loc) <= radiusSq
+                )) {
             result.add(EntityWrapper.of(entity));
         }
         return result;

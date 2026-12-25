@@ -64,6 +64,10 @@ public final class LocationWrapper {
         return (int) Math.floor(z);
     }
 
+    public WorldWrapper requireWorld() throws IllegalStateException {
+        return getWorld().orElseThrow(() -> new IllegalStateException("World not loaded: " + worldKey));
+    }
+
     public Optional<WorldWrapper> getWorld() {
         return Services.WORLD.getWorld(worldKey);
     }

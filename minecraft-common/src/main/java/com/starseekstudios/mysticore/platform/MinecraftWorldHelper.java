@@ -2,20 +2,26 @@ package com.starseekstudios.mysticore.platform;
 
 import com.starseekstudios.mysticore.MysticoreMinecraft;
 import com.starseekstudios.mysticore.platform.services.IWorldHelper;
+import com.starseekstudios.mysticore.platform.util.EntityWrapper;
 import com.starseekstudios.mysticore.platform.util.LocationWrapper;
 import com.starseekstudios.mysticore.platform.util.PlayerWrapper;
 import com.starseekstudios.mysticore.platform.util.WorldWrapper;
 import com.starseekstudios.mysticore.util.MinecraftConversions;
+import com.starseekstudios.mysticore.util.Vector3;
 import net.kyori.adventure.key.Key;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
 
 public class MinecraftWorldHelper implements IWorldHelper {
@@ -88,4 +94,20 @@ public class MinecraftWorldHelper implements IWorldHelper {
         }
         return players;
     }
+
+    @Override
+    public Collection<EntityWrapper> getEntitiesInBox(Object nativeWorld, Vector3 from, Vector3 to) {
+        ServerLevel level = (ServerLevel) nativeWorld;
+        var box = new AABB(
+                new Vec3(from.x(), from.y(), from.z()),
+                new Vec3(to.x(), to.y(), to.z())
+        );
+
+        List<Entity> entities = level.getEntities(null, box);
+
+        return entities.stream()
+                .map(EntityWrapper::of)
+                .toList();
+    }
+
 }

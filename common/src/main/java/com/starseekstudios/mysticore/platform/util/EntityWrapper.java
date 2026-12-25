@@ -1,6 +1,7 @@
 package com.starseekstudios.mysticore.platform.util;
 
 import com.starseekstudios.mysticore.platform.Services;
+import com.starseekstudios.mysticore.util.Vector3;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
 
@@ -20,6 +21,8 @@ public class EntityWrapper {
             return PlayerWrapper.of(nativeEntity);
         } else if (Services.ENTITY.isLivingEntity(nativeEntity)) {
             return LivingEntityWrapper.of(nativeEntity);
+        } else if (Services.ENTITY.isItemEntity(nativeEntity)) {
+            return ItemEntityWrapper.of(nativeEntity);
         }
         return new EntityWrapper(nativeEntity);
     }
@@ -60,6 +63,14 @@ public class EntityWrapper {
 
     public void kill() {
         Services.ENTITY.kill(nativeEntity);
+    }
+
+    public void setVelocity(Vector3 vector) {
+        Services.ENTITY.setVelocity(nativeEntity, vector);
+    }
+
+    public Vector3 getVelocity() {
+        return Services.ENTITY.getVelocity(nativeEntity);
     }
 
     public boolean isInvisible() {
