@@ -1,6 +1,7 @@
 package com.starseekstudios.mysticore.util;
 
 import com.starseekstudios.mysticore.platform.services.GameMode;
+import com.starseekstudios.mysticore.platform.services.item.data.EquipmentSlot;
 import com.starseekstudios.mysticore.platform.util.OfflinePlayerWrapper;
 import net.kyori.adventure.key.Key;
 import org.bukkit.NamespacedKey;
@@ -41,4 +42,18 @@ public final class PaperConversions {
             case SPECTATOR -> GameMode.SPECTATOR;
         };
     }
+
+    public static org.bukkit.inventory.EquipmentSlot toBukkitSlot(EquipmentSlot slot) {
+        return switch (slot) {
+            case MAINHAND -> org.bukkit.inventory.EquipmentSlot.HAND;
+            case OFFHAND -> org.bukkit.inventory.EquipmentSlot.OFF_HAND;
+            case FEET -> org.bukkit.inventory.EquipmentSlot.FEET;
+            case LEGS -> org.bukkit.inventory.EquipmentSlot.LEGS;
+            case CHEST -> org.bukkit.inventory.EquipmentSlot.CHEST;
+            case HEAD -> org.bukkit.inventory.EquipmentSlot.HEAD;
+            case BODY -> org.bukkit.inventory.EquipmentSlot.BODY;
+            case SADDLE -> throw new UnsupportedOperationException("SADDLE equipment slot is not supported on Paper");
+        };
+    }
+
 }

@@ -5,6 +5,7 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import com.starseekstudios.mysticore.platform.Services;
 import com.starseekstudios.mysticore.platform.services.GameMode;
+import com.starseekstudios.mysticore.platform.services.item.data.EquipmentSlot;
 import net.kyori.adventure.audience.Audience;
 import net.kyori.adventure.audience.ForwardingAudience;
 import net.kyori.adventure.text.Component;
@@ -59,6 +60,14 @@ public class PlayerWrapper extends LivingEntityWrapper implements IPlayerIdentit
 
     public void giveItemStack(ItemStackWrapper stack) {
         Services.PLAYER.giveItemStack(nativeEntity, stack);
+    }
+
+    public void putItemStack(int slot, ItemStackWrapper stack) {
+        Services.PLAYER.putItemStack(nativeEntity, slot, stack);
+    }
+
+    public void putItemStack(EquipmentSlot slot, ItemStackWrapper stack) {
+        Services.PLAYER.putItemStack(nativeEntity, slot, stack);
     }
 
     @Deprecated

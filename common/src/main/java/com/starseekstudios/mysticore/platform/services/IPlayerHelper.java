@@ -1,5 +1,6 @@
 package com.starseekstudios.mysticore.platform.services;
 
+import com.starseekstudios.mysticore.platform.services.item.data.EquipmentSlot;
 import com.starseekstudios.mysticore.platform.util.EntityWrapper;
 import com.starseekstudios.mysticore.platform.util.ItemStackWrapper;
 import com.starseekstudios.mysticore.platform.util.LocationWrapper;
@@ -18,6 +19,10 @@ public interface IPlayerHelper {
     boolean isCommandFromPlayer(Object commandSourceStack);
 
     void giveItemStack(Object nativePlayer, ItemStackWrapper stack);
+
+    void putItemStack(Object nativePlayer, int slot, ItemStackWrapper stack);
+
+    void putItemStack(Object nativePlayer, EquipmentSlot slot, ItemStackWrapper stack);
 
     Component getName(Object nativePlayer);
 

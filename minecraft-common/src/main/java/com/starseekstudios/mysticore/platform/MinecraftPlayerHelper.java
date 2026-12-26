@@ -2,6 +2,7 @@ package com.starseekstudios.mysticore.platform;
 
 import com.starseekstudios.mysticore.platform.services.GameMode;
 import com.starseekstudios.mysticore.platform.services.IPlayerHelper;
+import com.starseekstudios.mysticore.platform.services.item.data.EquipmentSlot;
 import com.starseekstudios.mysticore.platform.util.EntityWrapper;
 import com.starseekstudios.mysticore.platform.util.ItemStackWrapper;
 import com.starseekstudios.mysticore.platform.util.LocationWrapper;
@@ -54,6 +55,18 @@ public class MinecraftPlayerHelper implements IPlayerHelper {
     public void giveItemStack(Object nativePlayer, ItemStackWrapper stack) {
         ServerPlayer player = (ServerPlayer) nativePlayer;
         player.addItem(stack.getNative());
+    }
+
+    @Override
+    public void putItemStack(Object nativePlayer, int slot, ItemStackWrapper stack) {
+        ServerPlayer player = (ServerPlayer) nativePlayer;
+        player.getInventory().setItem(slot, stack.getNative());
+    }
+
+    @Override
+    public void putItemStack(Object nativePlayer, EquipmentSlot slot, ItemStackWrapper stack) {
+        ServerPlayer player = (ServerPlayer) nativePlayer;
+        player.setItemSlot(MinecraftConversions.toVanillaSlot(slot), stack.getNative());
     }
 
     @Override

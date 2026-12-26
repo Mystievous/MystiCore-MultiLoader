@@ -43,19 +43,6 @@ import java.util.UUID;
 
 public class PaperEntityHelper implements IEntityHelper {
 
-    private static org.bukkit.inventory.EquipmentSlot toBukkitSlot(EquipmentSlot slot) {
-        return switch (slot) {
-            case MAINHAND -> org.bukkit.inventory.EquipmentSlot.HAND;
-            case OFFHAND -> org.bukkit.inventory.EquipmentSlot.OFF_HAND;
-            case FEET -> org.bukkit.inventory.EquipmentSlot.FEET;
-            case LEGS -> org.bukkit.inventory.EquipmentSlot.LEGS;
-            case CHEST -> org.bukkit.inventory.EquipmentSlot.CHEST;
-            case HEAD -> org.bukkit.inventory.EquipmentSlot.HEAD;
-            case BODY -> org.bukkit.inventory.EquipmentSlot.BODY;
-            case SADDLE -> throw new UnsupportedOperationException("SADDLE equipment slot is not supported on Paper");
-        };
-    }
-
     private Location toLocation(LocationWrapper location) {
         return new Location(
                 location.requireWorld().getNative(),
@@ -224,7 +211,7 @@ public class PaperEntityHelper implements IEntityHelper {
         if (equipment == null) {
             return ItemStackWrapper.create(Key.key("minecraft:air"));
         }
-        ItemStack item = equipment.getItem(toBukkitSlot(slot));
+        ItemStack item = equipment.getItem(PaperConversions.toBukkitSlot(slot));
         return ItemStackWrapper.of(item);
     }
 
@@ -233,7 +220,7 @@ public class PaperEntityHelper implements IEntityHelper {
         LivingEntity living = (LivingEntity) nativeEntity;
         EntityEquipment equipment = living.getEquipment();
         if (equipment == null) return;
-        equipment.setItem(toBukkitSlot(slot), item.getNative());
+        equipment.setItem(PaperConversions.toBukkitSlot(slot), item.getNative());
     }
 
     @Override
