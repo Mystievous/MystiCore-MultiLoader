@@ -54,19 +54,6 @@ public class MinecraftEntityHelper implements IEntityHelper {
         return location.requireWorld().getNative();
     }
 
-    private static net.minecraft.world.entity.EquipmentSlot toVanillaSlot(EquipmentSlot slot) {
-        return switch (slot) {
-            case MAINHAND -> net.minecraft.world.entity.EquipmentSlot.MAINHAND;
-            case OFFHAND -> net.minecraft.world.entity.EquipmentSlot.OFFHAND;
-            case FEET -> net.minecraft.world.entity.EquipmentSlot.FEET;
-            case LEGS -> net.minecraft.world.entity.EquipmentSlot.LEGS;
-            case CHEST -> net.minecraft.world.entity.EquipmentSlot.CHEST;
-            case HEAD -> net.minecraft.world.entity.EquipmentSlot.HEAD;
-            case BODY -> net.minecraft.world.entity.EquipmentSlot.BODY;
-            case SADDLE -> net.minecraft.world.entity.EquipmentSlot.SADDLE;
-        };
-    }
-
     // --- Type checking ---
 
     @Override
@@ -232,14 +219,14 @@ public class MinecraftEntityHelper implements IEntityHelper {
     @Override
     public ItemStackWrapper getEquipment(Object nativeEntity, EquipmentSlot slot) {
         LivingEntity living = (LivingEntity) nativeEntity;
-        ItemStack stack = living.getItemBySlot(toVanillaSlot(slot));
+        ItemStack stack = living.getItemBySlot(MinecraftConversions.toVanillaSlot(slot));
         return ItemStackWrapper.of(stack);
     }
 
     @Override
     public void setEquipment(Object nativeEntity, EquipmentSlot slot, ItemStackWrapper item) {
         LivingEntity living = (LivingEntity) nativeEntity;
-        living.setItemSlot(toVanillaSlot(slot), item.getNative());
+        living.setItemSlot(MinecraftConversions.toVanillaSlot(slot), item.getNative());
     }
 
     @Override

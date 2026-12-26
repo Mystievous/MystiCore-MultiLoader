@@ -2,6 +2,7 @@ package com.starseekstudios.mysticore.platform;
 
 import com.starseekstudios.mysticore.platform.services.GameMode;
 import com.starseekstudios.mysticore.platform.services.IPlayerHelper;
+import com.starseekstudios.mysticore.platform.services.item.data.EquipmentSlot;
 import com.starseekstudios.mysticore.platform.util.EntityWrapper;
 import com.starseekstudios.mysticore.platform.util.ItemStackWrapper;
 import com.starseekstudios.mysticore.platform.util.LocationWrapper;
@@ -41,6 +42,18 @@ public class PaperPlayerHelper implements IPlayerHelper {
     public void giveItemStack(Object nativePlayer, ItemStackWrapper stack) {
         Player player = (Player) nativePlayer;
         player.give((ItemStack) stack.getNative());
+    }
+
+    @Override
+    public void putItemStack(Object nativePlayer, int slot, ItemStackWrapper stack) {
+        Player player = (Player) nativePlayer;
+        player.getInventory().setItem(slot, stack.getNative());
+    }
+
+    @Override
+    public void putItemStack(Object nativePlayer, EquipmentSlot slot, ItemStackWrapper stack) {
+        Player player = (Player) nativePlayer;
+        player.getInventory().setItem(PaperConversions.toBukkitSlot(slot), stack.getNative());
     }
 
     @Override

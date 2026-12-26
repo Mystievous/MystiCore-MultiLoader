@@ -1,7 +1,7 @@
 package com.starseekstudios.mysticore.util;
 
 import com.starseekstudios.mysticore.platform.services.GameMode;
-
+import com.starseekstudios.mysticore.platform.services.item.data.EquipmentSlot;
 import net.kyori.adventure.key.Key;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.GameType;
@@ -34,6 +34,19 @@ public final class MinecraftConversions {
             case CREATIVE -> GameMode.CREATIVE;
             case ADVENTURE -> GameMode.ADVENTURE;
             case SPECTATOR -> GameMode.SPECTATOR;
+        };
+    }
+
+    public static net.minecraft.world.entity.EquipmentSlot toVanillaSlot(EquipmentSlot slot) {
+        return switch (slot) {
+            case MAINHAND -> net.minecraft.world.entity.EquipmentSlot.MAINHAND;
+            case OFFHAND -> net.minecraft.world.entity.EquipmentSlot.OFFHAND;
+            case FEET -> net.minecraft.world.entity.EquipmentSlot.FEET;
+            case LEGS -> net.minecraft.world.entity.EquipmentSlot.LEGS;
+            case CHEST -> net.minecraft.world.entity.EquipmentSlot.CHEST;
+            case HEAD -> net.minecraft.world.entity.EquipmentSlot.HEAD;
+            case BODY -> net.minecraft.world.entity.EquipmentSlot.BODY;
+            case SADDLE -> net.minecraft.world.entity.EquipmentSlot.SADDLE;
         };
     }
 }
