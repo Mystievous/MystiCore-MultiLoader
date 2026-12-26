@@ -168,7 +168,7 @@ public class MinecraftEntityHelper implements IEntityHelper {
         Entity entity = (Entity) nativeEntity;
         entity.setDeltaMovement(vector.x(), vector.y(), vector.z());
         // Sends movement to client immediately
-        entity.hurtMarked = true;
+        entity.syncVelocity = true;
     }
 
     @Override
